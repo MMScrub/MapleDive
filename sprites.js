@@ -73,3 +73,39 @@ export function paintLogo(canvas){
     }
   }
 }
+
+// Rear-facing climbing cycle. Hands and opposite boots reach for alternate
+// rungs, while the hat, scarf and pack follow the shift in weight.
+export function climbFrames(){
+  const idle=document.createElement('canvas')
+  paintMage(idle)
+  return Array.from({length:8},(_,i)=>{
+    const c=document.createElement('canvas')
+    c.width=38;c.height=36
+    const ctx=c.getContext('2d')
+    const sway=[0,1,1,1,0,-1,-1,-1][i]
+    const rise=[1,0,0,1,1,0,0,1][i]
+    function layer(rows,x,y,mirror=false){
+      rows.forEach((row,j)=>[...row].forEach((ch,k)=>{
+        if(!palette[ch])return
+        ctx.fillStyle=palette[ch]
+        ctx.fillRect(x+(mirror?row.length-1-k:k),y+j,1,1)
+      }))
+    }
+    for(const side of [-1,1]){
+      const step=side*[0,2,3,2,0,-2,-3,-2][i]
+      layer([' xxxx ','xffssx','xssffx','xttttx','xccuux','xuuunx','xnuunx',' xnuxx','  xxx '],16+side*9,17+step,side===1)
+      layer([' xnnnx ','xuuuunx','xnuunnx',' xnnnx ',' xhhhlx',' xbbbhx',' xxxxx '],15+side*5,26-step,side===1)
+    }
+    ctx.save()
+    ctx.translate(sway,rise)
+    layer(['  xxxxxxxxxxxxxxx  ',' xctcccuuuuuuccctx ','xcuuuuuuuuuuuuuuucx',' xnunnnnnnnnnnnunx ','  xcuuuuuuuuuucux  ','  xuuuuunnnuuuuux  ',' xcuuuuuunnuuuuucx ',' xcuuuunnnnnuuuucx ','xuuuuunnnnnnnuuuuux',' xxxxxxxxxxxxxxxxx '],9,21)
+    layer([' xxxxxxxxxxx ','xllaaaaaaallx','xlhlllllllhll','xbhhhyyyhhhbx','xlhhhxyxhhhlx','xlhhhhhhhhhlx',' xbbbbbbbbbx ','  xxxxxxxxx  '],12,22)
+    layer(['  xxxxxxxxxxxxxxx  ',' xhlhlhlhlhlhlhlhx ',' xhlllhllhlhhllhhx ',' xhhllhhllhlhlhhbx ','  xhhhhlhhhhhhhhx  ','  xbhhhbhhhhbhhbx  ','   xbbbbbbbbbbbx   ','  xcttttttttttccx  ','   xcccccccuuuux   ','    xxxxxxxxxxx    '],9,12)
+    layer(['     xxxx','   xxtccx','  xtcuux ',' xcuunx  ','xuunxx   ',' xxx     '],4,17+(i%3))
+    ctx.translate(33,0);ctx.scale(-1,1)
+    ctx.drawImage(idle,0,0,28,15,0,0,28,15)
+    ctx.restore()
+    return c
+  })
+}

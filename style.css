@@ -94,3 +94,20 @@ header,#rail,#hero{display:none}#game{bottom:50%;translate:-50% 50%}#toast{top:8
 header{display:flex;top:2%;padding:0 2%}#logo{width:136px}nav{top:0}nav button{font-size:14px;padding:5px;min-width:76px}
 #game{bottom:4%;translate:-50% 0}#game:focus-within{z-index:3}#toast{z-index:5}
 }
+/* Let the map fill the playfield during a descent. */
+#replay{margin-top:14px;padding:5px;color:#844529}
+#choices [data-top]::after{content:"Tab";float:right;font:700 12px monospace;border:1px solid #ad885b;border-radius:4px;padding:2px 5px;color:#794b2c}
+@media(pointer:coarse){#choices [data-top]::after{display:none}}
+.travel #game{visibility:hidden}
+.travel #hero{display:grid;will-change:transform}
+.travel #sprite{animation:none}
+.travel #mage{margin:0;width:16.5dvh}
+.travel #location{color:white;border-color:var(--ink);box-shadow:0 0 0 2px var(--reward),0 4px var(--ink)}
+.travel #toast{top:84%;width:max-content;max-width:92%;color:var(--reward);border:3px solid #291928;box-shadow:0 0 0 3px var(--reward),0 6px 0 #352237;background:#382637;padding:10px 22px;pointer-events:none;z-index:4;animation:reward .43s ease-out}
+#toast b{display:block;font-size:clamp(21px,3.9dvh,38px);letter-spacing:1px;text-transform:uppercase;line-height:1.2;text-shadow:0 3px #190e1e}
+#toast span{display:block;color:#fff4d4;font-size:clamp(15px,2.2dvh,23px)}
+#sprite em{position:absolute;top:50%;left:50%;background:var(--reward);width:9px;height:9px;box-shadow:0 0 0 2px #392439,0 0 9px var(--reward);animation:burst .76s ease-out both;pointer-events:none}
+#sprite em:nth-child(even){background:#ffef8a;width:6px;height:6px}
+@keyframes reward{0%{transform:scale(.35);opacity:0}55%{transform:scale(1.13)}80%{transform:scale(.97)}}
+@keyframes burst{0%{opacity:0;transform:scale(.2)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg) scale(.5)}}
+@media(max-height:540px){.travel header{visibility:hidden}.travel #hero{top:30%}.travel #toast{top:82%;padding:4px 12px}.travel #location{font-size:12px;padding:3px 9px}}

@@ -27,3 +27,16 @@ for(let i=0;i<1000;i++){
   assert.equal(new Set(qs.map(q=>q.id)).size,rounds)
   assert.ok(qs.every(q=>q.answers.length>=rounds))
 }
+const kerning=questions.find(q=>q.id==='npc-Kerning')
+for(const spelling of ['Jake','Jkae','Jak','Jke'])assert.equal(judge(kerning,spelling,[]).name,'Jake')
+assert.ok(judge(kerning,'Jkae',[{name:'Jake'}]).error)
+assert.ok(judge(questions.find(q=>q.id==='npc-Henesys'),'Jake',[]).error)
+assert.equal(judge(questions[0],'Greeen Mushrom',[]).name,'Green Mushroom')
+assert.deepEqual(daily.map(q=>q.id),['victoria','npc-Kerning','skills-Magician','kpq','drops-early'])
+const {entries}=await import('../data.js')
+for(const e of entries){
+  for(const alias of e.aliases||[]){
+    const q=questions.find(q=>q.answers.includes(e.name))
+    if(q)assert.equal(judge(q,alias,[]).name,e.name,alias)
+  }
+}

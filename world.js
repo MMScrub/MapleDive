@@ -19,12 +19,14 @@ function rng(seed) {
   }
 }
 
-function landscape(zone,w,front) {
+function landscape(segment,w,front) {
+  const zone=Math.min(7,segment)
   const canvas=document.createElement('canvas')
   canvas.width=w
-  canvas.height=300
+  canvas.height=front?332:300
   const ctx=canvas.getContext('2d')
-  const rand=rng(83+zone*12+Number(front))
+  if(front)ctx.translate(0,32)
+  const rand=rng(83+segment*12+Number(front))
   const [sky,haze,far,near,ink,rock,light,moss,leaf,glint]=zones[zone]
   const forest=zone<3, water=zone===7, frost=zone===5
   const box=(x,y,a,b,c)=>{
@@ -131,6 +133,14 @@ function landscape(zone,w,front) {
         box(b-r,y,r*2,1,'#f7d37a')
         for(let j=0;j<w/40;j++)box(rand(0,w),y,rand(1,6),1,'#fffbc847')
       }
+    }
+    // Overlap the painted distant horizons in world coordinates.
+    if(segment){
+      const edge=ctx.createLinearGradient(0,0,0,69)
+      edge.addColorStop(0,'transparent')
+      edge.addColorStop(1,'black')
+      ctx.globalCompositeOperation='destination-in'
+      box(0,0,w,300,edge)
     }
     return canvas
   }
@@ -250,7 +260,7 @@ function landscape(zone,w,front) {
     const floor=side?162:149
     if(forest){
       const b=Math.round(w*.094)
-      box(0,0,b,190,ink)
+      box(0,-32,b,222,ink)
       line(0,128,b+16,165,ink,b/2)
       line(b*.4,85,b+Math.min(49,w*.23),15,ink,12)
       for(let i=0;i<b-1;i+=4){
@@ -292,7 +302,7 @@ function landscape(zone,w,front) {
     }else if(!water){
       for(let i=0;i<w*.48;i+=6){
         const h=rand(21,50)+(1-i/(w*.48))**3*66
-        box(i,0,7,h,ink)
+        box(i,-32,7,h+32,ink)
         line(i,h,i,h+rand(2,17),rock,4)
         if(frost)line(i,h+3,i,h+rand(5,23),moss,2)
       }
@@ -311,7 +321,33 @@ function landscape(zone,w,front) {
       }
     }
     cliff(-12,floor,edge+12)
-    if(!zone||zone===1||zone===3){
+    if(zone===1){
+      // A magic library in a hollow trunk, sheltered by tiers of leaves.
+      const u=Math.floor(edge*.56)
+      box(u-15,floor-62,31,58,ink)
+      box(u-13,floor-59,27,54,rock)
+      for(let i=-10;i<14;i+=6)box(u+i,floor-59,1,52,light)
+      for(let i=0;i<3;i++){
+        oval(u,floor-58-i*5,23-i*5,6,moss)
+        oval(u,floor-60-i*5,23-i*5,4,leaf)
+      }
+      for(const y of [floor-43,floor-22]){
+        oval(u,y,10,10,ink)
+        oval(u,y,8,8,'#ffbf38')
+        oval(u,y,6,6,'#fff5aa')
+        box(u-1,y-9,2,18,rock)
+        box(u-9,y,18,2,rock)
+      }
+      crystal(u,floor-73,12,0,'#64ffff','#ddfafd')
+    }
+    if(frost){
+      for(let i=0;i<edge;i+=12){
+        const h=rand(38,86)
+        fir(i,floor,h,ink)
+        fir(i,floor-3,h,leaf)
+      }
+    }
+    if(!zone||zone===3){
       const r=Math.min(38,Math.round(w*.108))
       if(!side||zone===3)mushroom(edge-r-2,floor-4,r,zone===0)
       if(side&&zone!==3){
@@ -325,11 +361,26 @@ function landscape(zone,w,front) {
         lamp(edge-1,78)
       }
     }
-    if(frost||zone===4){
+    if(zone===4){
       for(let i=0;i<14;i++)crystal(rand(0,edge-5),floor-3,rand(16,69),rand(-20,12),moss,leaf)
       for(let i=0;i<7;i++)crystal(rand(0,edge),228,rand(24,52),rand(-12,12),moss,leaf)
     }
     if(water){
+      // The broken masts and hull of a submerged vessel.
+      if(side===segment%2){
+        const u=Math.floor(edge*.6)
+        line(u,floor,u-10,floor-75,ink,4)
+        line(u-26,floor-50,u+14,floor-58,rock,3)
+        line(u-9,floor-69,u+16,floor-20,light)
+        for(let i=0;i<22;i++)box(u-10+i,floor-73,1,10-i*.44,'#b7425b')
+        for(let j=0;j<23;j++){
+          box(u-30+j*.6,floor-25+j,60-j,1,j%4?rock:ink)
+        }
+        for(let i=-1;i<=1;i++){
+          oval(u+i*13,floor-16,4,4,'#aa7854')
+          oval(u+i*13,floor-16,3,3,ink)
+        }
+      }
       for(let i=0;i<16;i++){
         const x=rand(0,edge),h=rand(18,85)
         const c=['#fc6176','#ffb348','#148884','#6c55bc'][rand(0,3)]
@@ -348,11 +399,72 @@ function landscape(zone,w,front) {
     }
     if(forest)for(let i=0;i<w*.35;i+=23)foliage(i,186+i*.29,22)
     if(zone===6)for(let i=0;i<edge;i+=8)box(i,205,5,95,rand(0,1)?moss:leaf)
+    // A landing extends in from one side halfway down each region.
+    const y=side===segment%2?252:229
+    const reach=side===segment%2?Math.floor(w/2)-9:Math.round(w*.35)
+    const u=Math.min(reach-18,edge-8)
+    if(!zone){
+      if(!side){
+        line(u-6,y,u,y-39,ink,3)
+        line(u+6,y,u,y-39,ink,3)
+        for(const [r,c] of [[15,ink],[13,'#fdf9ce'],[10,'#e84328'],[7,'#fff8cf'],[4,'#e84328']])oval(u,y-24,r,r,c)
+        line(u,y-24,u+17,y-36,ink,2)
+        line(u+13,y-34,u+13,y-39,'#ef5a23',3)
+      }else mushroom(u,y-3,13)
+    }
+    if(zone===1||zone===2){
+      line(u,y-11,u+13,y-49,ink,5)
+      foliage(u+8,y-43,13)
+      lamp(u-4,y-12)
+    }
+    if(zone===4){
+      // Rib bones and a horned fossil.
+      const bone='#ffd49f'
+      for(let i=0;i<4;i++){
+        const b=u-20-i*8
+        line(b,y-3,b+3,y-20,ink,5)
+        line(b+1,y-2,b+4,y-18,bone,3)
+      }
+      line(u-2,y-19,u-18,y-36,bone,4)
+      oval(u,y-16,13,11,bone)
+      oval(u+10,y-11,9,6,bone)
+      oval(u+1,y-17,5,5,ink)
+      oval(u+14,y-13,1,1,ink)
+      for(let i=0;i<3;i++)box(u+5*i,y-6,3,4,bone)
+    }
+    if(frost)for(let j=0;j<6;j++)crystal(rand(0,edge),y-4,rand(10,28),rand(-10,10),moss,leaf)
+    if(zone===6||zone===3){
+      chain(u,y-64,43,ink)
+      lamp(u,y-19)
+    }
+    if(water){
+      box(u-10,y-16,20,14,ink)
+      box(u-9,y-15,18,12,'#964239')
+      box(u-10,y-11,20,2,'#ffbe45')
+      box(u-2,y-12,4,5,'#ffde89')
+    }
+    line(reach-28,y+26,reach-6,y,ink,5)
+    line(reach-27,y+26,reach-5,y,'#ad6340',2)
+    box(0,y-3,reach,8,ink)
+    for(let j=0;j<reach-3;j+=10){
+      box(j,y-2,Math.min(9,reach-j-1),5,'#a55937')
+      box(j,y-2,Math.min(9,reach-j-1),2,frost?leaf:'#f8b266')
+      box(j+1,y,1,1,ink)
+    }
+    // Taper the base into roots, rock teeth or coral instead of a cut edge.
+    for(let j=0;j<edge+12;j+=4){
+      const h=rand(10,30)
+      ctx.clearRect(j,300-h,4,h)
+      line(j,300-h-2,j+rand(-2,3),299-h/3,ink,3)
+      if(forest)line(j,300-h-2,j+1,296-h/3,light)
+    }
     ctx.restore()
   }
   return canvas
 }
 
+// The foreground travels 300px per biome, the distant landscape 186px.
+// Segments overlap in map space so a camera can stop anywhere on the route.
 export function mountWorld(canvas){
   const ctx=canvas.getContext('2d',{alpha:false})
   const calm=matchMedia('(prefers-reduced-motion: reduce)')
@@ -362,29 +474,38 @@ export function mountWorld(canvas){
   let w=0
   function layers(i){
     if(!cache.has(i)){
-      if(cache.size>=3)cache.delete(cache.keys().next().value)
+      if(cache.size>=4)cache.delete(cache.keys().next().value)
       cache.set(i,[landscape(i,w,false),landscape(i,w,true)])
     }
     return cache.get(i)
   }
-  function scene(i,progress,time){
-    const [back,front]=layers(i)
-    const rise=Math.round(progress*38)
-    ctx.drawImage(back,0,-Math.round(rise*.38))
-    ctx.drawImage(front,0,-rise)
-    ctx.fillStyle=zones[i][9]
-    for(const [u,v,s] of specks){
-      const x=Math.round(u*w+Math.sin(s+time*.8+v)*5)
-      const y=Math.floor(((v+(i===5?time:-time)*s-rise*1.4)%290+290)%290)
-      const size=s>10?2:1
-      ctx.fillStyle=i===0?(s>8?'#ffac25':'#fffbc1'):zones[i][9]
-      ctx.fillRect(x,y,size,size)
-      if(i===7&&s>10){
-        ctx.fillRect(x+1,y+3,2,1)
-        ctx.fillRect(x+3,y+1,1,2)
-      }else if(Math.sin(time*2+v)>.96){
-        ctx.fillRect(x-1,y,3,1)
-        ctx.fillRect(x,y-1,1,3)
+  function ladder(camera){
+    const center=Math.round(w/2)
+    function wood(x,y,a,b,c){
+      ctx.fillStyle=c
+      ctx.fillRect(center+x,y,a,b)
+    }
+    const start=68-camera
+    for(const x of [-10,10]){
+      wood(x-2,start,5,256-start,'#452637')
+      wood(x-1,start,3,256-start,'#96512d')
+      wood(x-1,start,1,256-start,'#ffb657')
+    }
+    for(let y=-camera%10-10;y<256;y+=10){
+      if(y<start)continue
+      const joint=(y+camera)%50===0
+      wood(-12,y,25,5,'#482638')
+      wood(-11,y+1,23,3,joint?'#945638':'#c07337')
+      wood(-11,y+1,23,1,'#ffd079')
+      wood(-7,y+2,5,1,'#df8640')
+      for(const x of [-10,10]){
+        if(joint){
+          wood(x-3,y-2,7,9,'#482638')
+          wood(x-2,y-1,5,7,'#896059')
+          wood(x-2,y-1,5,1,'#f1ae65')
+          wood(x-1,y+1,3,3,'#492233')
+        }
+        wood(x,y+2,1,1,joint?'#fff6ae':'#492233')
       }
     }
   }
@@ -396,27 +517,30 @@ export function mountWorld(canvas){
       canvas.style.imageRendering='pixelated'
       cache.clear()
     }
-    const d=Math.max(0,Math.min(10,depth/100))
-    const i=Math.min(7,Math.floor(d)), t=i===7?(d-7)/3:d-i
-    const time=calm.matches?0:performance.now()/1000
-    scene(i,t,time)
-    if(i<7&&t>.72){
-      // A descending veil of the next environment, with a feathered edge.
-      const p=(t-.72)/.28
-      const top=Math.round((1-p)*354)-98
-      ctx.save()
-      ctx.beginPath()
-      ctx.rect(0,top+98,w,256)
-      ctx.clip()
-      scene(i+1,0,time)
-      ctx.restore()
-      const [back,front]=layers(i+1)
-      for(let y=Math.max(0,top);y<Math.min(256,top+98);y+=2){
-        const a=(y-top)/98
-        ctx.globalAlpha=a*a*(3-2*a)
-        for(const layer of [back,front])ctx.drawImage(layer,0,y,w,2,0,y,w,2)
+    const camera=Math.round(Math.max(0,depth)*3)
+    for(const layer of [0,1]){
+      const step=layer?300:186
+      const offset=Math.round(camera*step/300)
+      for(let n=Math.max(0,Math.floor((offset-300)/step)+1);n*step<offset+256+(layer?32:0);n++){
+        ctx.drawImage(layers(n)[layer],0,n*step-offset-(layer?32:0))
       }
-      ctx.globalAlpha=1
+    }
+    ladder(camera)
+    const time=calm.matches?0:performance.now()/1000
+    for(const [u,v,s] of specks){
+      const x=Math.round(u*w+Math.sin(s+time*.8+v)*5)
+      const y=Math.floor(((v-time*s-camera*1.18)%290+290)%290)
+      const i=Math.min(7,Math.floor((camera+y)/300))
+      const size=s>10?2:1
+      ctx.fillStyle=i===0?(s>8?'#ffac25':'#fffbc1'):zones[i][9]
+      ctx.fillRect(x,y,size,size)
+      if(i===7&&s>10){
+        ctx.fillRect(x+1,y+3,2,1)
+        ctx.fillRect(x+3,y+1,1,2)
+      }else if(Math.sin(time*2+v)>.96){
+        ctx.fillRect(x-1,y,3,1)
+        ctx.fillRect(x,y-1,1,3)
+      }
     }
   }
 }

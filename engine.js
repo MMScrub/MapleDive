@@ -1,4 +1,4 @@
-import {entries, questions} from './data.js'
+import {entries, questions} from './data.js?v=020'
 export const zones=['Henesys','Ellinia','Sleepywood','Ant Tunnel','Drake Caves','El Nath','Dead Mine','Aqua Road']
 export const zoneAt=m=>Math.min(7,Math.floor(m/100))
 export const ranks=['Pass','Common','Uncommon','Rare','Epic','Legendary']
@@ -20,7 +20,7 @@ export const normalize=s=>s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g
 const index=entries.map(e=>({...e,keys:[e.name,...(e.aliases||[])].map(normalize)}))
 // Restricted Damerau-Levenshtein, including adjacent swapped letters.
 function distance(a,b){
-  if(Math.abs(a.length-b.length)>2)return Infinity
+  if(Math.abs(a.length-b.length)>3)return Infinity
   let prev, row=Array.from({length:b.length+1},(_,i)=>i)
   for(let i=1;i<=a.length;i++){
     const next=[i]
@@ -37,28 +37,29 @@ function distance(a,b){
 export function search(value){
   const key=normalize(value)
   if(key.length<2)return []
-  const limit=key.length>=9?2:key.length>=4?1:0
+  const limit=key.length>=13?3:key.length>=6?2:key.length>=3?1:0
   const hits=[]
   for(const entry of index){
     let cost=Infinity
     for(const k of entry.keys){
       if(k===key)cost=0
-      else if(k.startsWith(key))cost=Math.min(cost,3)
-      else if(key.length>=3&&k.includes(key))cost=Math.min(cost,4)
-      else if(limit){
+      else {
+        if(k.startsWith(key))cost=Math.min(cost,4)
+        else if(key.length>=3&&k.includes(key))cost=Math.min(cost,5)
+        if(!limit || k.length<3 || Math.abs(key.length-k.length)>limit)continue
         const d=distance(key,k)
-        if(d<=limit)cost=Math.min(cost,d)
+        if(d<=limit && d*3<=Math.max(key.length,k.length))cost=Math.min(cost,d)
       }
     }
-    if(isFinite(cost))hits.push({entry,cost})
+    if(isFinite(cost))hits.push({entry,cost,prefix:entry.keys.some(k=>k.startsWith(key))})
   }
-  return hits.sort((a,b)=>a.cost-b.cost||a.entry.name.localeCompare(b.entry.name,'en')).slice(0,4)
+  return hits.sort((a,b)=>a.cost-b.cost||Number(b.prefix)-Number(a.prefix)||a.entry.name.localeCompare(b.entry.name,'en')).slice(0,4)
 }
 // Future frequency models can resolve a versioned tier per (prompt, entry).
 export function judge(q,value,log,rate=(_q,e)=>e.tier){
   const [hit,other]=search(value)
-  if(!hit||hit.cost>2)return {error:'No match in this edition. Try another name.'}
-  if(other?.cost===hit.cost)return {error:'Several matches. Select one from the list.'}
+  if(!hit||hit.cost>3)return {error:'No match in this edition. Try another name.'}
+  if(other?.cost===hit.cost&&other.prefix===hit.prefix)return {error:'Several matches. Press Tab to choose the first or use the arrow keys.'}
   const e=hit.entry
   if(log.some(r=>r.name===e.name))return {error:'Already used on this dive. Pick another.'}
   if(!q.answers.includes(e.name))return {error:'That’s outside this question’s answer list. Try again.'}

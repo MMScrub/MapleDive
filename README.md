@@ -2,13 +2,13 @@
 
 [Play MapleDive](https://mmscrub.github.io/MapleDive/)
 
-How far can you descend in five answers? Play the same **Daily** challenge as friends each UTC day or start a fresh **Practice** run. Type at least two characters to search the whole catalog. Suggestions can include answers that do not fit the current prompt. Use a different name each round. A skip uses one round and earns no depth.
+How far can you descend in five answers? Play the same **Daily** challenge as friends each UTC day or start a fresh **Practice** run. Type at least two characters to search the whole catalog. Tab fills the first suggestion. Enter submits the highlighted answer or corrects close spellings. Suggestions can include answers that do not fit the current prompt. Use a different name each round. A skip uses one round and earns no depth.
 
 | Provisional tier | Common | Uncommon | Rare | Epic | Legendary |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Depth gained | 50 m | 85 m | 120 m | 160 m | 200 m |
 
-Tiers are editorial estimates of obscurity. The game collects no global answer counts. Aqua Road begins at 700 m, so a single run needs to average at least 140 m per round to reach it. Compare results with friends using **Copy results**.
+Tiers are editorial estimates of obscurity. The game collects no global answer counts. Aqua Road begins at 700 m, so a single run needs to average at least 140 m per round to reach it. Use **Replay descent** to watch a completed dive again. Compare results with friends using **Copy results**.
 
 ## Local development
 
