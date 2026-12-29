@@ -12,7 +12,7 @@ Tiers are editorial estimates of obscurity. The game collects no global answer c
 
 ## Animation preview
 
-Choose **Dev ▸** for a full 0–7,000 m run without touching Daily or Practice. Pause or drag the depth slider to inspect a pose. Choose ¼× to slow down or 2× to speed up. Exit or press Escape to return. With reduced motion enabled the preview starts paused.
+Select **Test Legendary** inside Dev to watch the same 1,400 m reward sequence used by a correct answer. Choose **Dev ▸** for a full 0–7,000 m run without touching Daily or Practice. Pause or drag the depth slider to inspect a pose. Choose ¼× to slow down or 2× to speed up. Exit or press Escape to return. With reduced motion enabled the preview starts paused.
 
 ## Local development
 

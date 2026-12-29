@@ -1,5 +1,5 @@
 import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=030'
-import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=040'
+import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=050'
 import {paintLogo} from './sprites.js?v=030'
 
 const $=selector=>document.querySelector(selector)
@@ -72,6 +72,20 @@ $('#dev').onclick=()=>{
   seekTo(0,!reduce.matches)
   play.focus({preventScroll:true})
 }
+// Exercise the exact scored-answer path without touching a single quiz record.
+$('#jackpot').onclick=()=>{
+  const saved=preview
+  preview=null
+  controls.hidden=true
+  depth=0
+  updateDepth()
+  travel({tier:5,gain:meters[5],name:'Legendary test'},()=>{
+    preview=saved
+    controls.hidden=false
+    seekTo(routeAt(depth).ms,false)
+    play.focus({preventScroll:true})
+  })
+}
 play.onclick=()=>{
   if(preview.ms===journeyTime)seekTo(0,true)
   else togglePreview(!preview.playing)
@@ -113,23 +127,31 @@ function tick(t){
       clock:preview.ms,snap:preview.snap})
     preview.snap=false
   }else if(animation){
-    const {to,duration,finish,start,end}=animation
-    const dt=Math.max(0,Math.min(64,t-animation.last))
-    animation.last=t
-    animation.elapsed+=dt
-    const p=Math.max(0,Math.min(1,animation.elapsed/duration))
-    const ramp=x=>x*x/.24
-    const eased=(p<.12?ramp(p):p>.88?.88-ramp(1-p):p-.06)/.88
-    depth=p===1?to:atTime(start+(end-start)*eased).depth
-    updateDepth()
-    animation.moving=p>0&&p<1&&end>start
-    animation.snap=p===0
-    render(depth,t,reduce.matches,animation)
-    if(p===1&&animation.elapsed>=duration+animation.pause){
-      animation=null
-      document.body.classList.remove('travel')
-      toast.replaceChildren()
-      finish()
+    const a=animation
+    // Never consume the route behind a loading screen, a dialog or a hidden tab.
+    const dt=Math.min(50,Math.max(0,t-a.last))
+    a.last=t
+    if(!document.hidden&&!modal.open&&render.ready()){
+      a.elapsed+=dt
+      const p=Math.max(0,Math.min(1,a.elapsed/a.duration))
+      const ramp=x=>x*x/.24
+      const eased=(p<.12?ramp(p):p>.88?.88-ramp(1-p):p-.06)/.88
+      const point=atTime(a.start+(a.end-a.start)*eased)
+      depth=p===1?a.to:point.depth
+      a.moving=p>0&&p<1&&a.gain>0
+      a.snap=a.elapsed<=-a.windup+dt
+      if(a.gain)reward(a,point,p)
+      updateDepth()
+      render(depth,t,reduce.matches,a)
+      if(a.elapsed>=a.duration+a.pause){
+        animation=null
+        document.body.classList.remove('travel')
+        toast.replaceChildren()
+        delete toast.dataset.phase
+        a.finish()
+      }
+    }else if(!render.ready()&&t-a.began>12000){
+      toast.textContent='Artwork failed to load. Refresh to retry.'
     }
   }else if(t-frame>(reduce.matches?200:32)){
     render(depth,t,reduce.matches,null)
@@ -137,32 +159,62 @@ function tick(t){
   }
   requestAnimationFrame(tick)
 }
-function travel(result,finish){
-  const {tier,gain,name}=result
-  const color=['#fff2dd','#fff7e3','#88ff9c','#71daff','#e5a0ff','#ffbd48'][tier]
-  document.body.style.setProperty('--reward',color)
-  document.body.classList.add('travel')
-  const label=document.createElement('b'), detail=document.createElement('span')
-  label.textContent=gain?ranks[tier]+'!  +'+gain+' m':'Skipped'
-  detail.textContent=name
-  toast.replaceChildren(label,detail)
-  const quick=reduce.matches||!gain
-  const now=performance.now()
+const colors=['#fff2dd','#fff7e3','#88ff9c','#71daff','#e5a0ff','#ffbd48']
+function travel({tier,gain,name},finish){
   const start=routeAt(depth).ms,end=routeAt(depth+gain).ms
-  animation={start,end,to:depth+gain,last:now,elapsed:quick?0:-300,duration:quick?1:Math.max(850,(end-start)*.84+240),pause:quick?850:480,finish}
-  if(!gain)return
-  if(!quick){
-    for(let i=0;i<10+tier*4;i++){
-      const spark=document.createElement('em')
-      const angle=i*2.4,radius=8+(i%5)*2.7
-      spark.style.setProperty('--x',Math.cos(angle)*radius+'dvh')
-      spark.style.setProperty('--y',Math.sin(angle)*radius+'dvh')
-      spark.style.animationDelay=i*12+'ms'
-      $('#sprite').append(spark)
-      spark.onanimationend=()=>spark.remove()
+  const windup=gain?240+tier*65:0
+  const now=performance.now()
+  const label=document.createElement('b'),detail=document.createElement('span')
+  const meter=document.createElement('div')
+  meter.className='charge'
+  for(let i=1;i<=5;i++)meter.append(document.createElement('span'))
+  label.textContent=gain?name:'Skipped'
+  detail.textContent='Correct!'
+  toast.replaceChildren(label)
+  if(gain)toast.append(detail,meter)
+  document.body.style.setProperty('--reward',colors[1])
+  document.body.classList.add('travel')
+  // Reduced motion suppresses flourishes, never the character's trip.
+  const duration=gain?Math.max(1650+tier*150,(end-start)*.87+350):1
+  animation={start,end,from:depth,to:depth+gain,last:now,began:now,elapsed:-windup,
+    windup,duration,pause:gain?880+tier*120:620,finish,tier,gain,name,label,detail,meter,
+    level:0,zone:zoneAt(depth),trail:[],color:colors[tier]}
+  if(gain)cue('accept',tier)
+}
+function reward(a,p,progress){
+  const level=Math.min(a.tier,1+Math.floor((a.elapsed+a.windup)/115))
+  if(level>a.level){
+    a.level=level
+    document.body.style.setProperty('--reward',colors[level])
+    for(let i=0;i<level;i++)a.meter.children[i].style.background=colors[i+1]
+    if(level>1)cue('charge',level)
+  }
+  if(a.moving){
+    if(!a.launched){
+      a.launched=true
+      a.label.textContent=ranks[a.tier]+'!'
+      toast.dataset.phase='run'
+      cue('launch',a.tier)
+    }
+    a.detail.textContent='+'+Math.floor(depth-a.from)+' / '+a.gain+' m'
+    const stride=Math.floor(p.distance/(p.mode==='climb'?16:32))
+    if(stride!==a.step&&a.elapsed-(a.tap??-200)>105){
+      a.step=stride
+      a.tap=a.elapsed
+      cue(p.mode==='swim'?'bubble':p.mode==='climb'?'rung':'step',a.tier)
+    }
+    if(a.zone!==zoneAt(depth)){
+      a.zone=zoneAt(depth)
+      cue('zone',a.tier)
     }
   }
-  try{ping(tier)}catch{sound=false;icon()}
+  if(progress===1&&!a.landed){
+    a.landed=true
+    toast.dataset.phase='land'
+    a.label.textContent=ranks[a.tier]+'!  +'+a.gain+' m'
+    a.detail.textContent=a.name
+    cue('land',a.tier)
+  }
 }
 function note(error){
   $('#note').textContent=error||'Rarer answers take you deeper · Provisional scoring'
@@ -300,19 +352,45 @@ function icon(){
   $('#sound').setAttribute('aria-pressed',sound)
   $('#sound').innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 8h5l6-5v18l-6-5H1z"/><path stroke="currentColor" stroke-width="2.5" fill="none" d="'+(sound?'M15 7q5 5 0 10M18 3q9 9 0 18':'M15 8l8 8m0-8-8 8')+'"/></svg>'
 }
-function ping(tier){
+// Original short procedural effects. Each event follows a real contact or cue.
+function cue(event,tier){
   if(!sound||!window.AudioContext)return
-  audio??=new AudioContext()
-  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime
-  o.type='triangle'
-  o.frequency.value=320+tier*95
-  o.frequency.exponentialRampToValueAtTime(1100+tier*150,t+.12)
-  g.gain.value=.08
-  g.gain.exponentialRampToValueAtTime(.001,t+.26)
-  o.connect(g).connect(audio.destination)
-  o.start();o.stop(t+.28)
+  try{
+    audio??=new AudioContext()
+    if(audio.state==='suspended'&&event==='accept')audio.resume().catch(()=>{})
+    const tone=(freq,end,duration,volume,type='sine',delay=0)=>{
+      const oscillator=audio.createOscillator(),gain=audio.createGain()
+      const t=audio.currentTime+delay
+      oscillator.type=type
+      oscillator.frequency.setValueAtTime(freq,t)
+      oscillator.frequency.exponentialRampToValueAtTime(end,t+duration)
+      gain.gain.setValueAtTime(.0001,t)
+      gain.gain.exponentialRampToValueAtTime(volume,t+.005)
+      gain.gain.exponentialRampToValueAtTime(.0001,t+duration)
+      oscillator.connect(gain).connect(audio.destination)
+      oscillator.start(t);oscillator.stop(t+duration+.01)
+    }
+    switch(event){
+      case 'accept':tone(420,970,.17,.085,'triangle');break
+      case 'charge':tone(500+tier*120,780+tier*140,.21,.067);break
+      case 'launch':
+        tone(260,65,.23,.13,'triangle')
+        tone(308,1500,.19,.038)
+        break
+      case 'step':tone(185,55,.071,.036,'triangle');break
+      case 'rung':tone(450,173,.064,.032,'triangle');break
+      case 'bubble':tone(430,920,.105,.029);break
+      case 'zone':tone(910,1720,.34,.044);break
+      case 'land':
+        tone(158,46,.34,.08+tier*.023)
+        tone(495+tier*80,490+tier*80,.44,.085,'triangle',.045)
+        if(tier>=3)tone(1330,1322,.6,.046,'sine',.09)
+        if(tier>=4)tone(1950,1947,.88,.029,'sine',.16)
+        break
+    }
+  }catch{sound=false;icon()}
 }
-$('#sound').onclick=()=>{sound=!sound;icon();ping(1)}
+$('#sound').onclick=()=>{sound=!sound;icon();cue('accept',1)}
 icon()
 start('daily')
 requestAnimationFrame(tick)

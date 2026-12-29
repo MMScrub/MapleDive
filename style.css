@@ -97,10 +97,7 @@ header{display:flex;top:2%;padding:0 2%}#logo{width:136px}nav{top:0}nav button{f
 .travel #toast{top:84%;width:max-content;max-width:92%;color:var(--reward);border:3px solid #291928;box-shadow:0 0 0 3px var(--reward),0 6px 0 #352237;background:#382637;padding:10px 22px;pointer-events:none;z-index:4;animation:reward .43s ease-out}
 #toast b{display:block;font-size:clamp(21px,3.9dvh,38px);letter-spacing:1px;text-transform:uppercase;line-height:1.2;text-shadow:0 3px #190e1e}
 #toast span{display:block;color:#fff4d4;font-size:clamp(15px,2.2dvh,23px)}
-#sprite em{position:absolute;top:50%;left:50%;background:var(--reward);width:9px;height:9px;box-shadow:0 0 0 2px #392439,0 0 9px var(--reward);animation:burst .76s ease-out both;pointer-events:none}
-#sprite em:nth-child(even){background:#ffef8a;width:6px;height:6px}
 @keyframes reward{0%{transform:scale(.35);opacity:0}55%{transform:scale(1.13)}80%{transform:scale(.97)}}
-@keyframes burst{0%{opacity:0;transform:scale(.2)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg) scale(.5)}}
 @media(max-height:540px){.travel header{visibility:hidden}.travel #hero{top:30%}.travel #toast{top:82%;padding:4px 12px}.travel #location{font-size:12px;padding:3px 9px}}
 #hero,.travel #hero{top:auto;bottom:calc(6% + var(--panel,245px) + 12px);translate:-50% 0;gap:0}
 #sprite{position:fixed;pointer-events:none}
@@ -120,3 +117,15 @@ header{display:flex;top:2%;padding:0 2%}#logo{width:136px}nav{top:0}nav button{f
 .preview header,.preview #game,.preview #results,.preview #rail{display:none}
 @media(max-height:540px){.preview #hero{bottom:auto;top:3%}body:not(.preview):not(.travel) header:has(#dev){display:flex}body:not(.preview):not(.travel) header:has(#dev) nav{top:0}body:not(.preview) header:has(#dev) :is(#logo,aside,#practice,#daily){display:none}}
 @media(min-width:741px) and (max-width:900px){nav button{min-width:80px;padding-inline:10px}}
+#controls #jackpot{width:100%;margin-bottom:7px;background:#ffcf69;color:#482535;box-shadow:inset 0 -3px #ce7838}
+.preview:not(.travel) #hero{bottom:calc(max(3%,env(safe-area-inset-bottom)) + 142px)}
+.travel #hero{bottom:4%}
+.travel nav,.travel #logo,.travel #help,.travel #rail{visibility:hidden}
+.travel #toast{top:77%;min-width:min(280px,88%);padding:10px 18px}
+.travel #toast b{font-size:clamp(19px,3.2dvh,33px)}
+#toast[data-phase=run] b{letter-spacing:2px}
+#toast[data-phase=land]{animation:arrival .46s ease-out}
+#toast .charge{display:flex;justify-content:center;gap:10px;margin:9px 0 3px}
+#toast .charge span{display:block;width:10px;height:10px;rotate:45deg;background:#674c59;border:1px solid #ffe7b454}
+@keyframes arrival{0%{transform:scale(.85)}38%{transform:scale(1.14)}100%{transform:scale(1)}}
+@media(max-height:540px){.preview:not(.travel) #hero,.travel #hero{top:2%;bottom:auto}.travel #toast{top:80%;padding:5px 9px}.travel .charge{display:none!important}}

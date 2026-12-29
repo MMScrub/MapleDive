@@ -155,6 +155,49 @@ function motes(c,t,x,y,w,h){
   }
   c.globalAlpha=1
 }
+function smooth(n){
+  const u=Math.max(0,Math.min(1,n))
+  return u*u*(3-2*u)
+}
+function effects(c,a,p){
+  const {elapsed,duration,tier,trail,color}=a
+  const x=p.x,y=p.y-23
+  c.save()
+  if(a.moving){
+    const last=trail.at(-1)
+    if(!last||elapsed-last.birth>=26)trail.push({x:p.x,y:p.y-7,birth:elapsed})
+  }
+  while(trail.length&&elapsed-trail[0].birth>370)trail.shift()
+  for(const particle of trail){
+    const life=(elapsed-particle.birth)/370
+    c.globalAlpha=(1-life)*.88
+    c.fillStyle=color
+    const dx=particle.x+Math.sin(particle.birth)*life*8
+    const dy=particle.y-life*(tier*3+5)
+    c.fillRect(dx-2,dy-1,5,2)
+    c.fillStyle='#fff7cc'
+    c.fillRect(dx,dy-2,1,5)
+  }
+  const arrived=elapsed>=duration
+  const age=arrived?elapsed-duration:elapsed
+  if(age<640){
+    const f=age<0?-age/a.windup:1-(1-age/640)**3
+    const count=6+tier*4
+    c.globalAlpha=age<0?1-f:1-age/640
+    for(let i=0;i<count;i++){
+      const angle=i*2.4+(age<0?f*2:0)
+      const r=(20+tier*6+i%5*6)*f+8
+      const px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r
+      c.fillStyle=i%2?color:'#fff1a5'
+      c.fillRect(px-3,py-1,7,2);c.fillRect(px,py-4,1,8)
+    }
+    if(age>=0&&tier>=3){
+      c.strokeStyle=color;c.lineWidth=2*(1-f)+.5
+      c.beginPath();c.ellipse(x,p.y,9+f*57,3+f*10,0,0,Math.PI*2);c.stroke()
+    }
+  }
+  c.restore()
+}
 export function mountWorld(canvas){
   const c=canvas.getContext('2d'),map=new Image(),sheet=new Image()
   map.src='./map.webp?v=032';sheet.src='./mage.webp?v=040'
@@ -163,13 +206,15 @@ export function mountWorld(canvas){
   const draw=(depth,t,reduce,animation)=>{
     if(!map.naturalWidth||!sheet.naturalWidth)return
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
-    const zoom=Math.max(w/724,h/535)
+    const hit=animation?.gain>0&&!reduce?animation:null
+    const focus=hit?smooth((hit.elapsed+hit.windup)/680)*(1-smooth((hit.elapsed-hit.duration)/780)):0
+    const zoom=Math.max(w/724,h/535)*(1+focus*(.1+.046*(hit?.tier||0)))
     const width=w/zoom,height=h/zoom
     const p=routeAt(depth)
-    const moving=animation?.moving&&!reduce
+    const moving=animation?.moving
     const dt=Math.min(t-lastTime,100)
     lastTime=t
-    const ease=animation&&!animation.snap&&!reduce?1-Math.exp(-dt/110):1
+    const ease=animation&&!animation.snap?1-Math.exp(-dt/115):1
     const targetX=Math.max(0,Math.min(724-width,p.x-width*.5))
     const targetY=Math.max(0,p.y-height*.395)
     cameraX=cameraX==null?targetX:cameraX+(targetX-cameraX)*ease
@@ -188,8 +233,9 @@ export function mountWorld(canvas){
       c.fillStyle=fade;c.fillRect(0,2070,724,104)
     }
 
-    const time=reduce?0:animation?.clock??t
+    const time=reduce&&!moving?0:animation?.clock??t
     currents(c,time,cameraY,height)
+    if(hit)effects(c,hit,p)
     traveler(c,sheet,p,time,moving)
     c.globalAlpha=moving?.84:.43
     for(const [x,y,w,h] of masks[p.mode]||[])c.drawImage(map,x*2,y*2,w*2,h*2,x,y,w,h)

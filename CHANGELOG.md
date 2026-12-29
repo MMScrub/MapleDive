@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — Scored descents
+
+- Keep the run visible with reduced motion and wait for the art before advancing.
+- Add tier buildup, footsteps, ladder and swim sound effects, camera follow and a landing burst.
+- Test the scored path from Dev without saving an answer.
+
 ## 0.4.0 — Full descent preview
 
 - Add a score-free Dev preview with replay, scrubbing and speed controls.

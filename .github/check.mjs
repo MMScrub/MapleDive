@@ -73,3 +73,4 @@ for(let ms=0;ms<journeyTime;ms+=1000/60){
 for(let frame=8;frame<32;frame++)assert.ok(poses.has(frame),'missing pose '+frame)
 assert.equal(atTime(journeyTime).depth,7000)
 console.log('Full preview route and all moving poses passed')
+await import('./animation.mjs')
