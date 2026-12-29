@@ -6,9 +6,9 @@ const points=[
   [256,567,420,'climb'],[306,576,475,'jump'],
   [345,578],[393,590],[433,593,545,'rear'],[470,556,575,'leap'],
   [482,559,595,'rear'],[544,580,640,'rear'],[540,600],[509,618],[475,641],
-  [426,659],[362,683],[313,706],[281,727,840],[264,748],
-  [309,751,null,'inner'],[365,757,null,'inner'],[417,765,null,'inner'],
-  [467,773,null,'inner'],[509,789,null,'inner'],[527,805,1040,'inner'],
+  [426,659],[362,683],[313,706],[281,727,840],[264,746],
+  [309,752,null,'inner'],[365,761,null,'inner'],[417,770,null,'inner'],
+  [467,776,null,'inner'],[509,789,null,'inner'],[527,805,1040,'inner'],
   [508,826],[470,849],[418,869],[363,894],[309,917],[269,940],[226,971],
   [202,1006],[207,1030],[247,1046],[301,1065],[352,1082],[361,1100],[348,1117,3000],
   [306,1140],[257,1164],[216,1196],[180,1221],[170,1251],[186,1270],
@@ -101,12 +101,30 @@ function air(c,t,top,height,player){
   }
 }
 // Continue the hidden landing in the same masonry, recessed into the tower.
+// A shallow flight turns behind the pillar. Draw its risers back to front
+// so the curved stair edge joins the painted steps on both ends.
 function landing(c,map){
   c.save()
-  c.globalAlpha=1
-  for(let i=0;i<7;i++){
-    c.drawImage(map,305,572,30,18,272+i*26,745+i*4,27,18)
-    c.fillStyle='#1a153e4a';c.fillRect(272+i*26,745+i*4,27,18)
+  c.lineJoin='round'
+  c.lineWidth=.9
+  function face(color,pts){
+    c.beginPath()
+    for(const [x,y] of pts)c.lineTo(x,y)
+    c.closePath()
+    c.fillStyle=color;c.fill()
+    c.strokeStyle='#302c46';c.stroke()
+  }
+  for(let i=0;i<8;i++){
+    const x=265+i*23,y=742+i*4
+    const shade=['#69617a','#81778a','#8b8292'][i%3]
+    face(shade,[[x,y+5],[x+25,y+5],[x+25,y+19],[x+1,y+16]])
+    face('#b2a7a6',[[x+1,y+6],[x+7,y],[x+32,y],[x+25,y+6]])
+    c.fillStyle='#e8d9c2'
+    c.fillRect(x+3,y+4,21,1.4)
+    c.fillStyle='#ffffff33'
+    c.fillRect(x+2,y+7,2,8)
+    c.fillStyle='#251c3a66'
+    c.fillRect(x+5,y+16,16,1)
   }
   c.restore()
   c.drawImage(map,432,721,27,88,432,721,27,88)

@@ -1,5 +1,5 @@
 import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=030'
-import {mountWorld,routeAt,atDistance} from './world.js?v=030'
+import {mountWorld,routeAt,atDistance} from './world.js?v=031'
 import {paintLogo} from './sprites.js?v=030'
 
 const $=selector=>document.querySelector(selector)
