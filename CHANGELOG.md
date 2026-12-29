@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5 — Map animation in every mode
+
+- Run the scenery clock in Daily, Practice and Dev, with gentler motion when reduced motion is requested.
+- Add a saved pause control under Help. Keep the player and scoring independent of the scenery.
+
 ## 0.5.4 — Shoreline and trivia
 
 - Add subtle surface waves and redraw the title leaf.

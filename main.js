@@ -1,5 +1,5 @@
 import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=054'
-import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=054'
+import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=055'
 import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)
@@ -10,6 +10,13 @@ const hero=$('#hero'),toast=$('#toast')
 paintLogo($('#logo'))
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 let run,cache,depth=0,busy=false,highlight=-1,frame=0,animation
+// Scenery has its own clock. Pausing it never stops the player's trip.
+const sceneryKey='mapledive:scenery'
+let sceneryOn=true,sceneryTime=0,lastFrame
+try{sceneryOn=localStorage.getItem(sceneryKey)!=='paused'}catch{}
+function drawWorld(t,animation,dev=false){
+  render(depth,t,!dev&&reduce.matches,animation,sceneryTime)
+}
 const sum=()=>run.log.reduce((a,r)=>a+r.gain,0)
 const storeKey='mapledive:01'
 function save(){
@@ -100,7 +107,7 @@ $('#exit').onclick=()=>{
   controls.hidden=true
   document.body.classList.remove('preview')
   updateDepth()
-  render(depth,performance.now(),reduce.matches,null)
+  drawWorld(performance.now(),null)
   $('#dev').focus({preventScroll:true})
 }
 document.addEventListener('keydown',e=>{
@@ -112,6 +119,10 @@ document.addEventListener('keydown',e=>{
   }
 })
 function tick(t){
+  if(sceneryOn&&!document.hidden&&lastFrame!=null){
+    sceneryTime+=Math.min(64,t-lastFrame)*(reduce.matches ? 0.5 : 1)
+  }
+  lastFrame=t
   if(preview){
     const dt=Math.min(64,Math.max(0,t-preview.last))
     preview.last=t
@@ -125,8 +136,8 @@ function tick(t){
     seek.value=Math.round(depth)
     updateDepth()
     // Keep the selected running pose visible when paused or scrubbing.
-    render(depth,t,false,{moving:preview.ms>0&&preview.ms<journeyTime,
-      clock:preview.ms,snap:preview.snap})
+    drawWorld(t,{moving:preview.ms>0&&preview.ms<journeyTime,
+      clock:preview.ms,snap:preview.snap},true)
     preview.snap=false
   }else if(animation){
     const a=animation
@@ -144,7 +155,7 @@ function tick(t){
       a.snap=a.elapsed<=-a.windup+dt
       if(a.gain)reward(a,point,p)
       updateDepth()
-      render(depth,t,reduce.matches,a)
+      drawWorld(t,a)
       if(a.elapsed>=a.duration+a.pause){
         animation=null
         document.body.classList.remove('travel')
@@ -155,8 +166,8 @@ function tick(t){
     }else if(!render.ready()&&t-a.began>12000){
       toast.textContent='Artwork failed to load. Refresh to retry.'
     }
-  }else if(t-frame>(reduce.matches?200:32)){
-    render(depth,t,reduce.matches,null)
+  }else if(!document.hidden&&t-frame>(sceneryOn?32:200)){
+    drawWorld(t,null)
     frame=t
   }
   requestAnimationFrame(tick)
@@ -356,7 +367,19 @@ const references=[
 const sourceLinks='<details><summary>Classic World references</summary><p>'+references.map(([name,path])=>
   '<a href="https://meowdb.com/msclassic/'+path+'" target="_blank" rel="noopener">NiaDB · '+name+'</a>'
 ).join('<br>')+'</p></details>'
-$('#help').onclick=()=>show('<h1>How to dive</h1><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Provisional tiers · editorial estimates</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
+$('#help').onclick=()=>{
+  show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Provisional tiers · editorial estimates</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
+  const toggle=$('#scenery')
+  function label(){
+    toggle.textContent=sceneryOn?'Pause map animations':'Resume map animations'
+  }
+  label()
+  toggle.onclick=()=>{
+    sceneryOn=!sceneryOn
+    try{localStorage.setItem(sceneryKey,sceneryOn?'on':'paused')}catch{}
+    label()
+  }
+}
 $('#location').onclick=$('#rail').onclick=()=>show('<h1>Depth map</h1>'+zones.map((z,i)=>'<div>'+(zoneAt(depth)===i?'<b>◆ '+z+'</b>':z)+' · '+floors[i]+' m</div>').join(''))
 $('#close').onclick=()=>modal.close()
 let audio,sound=true

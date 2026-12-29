@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {deck,day,judge} from '../engine.js'
 const elements=new Map()
 let frame,ready=false,clock=0
-const poses=[],sounds=[]
+const poses=[],sounds=[],clouds=[]
 function element(){
   return {children:[],dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},toggle(){}},
     setAttribute(){},removeAttribute(){},focus(){},blur(){},
@@ -20,6 +20,7 @@ const ctx=new Proxy({
   createRadialGradient:()=>({addColorStop(){}}),
   createLinearGradient:()=>({addColorStop(){}}),
   drawImage(img,x,y){
+    if(img.width===450&&img.height===250&&y===0&&x!==0)clouds.push(x)
     if(img.src?.includes('mage'))poses.push(x/128+y/128*8)
   }
 },{get:(obj,key)=>obj[key]??(()=>{})})
@@ -48,6 +49,24 @@ for(const reduced of [true,false]){
   poses.length=sounds.length=0
   await import('../main.js?reduced='+reduced)
   const question=deck(day())[0]
+  ready=true
+  function checkSky(label,moving){
+    clouds.length=0
+    advance(90)
+    assert.ok(clouds.length>1,label+' drew the sky')
+    assert.equal(new Set(clouds).size>1,moving,label+' reduced='+reduced)
+  }
+  checkSky('Daily',true)
+  get('#practice').onclick()
+  checkSky('Practice',true)
+  get('dialog').showModal=()=>{}
+  get('#help').onclick()
+  get('#scenery').onclick()
+  checkSky('Paused scenery',false)
+  get('#scenery').onclick()
+  checkSky('Resumed scenery',true)
+  get('#daily').onclick()
+  ready=false
   const choice=question.answers.map(a=>judge(question,a,[])).sort((a,b)=>b.gain-a.gain)[0]
   get('#answer').value=choice.name
   get('form').onsubmit({preventDefault(){}})

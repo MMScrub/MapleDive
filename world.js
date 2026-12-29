@@ -523,7 +523,7 @@ export function mountWorld(canvas){
   const ambient=scenery(map)
   const sprite=document.querySelector('#sprite')
   let cameraX,cameraY,lastTime=0
-  const draw=(depth,t,reduce,animation)=>{
+  const draw=(depth,t,reduce,animation,sceneTime=t)=>{
     if(!map.naturalWidth||!sheet.naturalWidth)return
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
     const hit=animation?.gain>0&&!reduce?animation:null
@@ -547,8 +547,8 @@ export function mountWorld(canvas){
     c.fillStyle='#061939';c.fillRect(0,0,724,3000)
     c.imageSmoothingEnabled=false
     c.drawImage(map,0,0,724,2172)
-    if(!reduce)ambient(c,t,cameraY,cameraY+height)
-    if(cameraY<900&&cameraY+height>600)village(c,map,plate,reduce?0:t)
+    ambient(c,sceneTime,cameraY,cameraY+height)
+    if(cameraY<900&&cameraY+height>600)village(c,map,plate,sceneTime)
     if(cameraY+height>2070){
       const fade=c.createLinearGradient(0,2070,0,2172)
       fade.addColorStop(0,"#06193900");fade.addColorStop(1,"#061939")
@@ -556,14 +556,14 @@ export function mountWorld(canvas){
     }
 
     const time=reduce&&!moving?0:animation?.clock??t
-    currents(c,time,cameraY,height)
+    currents(c,sceneTime,cameraY,height)
     if(hit)effects(c,hit,p)
     traveler(c,sheet,p,time,moving)
     c.globalAlpha=moving?.84:.43
     for(const [x,y,w,h] of masks[p.mode]||[])c.drawImage(map,x*2,y*2,w*2,h*2,x,y,w,h)
     c.globalAlpha=1
-    air(c,time,cameraY,height,p)
-    motes(c,time,cameraX,cameraY,width,height)
+    air(c,sceneTime,cameraY,height,p)
+    motes(c,sceneTime,cameraX,cameraY,width,height)
     sprite.style.left=(p.x-cameraX)*zoom+'px'
     sprite.style.top=(p.y-cameraY-26)*zoom+'px'
   }
