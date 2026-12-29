@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1 — El Nath village
+
+- Reconnect the tower return steps and adjust the boot path around the pillar.
+- Keep the wand in the leading hand through both halves of the run.
+- Animate the windmill, chimney smoke and warm lights independently from the stairs.
+
 ## 0.5.0 — Scored descents
 
 - Keep the run visible with reduced motion and wait for the art before advancing.

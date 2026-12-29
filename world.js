@@ -7,7 +7,7 @@ const points=[
   [482,581,595,'rear'],[541,581,640,'rear'],[535,598,null,'rear'],[503,621],[476,641],
   [437,654],[386,672],[337,690],[294,710],[252,724,840],[232,734],
   [255,741,null,'inner'],[298,748,null,'inner'],[347,755,null,'inner'],[394,763,null,'inner'],
-  [444,772,null,'inner'],[477,776,null,'inner'],[509,789,null,'inner'],[520,807,1040],
+  [444,775,null,'inner'],[477,782,null,'inner'],[509,791,null,'inner'],[520,807,1040],
   [501,826],[474,841],[427,862],[378,886],[320,909],[277,932],[236,960],
   [211,987],[204,1018],[217,1034],[272,1054],[328,1073],[354,1089],[346,1108],[325,1126,3000],
   [295,1145],[250,1173],[204,1200],[175,1225],[171,1248],[185,1263],
@@ -198,9 +198,90 @@ function effects(c,a,p){
   }
   c.restore()
 }
+// Local details use the original 2x atlas coordinates relative to the village.
+// The return flight was painted one riser too high behind the marble column.
+// Continue the existing stone down, tapering the correction into the turn.
+function landing(c,map){
+  c.save();c.translate(0,634);c.scale(1,-1)
+  c.drawImage(map,924,1471,90,46,924,271,90,46);c.restore()
+  // Reuse the previous two intact treads up to the first front-facing step.
+  c.drawImage(map,776,1519,49,61,924,346,49,61)
+  c.drawImage(map,825,1529,40,56,973,356,41,56)
+  c.drawImage(map,977,1566,37,62,977,366,37,62)
+}
+function mill(c,plate,t){
+  if(!plate.naturalWidth)return
+  c.save()
+  c.beginPath()
+  c.moveTo(1080,89)
+  for(const [x,y] of [[1128,15],[1360,15],[1390,293],[1340,318],[1334,346],
+      [1161,346],[1153,304],[1080,304]])c.lineTo(x,y)
+  c.closePath();c.clip()
+  c.drawImage(plate,1076,0,372,380)
+  c.restore()
+  c.save()
+  c.translate(1218,176);c.scale(.88,.88)
+  c.rotate(.74+t*.00048+.034*Math.sin(t*.0012))
+  function timber(x,y,w,h){
+    c.fillStyle='#21142a';c.fillRect(x,y,w,h)
+    c.fillStyle='#905029';c.fillRect(x+3,y+3,w-6,h-6)
+    c.fillStyle='#ffcc65';c.fillRect(x+4,y+4,w-9,3)
+  }
+  for(let i=0;i<4;i++){
+    c.rotate(Math.PI/2)
+    timber(0,-8,54,16)
+    timber(36,-31,118,62)
+    c.fillStyle='#dfbfa5';c.fillRect(44,-22,101,44)
+    c.fillStyle='#fff5e5';c.fillRect(46,-18,97,39)
+    c.fillStyle='#fffdf5';c.fillRect(46,-18,97,9)
+    for(const x of [76,110]){
+      c.fillStyle='#b98e78';c.fillRect(x,-22,4,44)
+      c.fillStyle='#eed8cc';c.fillRect(x+4,-22,2,44)
+    }
+    timber(32,-35,126,13)
+  }
+  for(const [r,color] of [[20,'#21142a'],[16,'#874126'],[12,'#ffc85b'],[9,'#69351e'],[5,'#fff39a']]){
+    c.fillStyle=color;c.beginPath();c.arc(0,0,r,0,7);c.fill()
+  }
+  c.restore()
+}
+function village(c,map,plate,t){
+  c.save()
+  c.translate(0,600);c.scale(.5,.5)
+  landing(c,map)
+  for(const [x,y,r] of [[194,376,40],[321,442,31],[411,428,36],[521,495,29],
+      [1105,567,32],[1177,567,33],[1303,564,34],[665,494,52],[760,489,47],[1218,271,25]]){
+    const light=c.createRadialGradient(x,y,0,x,y,r)
+    light.addColorStop(0,'#fff6b4');light.addColorStop(.46,'#ffaf32aa');light.addColorStop(1,'#ff872200')
+    c.globalAlpha=.45+.22*Math.sin(x+t*.003)+.08*Math.sin(t*.008+y)
+    c.fillStyle=light;c.fillRect(x-r,y-r,2*r,2*r)
+  }
+  c.globalAlpha=1
+  mill(c,plate,t)
+  // Wind carries the smoke away from the stairway. Each flue has its own phase.
+  for(const [x,y,wind,size] of [[250,202,1,1],[1154,427,-1,.68],[1247,411,-1,.52]]){
+    for(let i=8;i>=0;i--){
+      const u=(t/3900+x*.017+i/9)%1
+      const px=x+wind*size*(88*u*u+10*Math.sin(9*u+t*.001)*u)
+      const py=y-size*131*u
+      const r=size*(8+20*u)
+      c.globalAlpha=.85*(1-u)**1.25
+      for(const [dy,color] of [[3,'#8a8ab4'],[0,'#fff9fa']]){
+        c.fillStyle=color
+        c.beginPath()
+        for(let j=-4;j<=4;j++){
+          const w=2*Math.round(r*Math.sqrt(1-(j/4.5)**2)/2)
+          c.rect(Math.round(px)-w,Math.round(py+j*r/4)+dy,2*w,Math.ceil(r/4)+1)
+        }
+        c.fill()
+      }
+    }
+  }
+  c.restore()
+}
 export function mountWorld(canvas){
-  const c=canvas.getContext('2d'),map=new Image(),sheet=new Image()
-  map.src='./map.webp?v=032';sheet.src='./mage.webp?v=040'
+  const c=canvas.getContext('2d'),map=new Image(),sheet=new Image(),plate=new Image()
+  map.src='./map.webp?v=032';sheet.src='./mage.webp?v=051';plate.src='./village.webp?v=051'
   const sprite=document.querySelector('#sprite')
   let cameraX,cameraY,lastTime=0
   const draw=(depth,t,reduce,animation)=>{
@@ -227,6 +308,7 @@ export function mountWorld(canvas){
     c.fillStyle='#061939';c.fillRect(0,0,724,3000)
     c.imageSmoothingEnabled=false
     c.drawImage(map,0,0,724,2172)
+    if(cameraY<900&&cameraY+height>600)village(c,map,plate,reduce?0:t)
     if(cameraY+height>2070){
       const fade=c.createLinearGradient(0,2070,0,2172)
       fade.addColorStop(0,"#06193900");fade.addColorStop(1,"#061939")
