@@ -1,0 +1,67 @@
+import {entries, questions} from './data.js'
+export const zones=['Henesys','Ellinia','Sleepywood','Ant Tunnel','Drake Caves','El Nath','Dead Mine','Aqua Road']
+export const zoneAt=m=>Math.min(7,Math.floor(m/100))
+export const ranks=['Pass','Common','Uncommon','Rare','Epic','Legendary']
+export const meters=[0,50,85,120,160,200]
+export const rounds=5
+export const day=()=>new Date().toISOString().slice(0,10)
+export function deck(seed){
+  let h=1779033703
+  for(const c of seed) h=Math.imul(h^c.charCodeAt(0),3432918353)
+  const pool=questions.slice()
+  const groups=[/^(victoria|starter|twenties|training|danger|boss|weak-)/,/^(npc-|merchant|town|route)/,/^(job|skills-|first-skill|second-skill)/,/^(magic-weapon|weapon|mina|drops-|etc|materials|kpq)/,/./]
+  return groups.map(group=>{
+    h=(Math.imul(h,1664525)+1013904223)>>>0
+    const options=pool.filter(q=>group.test(q.id))
+    return pool.splice(pool.indexOf(options[h%options.length]),1)[0]
+  })
+}
+export const normalize=s=>s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'')
+const index=entries.map(e=>({...e,keys:[e.name,...(e.aliases||[])].map(normalize)}))
+// Restricted Damerau-Levenshtein, including adjacent swapped letters.
+function distance(a,b){
+  if(Math.abs(a.length-b.length)>2)return Infinity
+  let prev, row=Array.from({length:b.length+1},(_,i)=>i)
+  for(let i=1;i<=a.length;i++){
+    const next=[i]
+    for(let j=1;j<=b.length;j++){
+      next[j]=Math.min(row[j]+1,next[j-1]+1,row[j-1]+Number(a[i-1]!==b[j-1]))
+      if(i>1&&j>1&&a[i-2]===b[j-1]&&a[i-1]===b[j-2])next[j]=Math.min(next[j],prev[j-2]+1)
+    }
+    prev=row
+    row=next
+  }
+  return row[b.length]
+}
+// Search the whole catalog so typing a prefix doesn't reveal which answers score.
+export function search(value){
+  const key=normalize(value)
+  if(key.length<2)return []
+  const limit=key.length>=9?2:key.length>=4?1:0
+  const hits=[]
+  for(const entry of index){
+    let cost=Infinity
+    for(const k of entry.keys){
+      if(k===key)cost=0
+      else if(k.startsWith(key))cost=Math.min(cost,3)
+      else if(key.length>=3&&k.includes(key))cost=Math.min(cost,4)
+      else if(limit){
+        const d=distance(key,k)
+        if(d<=limit)cost=Math.min(cost,d)
+      }
+    }
+    if(isFinite(cost))hits.push({entry,cost})
+  }
+  return hits.sort((a,b)=>a.cost-b.cost||a.entry.name.localeCompare(b.entry.name,'en')).slice(0,4)
+}
+// Future frequency models can resolve a versioned tier per (prompt, entry).
+export function judge(q,value,log,rate=(_q,e)=>e.tier){
+  const [hit,other]=search(value)
+  if(!hit||hit.cost>2)return {error:'No match in this edition. Try another name.'}
+  if(other?.cost===hit.cost)return {error:'Several matches. Select one from the list.'}
+  const e=hit.entry
+  if(log.some(r=>r.name===e.name))return {error:'Already used on this dive. Pick another.'}
+  if(!q.answers.includes(e.name))return {error:'That’s outside this question’s answer list. Try again.'}
+  const tier=rate(q,e)
+  return {name:e.name,tier,gain:meters[tier]}
+}

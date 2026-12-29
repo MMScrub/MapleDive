@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#76cded">
+<title>MapleDive · Classic Trivia</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="world" aria-hidden="true"></canvas>
+<header>
+<canvas id="logo" role="img" aria-label="MapleDive"></canvas>
+<nav aria-label="Game mode"><button id="daily">Daily</button><button id="practice">Practice</button></nav>
+<aside><button id="sound" aria-label="Sound effects"></button><button id="help" aria-label="How to play">?</button></aside>
+</header>
+<main>
+<section id="hero">
+<div id="sprite"><canvas id="mage" aria-hidden="true"></canvas><i></i><i></i><i></i></div>
+<button id="location" aria-label="View depth map"><span id="biome"></span><b id="depth"></b></button>
+</section>
+<div id="toast" role="status"></div>
+<button id="rail" aria-label="View biome progression"></button>
+<section class="panel" id="game">
+<div class="bar"><strong id="round"></strong><div id="gems"></div><button id="skip">Skip ▸</button></div>
+<h1 id="question"></h1>
+<form autocomplete="off">
+<div id="choices" role="listbox" hidden></div>
+<input maxlength="70" id="answer" placeholder="Type an answer…" aria-labelledby="question" role="combobox" aria-autocomplete="list" aria-controls="choices" aria-expanded="false" spellcheck="false" autocapitalize="off">
+<button class="primary" id="dive">Dive ↓</button>
+</form>
+<div id="note" aria-live="polite"></div>
+</section>
+<section class="panel" id="results" hidden>
+<strong id="summary"></strong><h1 id="total"></h1><div id="log"></div>
+<div class="buttons"><button class="primary" id="copy">Copy results</button><button id="again">New practice</button></div>
+<textarea aria-label="Results to copy" hidden></textarea>
+</section>
+</main>
+<dialog class="panel"><button id="close" aria-label="Close">×</button><article></article></dialog>
+<script type="module" src="./main.js"></script>
+</body></html>

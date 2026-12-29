@@ -1,0 +1,29 @@
+import assert from 'node:assert/strict'
+import {questions} from '../data.js'
+import {deck, judge, rounds, zoneAt, zones} from '../engine.js'
+
+assert.ok(questions.length >= 20)
+assert.equal(new Set(questions.map(q=>q.id)).size, questions.length)
+for (const q of questions) {
+  assert.ok(q.id && q.prompt)
+  const names = new Set(q.answers)
+  assert.ok(names.size >= rounds, q.id)
+  for (const name of names) {
+    const answer = judge(q, name, [])
+    assert.equal(answer.name, name, q.id + ' / ' + name)
+    assert.ok(answer.gain > 0 && answer.gain <= 200)
+    assert.ok(judge(q, name, [answer]).error)
+  }
+}
+const daily = deck('2026-12-29')
+assert.equal(new Set(daily.map(q=>q.id)).size, rounds)
+assert.deepEqual(daily, deck('2026-12-29'))
+assert.equal(zones[zoneAt(700)], 'Aqua Road')
+console.log('Passed', questions.length, 'question checks')
+assert.equal(judge(questions.find(q=>q.id==='victoria'),'Copper Drkae',[]).name,'Copper Drake')
+assert.ok(judge(questions[0],'ZZZZZ',[]).error)
+for(let i=0;i<1000;i++){
+  const qs=deck(String(i))
+  assert.equal(new Set(qs.map(q=>q.id)).size,rounds)
+  assert.ok(qs.every(q=>q.answers.length>=rounds))
+}

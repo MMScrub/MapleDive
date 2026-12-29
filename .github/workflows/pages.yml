@@ -1,0 +1,45 @@
+name: MapleDive Pages
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check modules and stage public files
+        run: |
+          mkdir public
+          cp index.html style.css main.js engine.js data.js world.js sprites.js font.woff OFL.txt public/
+          for file in public/*.js; do node --input-type=module --check < "$file"; done
+          node .github/check.mjs
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: public
+  deploy:
+    needs: validate
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v5.0.1
