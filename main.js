@@ -1,14 +1,12 @@
-import {deck,judge,search,day,rounds,zoneAt,zones,ranks,meters} from './engine.js?v=020'
-import {mountWorld} from './world.js?v=020'
-import {paintMage,paintLogo,climbFrames} from './sprites.js?v=020'
+import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=030'
+import {mountWorld,routeAt,atDistance} from './world.js?v=030'
+import {paintLogo} from './sprites.js?v=030'
 
 const $=selector=>document.querySelector(selector)
 const input=$('#answer'), choices=$('#choices'), modal=$('dialog')
 const daily=$('#daily'), practice=$('#practice')
 const render=mountWorld($('#world'))
-const mage=$('#mage'),hero=$('#hero'),toast=$('#toast')
-const frames=climbFrames()
-paintMage(mage)
+const hero=$('#hero'),toast=$('#toast')
 paintLogo($('#logo'))
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 let run,cache,depth=0,busy=false,highlight=-1,frame=0,animation
@@ -51,40 +49,26 @@ function updateDepth(){
     rail.innerHTML=zones.map((z,i)=>'<span title="'+z+'" class="'+(i===zone?'current':i<zone?'passed':'')+'"></span>').join('')
   }
 }
-const smooth=x=>x*x*(3-2*x)
-let lastPose=-1
 function tick(t){
-  let camera=depth
   if(animation){
-    const {from,to,time,duration,finish}=animation
-    const progress=Math.max(0,Math.min(1,(t-time)/duration))
-    const moving=progress>0&&progress<1&&!reduce.matches&&to>from
-    depth=from+(to-from)*smooth(progress)
-    // The player moves first. The camera tracks the same path a few rungs behind.
-    const lag=moving?Math.min(16,(to-from)*.29)*Math.sin(Math.PI*progress)**2:0
-    camera=depth-lag
-    hero.style.transform='translateY('+(lag*3/256*100)+'dvh)'
-    if(moving){
-      const pose=Math.floor((depth-from)*3/2.5)%frames.length
-      if(pose!==lastPose){
-        mage.width=38;mage.height=36
-        mage.getContext('2d').drawImage(frames[pose],0,0)
-        lastPose=pose
-      }
-    }else if(lastPose>=0){
-      paintMage(mage)
-      lastPose=-1
-    }
+    const {from,to,time,duration,finish,start,end}=animation
+    const p=Math.max(0,Math.min(1,(t-time)/duration))
+    // Short acceleration ramps keep the long middle of a dive at cruising speed.
+    const ramp=x=>x*x/.24
+    const eased=(p<.12?ramp(p):p>.88?.88-ramp(1-p):p-.06)/.88
+    depth=p===1?to:atDistance(start+(end-start)*eased).depth
     updateDepth()
-    if(progress===1&&t>=time+duration+animation.pause){
+    if(p===1&&t>=time+duration+animation.pause){
       animation=null
       document.body.classList.remove('travel')
-      hero.style.transform=''
       toast.replaceChildren()
       finish()
     }
   }
-  if(t-frame>(reduce.matches?200:32)||animation){render(camera);frame=t}
+  if(animation||t-frame>(reduce.matches?200:32)){
+    render(depth,t,reduce.matches,animation)
+    frame=t
+  }
   requestAnimationFrame(tick)
 }
 function travel(result,finish){
@@ -98,7 +82,8 @@ function travel(result,finish){
   toast.replaceChildren(label,detail)
   const quick=reduce.matches||!gain
   const now=performance.now()
-  animation={from:depth,to:depth+gain,time:now+(quick?0:340),duration:quick?1:1200+gain*9,pause:quick?850:480,finish}
+  const start=routeAt(depth).distance,end=routeAt(depth+gain).distance
+  animation={start,end,from:depth,to:depth+gain,time:now+(quick?0:340),duration:quick?1:900+(end-start)*3.6,pause:quick?850:480,finish}
   if(!gain)return
   if(!quick){
     for(let i=0;i<10+tier*4;i++){
@@ -242,7 +227,7 @@ function show(html){
   modal.showModal()
 }
 $('#help').onclick=()=>show('<h1>How to dive</h1><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Provisional tiers · editorial estimates</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://meowdb.com/msclassic/npcs/all" target="_blank" rel="noopener">NiaDB</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game')
-$('#location').onclick=$('#rail').onclick=()=>show('<h1>Depth map</h1>'+zones.map((z,i)=>'<div>'+(zoneAt(depth)===i?'<b>◆ '+z+'</b>':z)+' · '+i*100+' m</div>').join(''))
+$('#location').onclick=$('#rail').onclick=()=>show('<h1>Depth map</h1>'+zones.map((z,i)=>'<div>'+(zoneAt(depth)===i?'<b>◆ '+z+'</b>':z)+' · '+floors[i]+' m</div>').join(''))
 $('#close').onclick=()=>modal.close()
 let audio,sound=true
 function icon(){
@@ -265,3 +250,6 @@ $('#sound').onclick=()=>{sound=!sound;icon();ping(1)}
 icon()
 start('daily')
 requestAnimationFrame(tick)
+new ResizeObserver(([e])=>{
+  if(e.target.offsetHeight)document.body.style.setProperty('--panel',e.target.offsetHeight+'px')
+}).observe($('#game'))

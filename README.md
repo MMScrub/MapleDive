@@ -6,9 +6,9 @@ How far can you descend in five answers? Play the same **Daily** challenge as fr
 
 | Provisional tier | Common | Uncommon | Rare | Epic | Legendary |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Depth gained | 50 m | 85 m | 120 m | 160 m | 200 m |
+| Depth gained | 350 m | 595 m | 840 m | 1,120 m | 1,400 m |
 
-Tiers are editorial estimates of obscurity. The game collects no global answer counts. Aqua Road begins at 700 m, so a single run needs to average at least 140 m per round to reach it. Use **Replay descent** to watch a completed dive again. Compare results with friends using **Copy results**.
+Tiers are editorial estimates of obscurity. The game collects no global answer counts. Start in Orbis, enter Orbis Tower at 200 m, reach El Nath at 1,040 m, Aqua Road at 3,000 m and Deep Sea Dungeon at 6,000 m. Five Legendary answers reach the Cave of Pianus at 7,000 m. Some decks have lower ceilings. Use **Replay descent** to watch a completed dive again. Compare results with friends using **Copy results**.
 
 ## Local development
 
@@ -17,7 +17,7 @@ Run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open [
 - `main.js` connects the interface, progress and run state.
 - `engine.js` selects prompts, searches names, validates answers and scores each round. To test a future frequency model, pass a function that returns a tier from 1 to 5 as the fourth argument to `judge`. Freeze the model for a whole daily challenge.
 - `data.js` supplies entries and question sets. Give each prompt a stable ID, clear wording and at least five distinct accepted names. Add alternate spellings to the matching entry so duplicate checks use the same canonical name. Record evidence and edition limits in [SOURCES.md](SOURCES.md).
-- `world.js` renders the descent. `sprites.js` draws pixel graphics. `index.html` and `style.css` define the interface.
+- `world.js` traces the spiral illustration in `map.webp`, animates the 16-pose `mage.webp` atlas and handles foreground masks. `sprites.js` draws the logo. Both WebP assets were generated for this project. `index.html` and `style.css` define the interface.
 
 ## Publishing
 

@@ -11,14 +11,14 @@ for (const q of questions) {
   for (const name of names) {
     const answer = judge(q, name, [])
     assert.equal(answer.name, name, q.id + ' / ' + name)
-    assert.ok(answer.gain > 0 && answer.gain <= 200)
+    assert.ok(answer.gain > 0 && answer.gain <= 1400)
     assert.ok(judge(q, name, [answer]).error)
   }
 }
 const daily = deck('2026-12-29')
 assert.equal(new Set(daily.map(q=>q.id)).size, rounds)
 assert.deepEqual(daily, deck('2026-12-29'))
-assert.equal(zones[zoneAt(700)], 'Aqua Road')
+assert.equal(zones[zoneAt(3000)], 'Aqua Road')
 console.log('Passed', questions.length, 'question checks')
 assert.equal(judge(questions.find(q=>q.id==='victoria'),'Copper Drkae',[]).name,'Copper Drake')
 assert.ok(judge(questions[0],'ZZZZZ',[]).error)
@@ -40,3 +40,18 @@ for(const e of entries){
     if(q)assert.equal(judge(q,alias,[]).name,e.name,alias)
   }
 }
+const {routeAt,atDistance}=await import('../world.js')
+const {floors,meters}=await import('../engine.js')
+assert.equal(rounds*meters.at(-1),7000)
+assert.deepEqual(floors.map(zoneAt),[0,1,2,3,4])
+let distance=-1
+for(let depth=0;depth<=7000;depth++){
+  const p=routeAt(depth)
+  assert.ok(p.distance>distance && p.x>=0 && p.x<724 && p.y>0 && p.y<2172)
+  assert.ok(Math.abs(atDistance(p.distance).depth-depth)<1e-7)
+  distance=p.distance
+}
+assert.equal(routeAt(385).mode,'climb')
+assert.equal(routeAt(545).mode,'rear')
+assert.equal(routeAt(960).mode,'inner')
+assert.equal(routeAt(7000).x,421)

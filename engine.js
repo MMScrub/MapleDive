@@ -1,8 +1,9 @@
 import {entries, questions} from './data.js?v=020'
-export const zones=['Henesys','Ellinia','Sleepywood','Ant Tunnel','Drake Caves','El Nath','Dead Mine','Aqua Road']
-export const zoneAt=m=>Math.min(7,Math.floor(m/100))
+export const zones=['Orbis','Orbis Tower','El Nath','Aqua Road','Deep Sea Dungeon']
+export const floors=[0,200,1040,3000,6000]
+export const zoneAt=m=>floors.findLastIndex(start=>m>=start)
 export const ranks=['Pass','Common','Uncommon','Rare','Epic','Legendary']
-export const meters=[0,50,85,120,160,200]
+export const meters=[0,350,595,840,1120,1400]
 export const rounds=5
 export const day=()=>new Date().toISOString().slice(0,10)
 export function deck(seed){

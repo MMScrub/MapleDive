@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — Orbis spiral
+
+- Follow the blue Magician down one continuous illustrated route through five regions.
+- Animate stair travel, ladder descent, jumps and swimming with camera follow and foreground pillars.
+- Scale provisional meters by seven. Existing daily answers are rescored on load.
+
 ## 0.2.0 — The ladder descent
 
 - Scroll through eight connected environments with a climbing animation and tier-colored effects.
