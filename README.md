@@ -1,0 +1,30 @@
+# MapleDive
+
+[Play MapleDive](https://mmscrub.github.io/MapleDive/)
+
+How far can you descend in five answers? Play the same **Daily** challenge as friends each UTC day or start a fresh **Practice** run. Type at least two characters to search the whole catalog. Suggestions can include answers that do not fit the current prompt. Use a different name each round. A skip uses one round and earns no depth.
+
+| Provisional tier | Common | Uncommon | Rare | Epic | Legendary |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Depth gained | 50 m | 85 m | 120 m | 160 m | 200 m |
+
+Tiers are editorial estimates of obscurity. The game collects no global answer counts. Aqua Road begins at 700 m, so a single run needs to average at least 140 m per round to reach it. Compare results with friends using **Copy results**.
+
+## Local development
+
+Run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open [localhost](http://127.0.0.1:8000/). Browser modules need HTTP. There are no packages to install or build step. Run the catalog checks with `node .github/check.mjs` on Node 24.
+
+- `main.js` connects the interface, progress and run state.
+- `engine.js` selects prompts, searches names, validates answers and scores each round. To test a future frequency model, pass a function that returns a tier from 1 to 5 as the fourth argument to `judge`. Freeze the model for a whole daily challenge.
+- `data.js` supplies entries and question sets. Give each prompt a stable ID, clear wording and at least five distinct accepted names. Add alternate spellings to the matching entry so duplicate checks use the same canonical name. Record evidence and edition limits in [SOURCES.md](SOURCES.md).
+- `world.js` renders the descent. `sprites.js` draws pixel graphics. `index.html` and `style.css` define the interface.
+
+## Publishing
+
+In the public repository, choose **Settings → Pages → Build and deployment → Source → GitHub Actions**. Push to `main` or run **MapleDive Pages** from Actions. The [workflow](.github/workflows/pages.yml) checks syntax, validates the catalog and deploys only the game files. Add new runtime files to its copy step. Check the deployment URL in the workflow summary, then try a full dive on a phone and a desktop.
+
+## Credits
+
+Independent fan trivia inspired by [Krillion](https://krillion.io/). MapleStory belongs to its respective owners. This project is unaffiliated with Nexon. See [source notes](SOURCES.md) for data coverage and [release history](CHANGELOG.md) for changes.
+
+The bundled font is a subset of [Nunito](https://github.com/googlefonts/nunito), copyright 2014 The Nunito Project Authors, distributed under the [SIL Open Font License 1.1](OFL.txt).
