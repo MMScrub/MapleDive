@@ -10,12 +10,27 @@ D:'11110/10001/10001/10001/10001/10001/11110',
 i:'1/0/1/1/1/1/1',
 v:'00000/00000/10001/10001/10001/01010/00100'}
 export function paintLogo(canvas){
-  const leaf=['......x','.....xax','...xxxyxxx','...xayyaa x'.replace(' ',''),'x..xaayao x..x'.replace(' ',''),'xaxxaayaooxxax','xoaaayaaoooox','.xooaaoooodx','..xoooooodx','.xddoooddddx','.xxxxoxxxxxx','....xox','....xx']
-  canvas.width=64;canvas.height=14
+  const leaf=[
+    ".......x.......",
+    "......xax......",
+    "....x.xyx.x....",
+    "....xayyyax....",
+    ".x..xayyaax..x.",
+    ".xax.xayox.xax.",
+    "xxaaxayaooxaaxx",
+    ".xoaayaooaaaox.",
+    "..xooayaoooox..",
+    "...xooaooodx...",
+    "..xdddaoddddx..",
+    "..xxxxxoxxxxx..",
+    "......xox......",
+    "......xx......."
+  ]
+  canvas.width=66;canvas.height=14
   const ctx=canvas.getContext('2d')
   leaf.forEach((r,y)=>[...r].forEach((k,x)=>{if(palette[k]){ctx.fillStyle=palette[k];ctx.fillRect(x,y,1,1)}}))
   for(const outline of [true,false]){
-    let x=15
+    let x=17
     for(const [i,c] of [...'MapleDive'].entries()){
       const rows=letters[c].split('/')
       rows.forEach((r,y)=>[...r].forEach((k,j)=>{

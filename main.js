@@ -1,6 +1,6 @@
-import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=030'
-import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=052'
-import {paintLogo} from './sprites.js?v=030'
+import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=054'
+import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=054'
+import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)
 const input=$('#answer'), choices=$('#choices'), modal=$('dialog')
@@ -119,7 +119,9 @@ function tick(t){
       preview.ms=Math.min(journeyTime,preview.ms+dt*Number($('#speed').value))
       if(preview.ms===journeyTime)togglePreview(false)
     }
-    depth=atTime(preview.ms).depth
+    // Avoid flooring a scrubbed integer one meter low after a time round trip.
+    const metersAtTime=atTime(preview.ms).depth
+    depth=Math.abs(metersAtTime-Math.round(metersAtTime))<1e-8?Math.round(metersAtTime):metersAtTime
     seek.value=Math.round(depth)
     updateDepth()
     // Keep the selected running pose visible when paused or scrubbing.
@@ -344,7 +346,17 @@ function show(html){
   $('article').innerHTML=html
   modal.showModal()
 }
-$('#help').onclick=()=>show('<h1>How to dive</h1><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Provisional tiers · editorial estimates</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://meowdb.com/msclassic/npcs/all" target="_blank" rel="noopener">NiaDB</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game')
+const references=[
+  ['Monster traits and test variants','monsters'],['Town NPCs','npcs/all'],['Map regions','maps/all'],
+  ['Shop inventories','npc-shops'],['Cromi recipe','item-db/656'],
+  ['Ice/Lightning','classes/i-l-wizard'],['Fire/Poison','classes/f-p-wizard'],
+  ['Cleric','classes/cleric'],['Assassin','classes/assassin'],['Bandit','classes/bandit'],
+  ...[61,63,64,65,66,67,68].map((id,i)=>['Line '+(i<4?1:2)+' area '+(i%4+1),'maps/0100030'+id])
+]
+const sourceLinks='<details><summary>Classic World references</summary><p>'+references.map(([name,path])=>
+  '<a href="https://meowdb.com/msclassic/'+path+'" target="_blank" rel="noopener">NiaDB · '+name+'</a>'
+).join('<br>')+'</p></details>'
+$('#help').onclick=()=>show('<h1>How to dive</h1><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Provisional tiers · editorial estimates</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
 $('#location').onclick=$('#rail').onclick=()=>show('<h1>Depth map</h1>'+zones.map((z,i)=>'<div>'+(zoneAt(depth)===i?'<b>◆ '+z+'</b>':z)+' · '+floors[i]+' m</div>').join(''))
 $('#close').onclick=()=>modal.close()
 let audio,sound=true

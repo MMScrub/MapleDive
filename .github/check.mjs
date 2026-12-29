@@ -22,10 +22,28 @@ assert.equal(zones[zoneAt(3000)], 'Aqua Road')
 console.log('Passed', questions.length, 'question checks')
 assert.equal(judge(questions.find(q=>q.id==='victoria'),'Copper Drkae',[]).name,'Copper Drake')
 assert.ok(judge(questions[0],'ZZZZZ',[]).error)
+const seen=new Set()
 for(let i=0;i<1000;i++){
   const qs=deck(String(i))
+  for(const q of qs)seen.add(q.id)
   assert.equal(new Set(qs.map(q=>q.id)).size,rounds)
   assert.ok(qs.every(q=>q.answers.length>=rounds))
+}
+assert.equal(seen.size,questions.length)
+for(const [id,yes,no] of [
+  ['field-undead','Shade','Malady'],
+  ['field-ice','Cold Eye','Copper Drake'],
+  ['field-poison','Green Mushroom','Fairy'],
+  ['route-subway','Jr. Necki','Ligator'],
+  ['route-passage','Decayed Tunnel 3','Ant Tunnel I'],
+  ['skills-job-Ice-Lightning','Thunder Bolt','Fire Arrow'],
+  ['stock-shared','Subi','Pizza'],
+  ['stock-snacks','Cake','Red Potion'],
+  ['materials-cromi','Screw','One-Handed Weapon Crafting Catalyst']
+]){
+  const q=questions.find(q=>q.id===id)
+  assert.ok(judge(q,yes,[]).gain,id)
+  assert.ok(judge(q,no,[]).error,id)
 }
 const kerning=questions.find(q=>q.id==='npc-Kerning')
 for(const spelling of ['Jake','Jkae','Jak','Jke'])assert.equal(judge(kerning,spelling,[]).name,'Jake')
@@ -70,7 +88,30 @@ for(let ms=0;ms<journeyTime;ms+=1000/60){
   poses.add(poseAt(now,ms,true))
   previous=now
 }
-for(let frame=8;frame<32;frame++)assert.ok(poses.has(frame),'missing pose '+frame)
+// Frame 30 looks away from the viewer. No descending bend uses it.
+assert.deepEqual([...poses].sort((a,b)=>a-b),[8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,31])
+assert.deepEqual([840,848,854,860,866].map(m=>poseAt(routeAt(m),0,true)),[28,27,26,25,24])
 assert.equal(atTime(journeyTime).depth,7000)
 console.log('Full preview route and all moving poses passed')
 await import('./animation.mjs')
+
+// Check both the rendered facing and the tangent of every rounded turn.
+let stairs=0,swims=0
+const end=routeAt(7000).distance
+for(let d=.25;d<end-.25;d+=.25){
+  const p=atDistance(d),before=atDistance(d-.25)
+  const dx=atDistance(d+.001).x-atDistance(d-.001).x
+  if(Math.abs(dx)>1e-7)assert.equal(p.dir,Math.sign(dx),'heading at '+p.depth)
+  if(before.dir===p.dir||p.mode==='climb')continue
+  if(p.mode==='swim'){swims++;continue}
+  const frames=[-21,-10,0,10,21].map(offset=>poseAt(atDistance(d+offset),0,true))
+  assert.deepEqual(frames,p.dir===1?[28,27,26,25,24]:[24,25,26,27,28])
+  stairs++
+}
+assert.deepEqual([stairs,swims],[11,2])
+let stops=new Set([0])
+for(let i=0;i<rounds;i++)stops=new Set([...stops].flatMap(d=>meters.map(m=>d+m)))
+for(const depth of stops)assert.notEqual(routeAt(depth).mode,'drop')
+for(const depth of [4795,6440,6720])assert.equal(routeAt(depth).mode,'walk')
+assert.equal(routeAt(6460).mode,'drop')
+console.log(stairs,'stair turns,',swims,'swim turns and',stops.size,'possible stops passed')

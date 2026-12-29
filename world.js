@@ -2,21 +2,21 @@
 // A waypoint may fix a depth. Between these marks, follow arc length.
 const points=[
   [437,277,0],[468,285],[503,297],[528,312],[547,330],[557,350],[549,367],[528,384],[505,392,200],
-  [475,403],[426,420],[381,436],[340,455],[298,474],[257,484,350],
+  [475,403],[426,421],[381,439],[340,458],[298,475],[257,484,350],
   [257,581,430,'climb'],[355,581,495],[438,581,545,'rear'],
-  [482,581,595,'rear'],[541,581,640,'rear'],[535,598,null,'rear'],[503,621],[476,641],
-  [437,654],[386,672],[337,690],[294,710],[252,724,840],[232,734],
-  [255,741,null,'inner'],[298,748,null,'inner'],[347,755,null,'inner'],[394,763,null,'inner'],
+  [482,581,595,'rear'],[523,581,null,'rear'],[545,585,640,'rear'],[535,601],[506,624],[476,641],
+  [437,657],[386,675],[337,694],[294,712],[252,727,840],[232,734],
+  [255,742,null,'inner'],[298,750,null,'inner'],[347,758,null,'inner'],[394,766,null,'inner'],
   [444,775,null,'inner'],[477,782,null,'inner'],[509,791,null,'inner'],[520,807,1040],
-  [501,826],[474,841],[427,862],[378,886],[320,909],[277,932],[236,960],
+  [501,826],[474,841],[427,864],[378,888],[320,913],[277,935],[236,962],
   [211,987],[204,1018],[217,1034],[272,1054],[328,1073],[354,1089],[346,1108],[325,1126,3000],
-  [295,1145],[250,1173],[204,1200],[175,1225],[171,1248],[185,1263],
-  [246,1273],[256,1283],[269,1293],[375,1303],[408,1314,null,'swim'],[419,1349,null,'swim'],[393,1382,null,'swim'],
-  [355,1395],[309,1418],[275,1448],[262,1473],[280,1495],[330,1511],[375,1526],
-  [408,1548],[409,1575,6000],[379,1602],[340,1639],[391,1650],[433,1675],
-  [456,1693],[410,1714],[364,1738],[309,1756],[252,1787],
-  [205,1820],[161,1825],[120,1841],[79,1854],[61,1881,null,'swim'],[83,1920,null,'swim'],[151,1966,null,'swim'],
-  [183,1991],[233,2017],[290,2045],[354,2068],[393,2062],[411,2049],[421,2035,7000]
+  [295,1148],[250,1176],[204,1201],[175,1225],[171,1248],[185,1263],
+  [233,1272],[254,1276],[265,1292],[315,1297],[375,1302],[408,1314,null,'swim'],[419,1349,null,'swim'],[393,1382,4795,'swim'],
+  [363,1391],[333,1402],[309,1417],[288,1436],[272,1459],[266,1472],[272,1484],[287,1496],[310,1507],[350,1515],[383,1527],
+  [401,1540],[413,1564],[409,1575,6000],[380,1600],[351,1625],[339,1639],[377,1645],[413,1661],[441,1678],
+  [456,1694,6200],[409,1716],[364,1740],[310,1758],[279,1771],[249,1786],[232,1787,6440],
+  [206,1820,6478,'drop'],[175,1827],[142,1839],[82,1861,6580],[61,1881,null,'swim'],[83,1920,null,'swim'],[117,1946,null,'swim'],[151,1966,6720,'swim'],
+  [183,1991],[233,2019],[290,2046],[330,2064],[358,2069],[396,2060],[411,2049],[421,2035,7000]
 ]
 let total=0,anchor=0
 const route=[]
@@ -35,6 +35,12 @@ for(const [x,y,depth,mode='walk'] of points){
 }
 // Playback uses path length rather than meters. Climbing and swimming take
 // longer per pixel than running. The clock is shared by real dives and Dev.
+// Keep the turn centered on the actual extremum of the rounded path.
+function radiusAt(i){
+  const l=route[i-1],m=route[i],r=route[i+1]
+  if(!l||!r||m.mode==='climb'||r.mode==='climb')return 0
+  return Math.min((m.distance-l.distance)*.5,(r.distance-m.distance)*.5,14)
+}
 let elapsed=0
 const bends=[]
 const ladder=route.find(r=>r.mode==='climb')
@@ -44,9 +50,10 @@ for(let i=0;i<route.length;i++){
   if(a)elapsed+=1000*(b.distance-a.distance)/speed
   b.ms=elapsed
   if(a&&next&&b.mode!=='swim'&&next.mode!=='swim'&&(b.x-a.x)*(next.x-b.x)<0){
-    const rear=b.x<a.x&&b.y<900
-    bends.push({distance:b.distance,poses:rear?[28,29,30,31,24]:
-      b.x>a.x?[24,25,26,27,28]:[28,27,26,25,24]})
+    const incoming=(b.x-a.x)/(b.distance-a.distance)
+    const outgoing=(next.x-b.x)/(next.distance-b.distance)
+    const distance=b.distance+radiusAt(i)*(2*incoming/(incoming-outgoing)-1)
+    bends.push({distance,poses:b.x>a.x?[24,25,26,27,28]:[28,27,26,25,24]})
   }
 }
 export const journeyTime=elapsed
@@ -62,21 +69,28 @@ function sample(key,value){
   // Round only local corners, leaving the ladder on its vertical centerline.
   const corner=u<.5?i-1:i
   const l=route[corner-1],m=route[corner],r=route[corner+1]
-  if(l&&r&&m.mode!=='climb'&&r.mode!=='climb'){
+  let dir=b.x<a.x?-1:1
+  const radius=radiusAt(corner)
+  if(radius){
     const before=m.distance-l.distance,after=r.distance-m.distance
-    const radius=Math.min(before*.5,after*.5,14)
     const delta=distance-m.distance
     if(Math.abs(delta)<radius){
       const t=(delta+radius)/(2*radius)
       const curve=k=>m[k]+(l[k]-m[k])*radius/before*(1-t)**2+(r[k]-m[k])*radius/after*t*t
       x=curve('x');y=curve('y')
+      const dx=(m.x-l.x)/before*(1-t)+(r.x-m.x)/after*t
+      dir=dx<0?-1:1
     }
   }
-  return {x,y,depth:lerp('depth'),distance,ms:lerp('ms'),mode:b.mode,dir:b.x<a.x?-1:1,u}
+  // At an exact shore stop, show the standing pose on the landing.
+  const mode=b.mode==='swim'&&u===1&&route[i+1]?.mode==='walk'?'walk':b.mode
+  return {x,y,depth:lerp('depth'),distance,ms:lerp('ms'),mode,dir,u}
 }
 export const routeAt=m=>sample('depth',m)
 export const atDistance=d=>sample('distance',d)
 
+const waterEdges=route.filter((p,i)=>i<route.length-1&&
+  (p.mode==='swim')!==(route[i+1].mode==='swim'))
 const masks={
   rear:[[425,515,29,68],[508,500,27,83]],
   inner:[[432,727,29,97]]
@@ -85,6 +99,7 @@ export function poseAt(p,time,moving){
   if(p.mode==='swim')return 12+Math.floor(time/105)%4
   if(p.mode==='climb')return 8+Math.floor(p.distance/8)%4
   if(!moving)return time%3900>3750?1:0
+  if(p.mode==='drop')return 16
   const turn=bends.find(b=>Math.abs(b.distance-p.distance)<26)
   if(turn)return turn.poses[Math.min(4,Math.floor((p.distance-turn.distance+26)*5/52))]
 
@@ -97,10 +112,15 @@ function traveler(c,sheet,p,time,moving){
   const pose=poseAt(p,time,moving)
   const flip=pose>=24?1:climb?(pose<10?1:-1):p.dir
   const phase=(p.distance%32)/32
-  const lift=swim?3*Math.sin(time*.006):climb?0:moving?Math.max(0,Math.cos((phase-.1)*Math.PI*2))*2:0
+  const lift=p.mode==='drop'?28*p.u*(1-p.u):swim?3*Math.sin(time*.006):climb?0:moving?Math.max(0,Math.cos((phase-.1)*Math.PI*2))*2:0
   c.save()
-  c.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2+1)
-  if(!climb&&!swim){
+  // Swimming poses have tucked feet. Ease them onto the stone at both ends.
+  let landing=0
+  if(swim)for(const edge of waterEdges){
+    landing=Math.max(landing,smooth(1-Math.abs(edge.distance-p.distance)/25))
+  }
+  c.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2+1+Math.round(landing*(12+lift)))
+  if(!climb&&!swim&&p.mode!=='drop'){
     const shadow=c.createRadialGradient(0,0,1,0,0,15)
     shadow.addColorStop(0,'#18122d94');shadow.addColorStop(1,'#18122d00')
     c.save();c.scale(1,.22);c.fillStyle=shadow
@@ -417,6 +437,31 @@ function glow(c,x,y,r,alpha,color){
   light.addColorStop(0,color);light.addColorStop(1,'transparent')
   c.globalAlpha=alpha;c.fillStyle=light;c.fillRect(x-r,y-r,r*2,r*2)
 }
+// Open stretches of the painted waterline, measured in logical pixels.
+// Keep the ice, stair treads, columns and their contact edges stationary.
+const shoreline=[
+  [0,1121,44,1127],[44,1127,87,1131],[87,1131,133,1125],
+  [177,1139,190,1137],[232,1133,242,1131],[382,1130,391,1128],
+  [429,1127,463,1119],[463,1119,501,1116],[501,1116,553,1110],
+  [553,1110,610,1106],[610,1106,668,1102],[668,1102,724,1093],
+  [667,1079,699,1079],[699,1079,724,1076]
+]
+function waves(c,map,t){
+  // Shift the existing foam by at most 1.5 px.
+  c.save()
+  for(const [start,a,end,b] of shoreline){
+    for(let x=start;x<end;x+=3){
+      const w=Math.min(3,end-x)
+      const y=Math.round(a+(b-a)*(x-start)/(end-start))
+      const phase=x*.054-t*.0015
+      const dy=Math.round(2*Math.sin(phase)+Math.sin(x*.097+t*.0011))*.5
+      if(!dy)continue
+      const h=a<1090?6:10
+      c.drawImage(map,x*2,(y-h)*2,w*2,h*4,x,y-h+dy,w,h*2)
+    }
+  }
+  c.restore()
+}
 function scenery(map){
   let sky
   const schools=[]
@@ -449,6 +494,7 @@ function scenery(map){
       glow(c,346,197,21,.51+.24*Math.sin(t*.004),'#ffdb59')
     }
     if(top<1250&&bottom>1070){
+      if(top<1150)waves(c,map,t)
       for(let j=0;j<32;j++){
         const x=(j*131+t*.009)%724,y=1127-48*(x/724)**3+Math.sin(j)*8
         if(x>122&&x<518)continue

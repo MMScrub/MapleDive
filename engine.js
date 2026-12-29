@@ -1,4 +1,4 @@
-import {entries, questions} from './data.js?v=020'
+import {entries, questions, originalCount} from './data.js?v=054'
 export const zones=['Orbis','Orbis Tower','El Nath','Aqua Road','Deep Sea Dungeon']
 export const floors=[0,200,1040,3000,6000]
 export const zoneAt=m=>floors.findLastIndex(start=>m>=start)
@@ -9,8 +9,9 @@ export const day=()=>new Date().toISOString().slice(0,10)
 export function deck(seed){
   let h=1779033703
   for(const c of seed) h=Math.imul(h^c.charCodeAt(0),3432918353)
-  const pool=questions.slice()
-  const groups=[/^(victoria|starter|twenties|training|danger|boss|weak-)/,/^(npc-|merchant|town|route)/,/^(job|skills-|first-skill|second-skill)/,/^(magic-weapon|weapon|mina|drops-|etc|materials|kpq)/,/./]
+  const legacy=/^\d{4}-\d{2}-\d{2}$/.test(seed)&&seed<='2026-12-29'
+  const pool=legacy?questions.slice(0,originalCount):questions.slice()
+  const groups=[/^(victoria|starter|twenties|training|danger|boss|field-|weak-)/,/^(npc-|merchant|town|route)/,/^(job|skills-|first-skill|second-skill)/,/^(magic-weapon|weapon|mina|drops-|etc|materials|stock-|kpq)/,/./]
   return groups.map(group=>{
     h=(Math.imul(h,1664525)+1013904223)>>>0
     const options=pool.filter(q=>group.test(q.id))

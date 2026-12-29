@@ -151,3 +151,55 @@ export const partyQuests = [{
 }]
 const kpq = partyQuests[0]
 ask('kpq','Name a Kerning PQ NPC, monster or reported reward, including the entrance.',kpq.npcs,kpq.monsters,kpq.rewards,kpq.reportedDrops)
+
+// Expansion 1. Independently checked Classic World facts and scope in SOURCES.md.
+// Keep the original pool available for dated challenges and saved progress.
+export const originalCount=questions.length
+const encounters={
+  undead:['Zombie Mushroom','Jr. Wraith','Zombie Lupin','Skeledog','Mummydog','Wraith','Shade','Zombie Mushmom','Rotten Mushroom','Skeleton Soldier','Sporewood','Rotten Mushmom','Officer Skeleton','Commander Skeleton'],
+  ice:['Ligator','King Slime','Cold Eye','Raffle','Aqumander','Rafflesia','Drake','Croco','Malady','Commander Skeleton'],
+  fire:['Fire Boar','King Slime','Copper Drake','Drake','Malady','Dark Stone Golem','Red Drake'],
+  lightning:['Fairy','King Slime','Stumpy','Darkwood','Myewood','Tauromacis','Taurospear'],
+  poison:['Curse Eye','Jr. Boogie','Rafflesia','Shade','Duskmander','Stone Golem','Rotten Mushroom','Dark Stone Golem','Sporewood','Rotten Mushmom','Green Mushroom','Commander Skeleton','Jr. Balrog'],
+  projectile:['Stumpy','Lupin','Zombie Lupin','Tortie','Myewood','Sporewood','Red Drake','Jr. Balrog'],
+  magic:['Tortie','Red Drake','Rotten Mushmom','Tauromacis','Taurospear','Jr. Balrog'],
+  jump:['King Slime','Stumpy','Mushmom','King Clang','Darkwood','Zombie Mushmom','Rotten Mushmom']
+}
+ask('field-undead','Name an undead monster. A weakness to Holy alone doesn’t count.',encounters.undead)
+ask('field-ice','Your Cold Beam hits for less. Name a monster that resists Ice.',encounters.ice)
+ask('field-fire','Name a monster that resists the Fire element of Fire Arrow.',encounters.fire)
+ask('field-lightning','Thunder Bolt is a bad matchup here. Name a monster resistant to Lightning.',encounters.lightning)
+ask('field-poison','Name a monster that resists Poison or is immune to it.',encounters.poison)
+ask('field-projectile','Dodge that shot! Name a monster with the Projectile attack tag in NiaDB.',encounters.projectile)
+ask('field-magic','Name a monster with the Magic attack tag in NiaDB.',encounters.magic)
+ask('boss-jump','Watch your footing! Name a boss with the Jump tag in NiaDB.',encounters.jump)
+ask('field-test','Name a monster you could fight in a second job advancement test.',
+  ['Evil Eye','Zombie Mushroom','Curse Eye','Horny Mushroom','Cold Eye','Blue Mushroom','Fire Boar','Lupin'])
+ask('field-hollow','Name a monster with a Forgotten Hollow PQ variant, including invulnerable ones.',
+  ['Glowshroom','Golden Stirge','Aqumander','Rafflesia','Duskmander','Myewood','Rotten Mushroom','Sporewood'])
+ask('route-subway','Name a monster in Kerning City’s subway on Line 1 or Line 2.',
+  ['Bubbling','Stirge','Jr. Wraith','Wraith','Jr. Necki'])
+const beach=group('map','5A Look-Out Shed Around the Beach~Lookout Shed Around the Beach|3Clang and Lorang|2Hot Sand|3Lorang and Clang|4Lorang Lorang')
+ask('route-florina','Name a map on Florina Road, including the beach town.',beach,['Florina Beach'])
+const passage=group('map','3Another Sanctuary|2Bygone Days|2Decayed Tunnel I~Decayed Tunnel 1|3Decayed Tunnel II~Decayed Tunnel 2|4Decayed Tunnel III~Decayed Tunnel 3|4Dilapidated Tomb|5Lingering Regret|2Perilous Descent I~Perilous Descent 1|3Perilous Descent II~Perilous Descent 2|4Perilous Descent III~Perilous Descent 3|5Precipice of Darkness|3Rotting Shaft I~Rotting Shaft 1|4Rotting Shaft II~Rotting Shaft 2')
+ask('route-passage','Name a Deep Passage map, including its town.',passage)
+
+const wizardCore=['Teleport','MP Eater','Slow','Meditation']
+const secondJobs={
+  'Ice/Lightning Wizard':[...wizardCore,'Cold Beam','Thunder Bolt'],
+  'Fire/Poison Wizard':[...wizardCore,'Fire Arrow','Poison Breath'],
+  Cleric:['Teleport','MP Eater','Heal','Invincible','Bless','Holy Arrow'],
+  Assassin:['Claw Mastery','Critical Throw','Claw Booster','Critical Recovery','Drain','Haste'],
+  Bandit:['Dagger Mastery','Dagger Booster','Nimble Recovery','Haste','Steal','Savage Blow']
+}
+for(const [job,names] of Object.entries(secondJobs)){
+  const key=job.split(' ')[0].replace('/','-')
+  ask('skills-job-'+key,'Name a skill on the '+job+' second job skill tab.',names)
+}
+
+const snacks=group('use','1Fried Chicken|2Hot Dog|1Pizza|2Hamburger|4Hot Dog Supreme|3Unagi|3Salad|2Pure Water|4Cake')
+ask('stock-snacks','You’re hungry in Ant Tunnel Park. Name a food or drink sold by the 24 Hr Mobile Store.',snacks)
+const mobile=[...snacks,...arrows,'Subi Throwing Stars','Return Scroll - Nearest Town']
+const sauna=[...arrows,'Subi Throwing Stars','Return Scroll - Nearest Town','Unagi','Pure Water','Red Potion','Orange Potion','White Potion','Blue Potion','Apple','Meat','Orange','Lemon','Egg','Return Scroll to Sleepywood']
+ask('stock-shared','What can you buy at both the Sleepywood sauna and the Ant Tunnel Park mobile store?',mobile.filter(name=>sauna.includes(name)))
+ask('materials-cromi','Name a required ingredient in the final crafting step for Cromi. No optional catalyst.',Object.keys(recipes.Cromi.materials))

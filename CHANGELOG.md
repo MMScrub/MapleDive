@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.4 — Shoreline and trivia
+
+- Add subtle surface waves and redraw the title leaf.
+- Expand the local bank to 56 prompts and 511 entries. Keep the December 29 Daily deck intact.
+- Add in-game source links and acceptance tests for new questions.
+
+## 0.5.3 — Descent alignment (included in 0.5.4)
+
+- Turn toward the viewer at the 854 m switchback before running right.
+- Center turns on the rounded path, correct stair contacts, and land on stone at the two swim exits.
+- Add a short drop after the anchor landing and correct Dev depth rounding.
+- Check all 13 turns and 112 possible scoring stops.
+
 ## 0.5.2 — Living scenery
 
 - Drift clouds and petals past Orbis and the tower.
