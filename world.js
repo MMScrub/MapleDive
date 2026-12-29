@@ -1,24 +1,22 @@
-// Coordinates are boot contacts in the 724 × 2172 spiral illustration.
+// Boot contacts use logical pixels. The map atlas is drawn at twice this density.
 // A waypoint may fix a depth. Between these marks, follow arc length.
 const points=[
-  [444,277,0],[479,290],[512,307],[547,334],[554,351],[541,376],[508,397,200],
-  [465,407],[413,424],[360,445],[309,463],[281,481],[256,486,350],
-  [256,567,420,'climb'],[306,576,475,'jump'],
-  [345,578],[393,590],[433,593,545,'rear'],[470,556,575,'leap'],
-  [482,559,595,'rear'],[544,580,640,'rear'],[540,600],[509,618],[475,641],
-  [426,659],[362,683],[313,706],[281,727,840],[264,746],
-  [309,752,null,'inner'],[365,761,null,'inner'],[417,770,null,'inner'],
-  [467,776,null,'inner'],[509,789,null,'inner'],[527,805,1040,'inner'],
-  [508,826],[470,849],[418,869],[363,894],[309,917],[269,940],[226,971],
-  [202,1006],[207,1030],[247,1046],[301,1065],[352,1082],[361,1100],[348,1117,3000],
-  [306,1140],[257,1164],[216,1196],[180,1221],[170,1251],[186,1270],
-  [280,1293],[375,1300],[412,1354,null,'swim'],[387,1381,null,'swim'],
-  [350,1396],[299,1420],[267,1444],[263,1473],[288,1499],[352,1515],
-  [406,1542],[413,1573,6000],[381,1605],[341,1634],[393,1649],[451,1679],
-  [466,1695],[401,1717],[348,1740],[273,1763],[228,1788],
-  [168,1843,null,'swim'],[142,1914,null,'swim'],[149,1968,null,'swim'],
-  [200,1995],[265,2020],[301,2048],[262,2071],[317,2091],[362,2098],
-  [404,2065],[421,2040,7000]
+  [437,277,0],[468,285],[503,297],[528,312],[547,330],[557,350],[549,367],[528,384],[505,392,200],
+  [475,403],[426,420],[381,436],[340,455],[298,474],[257,484,350],
+  [257,581,430,'climb'],[355,581,495],[438,581,545,'rear'],
+  [482,581,595,'rear'],[541,581,640,'rear'],[535,598,null,'rear'],[503,621],[476,641],
+  [437,654],[386,672],[337,690],[294,710],[252,724,840],[232,734],
+  [255,741,null,'inner'],[298,748,null,'inner'],[347,755,null,'inner'],[394,763,null,'inner'],
+  [444,772,null,'inner'],[477,776,null,'inner'],[509,789,null,'inner'],[520,807,1040],
+  [501,826],[474,841],[427,862],[378,886],[320,909],[277,932],[236,960],
+  [211,987],[204,1018],[217,1034],[272,1054],[328,1073],[354,1089],[346,1108],[325,1126,3000],
+  [295,1145],[250,1173],[204,1200],[175,1225],[171,1248],[185,1263],
+  [246,1273],[256,1283],[269,1293],[375,1303],[408,1314,null,'swim'],[419,1349,null,'swim'],[393,1382,null,'swim'],
+  [355,1395],[309,1418],[275,1448],[262,1473],[280,1495],[330,1511],[375,1526],
+  [408,1548],[409,1575,6000],[379,1602],[340,1639],[391,1650],[433,1675],
+  [456,1693],[410,1714],[364,1738],[309,1756],[252,1787],
+  [190,1826,null,'swim'],[127,1862,null,'swim'],[102,1918,null,'swim'],[151,1966,null,'swim'],
+  [183,1991],[233,2017],[290,2045],[354,2068],[393,2062],[411,2049],[421,2035,7000]
 ]
 let total=0,anchor=0
 const route=[]
@@ -40,7 +38,7 @@ function sample(key,value){
   const b=route[i<0?route.length-1:i],a=route[i<0?route.length-2:i-1]
   const u=Math.min(1,Math.max(0,(value-a[key])/(b[key]-a[key])))
   const lerp=k=>a[k]+(b[k]-a[k])*u
-  const jump=b.mode==='jump'||b.mode==='leap'
+  const jump=b.mode==='jump'
   const lift=jump?4*u*(1-u)*25:0
   return {x:lerp('x'),y:lerp('y')-lift,depth:lerp('depth'),distance:lerp('distance'),
     mode:b.mode,dir:b.x<a.x?-1:1,jump,u}
@@ -51,8 +49,8 @@ export const atDistance=d=>sample('distance',d)
 // Foreground cutouts are painted from the very same map after the traveler.
 // Only the rear section of each spiral passes behind the columns.
 const masks={
-  rear:[[421,490,34,20],[424,507,28,132],[508,473,27,122],[503,588,34,17]],
-  inner:[[427,679,37,20],[432,692,27,160],[430,837,30,16],]
+  rear:[[425,515,29,68],[508,500,27,83]],
+  inner:[[432,727,29,97]]
 }
 const frames=[
   [180,288],[493,288],[788,266],[1105,288],
@@ -62,7 +60,7 @@ const frames=[
 ]
 function traveler(c,sheet,p,time,moving){
   const swim=p.mode==='swim', climb=p.mode==='climb'
-  const beat=Math.floor(time/94)%4
+  const beat=Math.floor(swim?time/130:p.distance/(climb?8:16))%4
   const walk=moving&&!climb&&!swim&&!p.jump
   const pose=swim?12+beat:climb?8+beat:p.jump&&moving?(p.u<.5?2:3):walk?4+beat:time%3900>3750?1:0
   const [cx,feet]=frames[pose]
@@ -70,18 +68,36 @@ function traveler(c,sheet,p,time,moving){
   const h=swim?239:285,w=swim?260:232
   const scale=54/285
   c.save()
-  c.translate(p.x,p.y)
+  c.translate(p.x,p.y+1)
   if(!climb&&!swim&&!p.jump){
-    c.fillStyle='#19112c70'
-    c.beginPath();c.ellipse(0,0,16,3,0,0,7);c.fill()
+    const shadow=c.createRadialGradient(0,0,1,0,0,15)
+    shadow.addColorStop(0,"#18122d94");shadow.addColorStop(1,"#18122d00")
+    c.save();c.scale(1,.22);c.fillStyle=shadow
+    c.fillRect(-16,-16,32,32);c.restore()
   }
   c.scale(flip,1)
   if(swim)c.translate(0,Math.sin(time*.006)*3)
-  if(walk)c.translate(0,-1*Math.sin(time/60)**2*1.8)
-  c.shadowColor='#fff9c9';c.shadowBlur=5
+  if(walk)c.translate(0,beat%2?0:1)
+  c.shadowColor="#18142f55";c.shadowBlur=2;c.shadowOffsetY=1
   c.drawImage(sheet,(cx-w/2)*768/1254,(feet-h+4)*768/1254,w*768/1254,h*768/1254,
     -w*scale/2,-(h-4)*scale,w*scale,h*scale)
   c.restore()
+}
+// A bubble trail bridges the two flooded breaks in the stone path.
+function currents(c,t,top,height){
+  c.lineWidth=.9
+  for(let i=1;i<route.length;i++){
+    const a=route[i-1],b=route[i]
+    if(b.mode!=='swim'||a.y>top+height+24||b.y<top)continue
+    for(let j=0;j<3;j++){
+      const u=1-((j+t/900)%3)/3
+      const x=a.x+(b.x-a.x)*u+3*Math.sin(j+i+t/680)
+      const y=a.y+(b.y-a.y)*u-12
+      c.strokeStyle='#b9faffbb'
+      c.beginPath();c.arc(x,y,1.5+j*.65,0,Math.PI*2);c.stroke()
+      c.fillStyle='#f0ffff';c.fillRect(x-1,y-2,1.4,1.4)
+    }
+  }
 }
 function air(c,t,top,height,player){
   for(let i=0;i<110;i++){
@@ -100,35 +116,6 @@ function air(c,t,top,height,player){
     c.strokeStyle='rgba(197,252,255,'+(1-u)+')';c.stroke()
   }
 }
-// Continue the hidden landing in the same masonry, recessed into the tower.
-// A shallow flight turns behind the pillar. Draw its risers back to front
-// so the curved stair edge joins the painted steps on both ends.
-function landing(c,map){
-  c.save()
-  c.lineJoin='round'
-  c.lineWidth=.9
-  function face(color,pts){
-    c.beginPath()
-    for(const [x,y] of pts)c.lineTo(x,y)
-    c.closePath()
-    c.fillStyle=color;c.fill()
-    c.strokeStyle='#302c46';c.stroke()
-  }
-  for(let i=0;i<8;i++){
-    const x=265+i*23,y=742+i*4
-    const shade=['#69617a','#81778a','#8b8292'][i%3]
-    face(shade,[[x,y+5],[x+25,y+5],[x+25,y+19],[x+1,y+16]])
-    face('#b2a7a6',[[x+1,y+6],[x+7,y],[x+32,y],[x+25,y+6]])
-    c.fillStyle='#e8d9c2'
-    c.fillRect(x+3,y+4,21,1.4)
-    c.fillStyle='#ffffff33'
-    c.fillRect(x+2,y+7,2,8)
-    c.fillStyle='#251c3a66'
-    c.fillRect(x+5,y+16,16,1)
-  }
-  c.restore()
-  c.drawImage(map,432,721,27,88,432,721,27,88)
-}
 // Motes drift in a nearer plane than the masonry and distant snowfall.
 function motes(c,t,x,y,w,h){
   for(let i=0;i<24;i++){
@@ -143,7 +130,7 @@ function motes(c,t,x,y,w,h){
 }
 export function mountWorld(canvas){
   const c=canvas.getContext('2d'),map=new Image(),sheet=new Image()
-  map.src='./map.webp?v=030';sheet.src='./mage.webp?v=030'
+  map.src='./map.webp?v=032';sheet.src='./mage.webp?v=030'
   const sprite=document.querySelector('#sprite')
   let cameraX,cameraY,lastTime=0
   return (depth,t,reduce,animation)=>{
@@ -164,19 +151,20 @@ export function mountWorld(canvas){
       canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
     }
     const s=zoom*dpr
-    c.setTransform(s,0,0,s,-cameraX*s,-cameraY*s)
+    c.setTransform(s,0,0,s,Math.round(-cameraX*s),Math.round(-cameraY*s))
     c.fillStyle='#061939';c.fillRect(0,0,724,3000)
-    c.drawImage(map,0,0)
+    c.drawImage(map,0,0,724,2172)
     if(cameraY+height>2070){
       const fade=c.createLinearGradient(0,2070,0,2172)
       fade.addColorStop(0,"#06193900");fade.addColorStop(1,"#061939")
       c.fillStyle=fade;c.fillRect(0,2070,724,104)
     }
-    if(cameraY<800&&cameraY+height>730)landing(c,map)
+
     const time=reduce?0:t
+    currents(c,time,cameraY,height)
     traveler(c,sheet,p,time,moving)
-    c.globalAlpha=moving?.87:.48
-    for(const rect of masks[p.mode==='leap'?'rear':p.mode]||[])c.drawImage(map,...rect,...rect)
+    c.globalAlpha=moving?.84:.43
+    for(const [x,y,w,h] of masks[p.mode]||[])c.drawImage(map,x*2,y*2,w*2,h*2,x,y,w,h)
     c.globalAlpha=1
     air(c,time,cameraY,height,p)
     motes(c,time,cameraX,cameraY,width,height)

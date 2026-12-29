@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 — Spiral restoration
+
+- Rebuilt the full map at 1448 × 4344 with connected marble flights, a supported ladder and a final landing beside the portal.
+- Matched footfalls to distance, added contact shadows and marked the underwater crossings with bubbles.
+
 ## 0.3.0 — Orbis spiral
 
 - Follow the blue Magician down one continuous illustrated route through five regions.
