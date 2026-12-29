@@ -5,16 +5,22 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#76cded">
 <title>MapleDive · Classic Trivia</title>
-<link rel="stylesheet" href="./style.css?v=030">
+<link rel="stylesheet" href="./style.css?v=040">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
 <header>
 <canvas id="logo" role="img" aria-label="MapleDive"></canvas>
-<nav aria-label="Game mode"><button id="daily">Daily</button><button id="practice">Practice</button></nav>
+<nav aria-label="Game mode"><button id="daily">Daily</button><button id="practice">Practice</button><button id="dev" title="Preview the full 7,000 m descent">Dev ▸</button></nav>
 <aside><button id="sound" aria-label="Sound effects"></button><button id="help" aria-label="How to play">?</button></aside>
 </header>
 <main>
+<section id="controls" aria-label="Dev descent preview" hidden>
+  <div><button id="play">Pause</button><button id="rewind">Restart</button>
+  <select id="speed" aria-label="Preview speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+  <button id="exit">Exit</button></div>
+  <input type="range" min="0" max="7000" value="0" id="seek" aria-label="Depth in meters">
+</section>
 <div id="sprite"></div>
 <section id="hero">
 <button id="location" aria-label="View depth map"><span id="biome"></span><b id="depth"></b></button>
@@ -39,5 +45,5 @@
 </section>
 </main>
 <dialog class="panel"><button id="close" aria-label="Close">×</button><article></article></dialog>
-<script type="module" src="./main.js?v=032"></script>
+<script type="module" src="./main.js?v=040"></script>
 </body></html>

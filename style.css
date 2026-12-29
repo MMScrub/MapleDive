@@ -110,3 +110,13 @@ header{display:flex;top:2%;padding:0 2%}#logo{width:136px}nav{top:0}nav button{f
 @media(max-width:740px){#hero{bottom:calc(4% + var(--panel,240px) + 10px)}#rail{right:0}}
 @media(max-height:680px){#hero{bottom:calc(2% + var(--panel,230px) + 6px)}#location{font-size:13px;padding:4px 9px}}
 @media(max-height:540px){.travel #hero{bottom:3%}.travel #toast{top:73%}}
+#dev{min-width:0;color:#ffdb80}
+#controls{position:absolute;bottom:max(3%,env(safe-area-inset-bottom));width:min(380px,94vw);left:50%;translate:-50%;background:#412838;border:3px solid #291928;border-radius:14px;box-shadow:inset 0 2px #946045,0 3px #291928;padding:9px 10px 3px;z-index:4}
+#controls div{display:flex;gap:6px}
+#controls button,#speed{background:#fff0cc;border-radius:7px;font:800 15px Nunito,Arial;color:var(--ink);padding:7px 2px;flex:1;border:0;min-width:0;text-align:center}
+#controls #play{background:var(--orange)}
+#seek{display:block;accent-color:#ffb339;width:100%;min-height:27px;box-shadow:none;margin:4px 0 0;border:0;padding:0;cursor:pointer}
+.preview #hero{bottom:calc(max(3%,env(safe-area-inset-bottom)) + 98px);display:grid}
+.preview header,.preview #game,.preview #results,.preview #rail{display:none}
+@media(max-height:540px){.preview #hero{bottom:auto;top:3%}body:not(.preview):not(.travel) header:has(#dev){display:flex}body:not(.preview):not(.travel) header:has(#dev) nav{top:0}body:not(.preview) header:has(#dev) :is(#logo,aside,#practice,#daily){display:none}}
+@media(min-width:741px) and (max-width:900px){nav button{min-width:80px;padding-inline:10px}}

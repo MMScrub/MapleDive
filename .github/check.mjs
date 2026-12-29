@@ -59,3 +59,17 @@ assert.deepEqual([routeAt(350).x,routeAt(430).x,routeAt(430).y],[257,257,581])
 assert.equal(routeAt(595).y,581)
 assert.equal(routeAt(945).mode,'inner')
 assert.equal(routeAt(7000).y,2035)
+const {atTime,journeyTime,poseAt}=await import('../world.js')
+const poses=new Set()
+let previous=atTime(0)
+for(let ms=0;ms<journeyTime;ms+=1000/60){
+  const now=atTime(ms)
+  assert.ok(now.depth>=previous.depth)
+  assert.ok(Math.hypot(now.x-previous.x,now.y-previous.y)<3)
+  assert.ok(Math.abs(routeAt(now.depth).ms-ms)<1e-6)
+  poses.add(poseAt(now,ms,true))
+  previous=now
+}
+for(let frame=8;frame<32;frame++)assert.ok(poses.has(frame),'missing pose '+frame)
+assert.equal(atTime(journeyTime).depth,7000)
+console.log('Full preview route and all moving poses passed')

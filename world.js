@@ -15,7 +15,7 @@ const points=[
   [355,1395],[309,1418],[275,1448],[262,1473],[280,1495],[330,1511],[375,1526],
   [408,1548],[409,1575,6000],[379,1602],[340,1639],[391,1650],[433,1675],
   [456,1693],[410,1714],[364,1738],[309,1756],[252,1787],
-  [190,1826,null,'swim'],[127,1862,null,'swim'],[102,1918,null,'swim'],[151,1966,null,'swim'],
+  [205,1820],[161,1825],[120,1841],[79,1854],[61,1881,null,'swim'],[83,1920,null,'swim'],[151,1966,null,'swim'],
   [183,1991],[233,2017],[290,2045],[354,2068],[393,2062],[411,2049],[421,2035,7000]
 ]
 let total=0,anchor=0
@@ -33,54 +33,81 @@ for(const [x,y,depth,mode='walk'] of points){
     anchor=route.length-1
   }
 }
+// Playback uses path length rather than meters. Climbing and swimming take
+// longer per pixel than running. The clock is shared by real dives and Dev.
+let elapsed=0
+const bends=[]
+const ladder=route.find(r=>r.mode==='climb')
+for(let i=0;i<route.length;i++){
+  const a=route[i-1],b=route[i],next=route[i+1]
+  const speed=b.mode==='climb'?76:b.mode==='swim'?104:166
+  if(a)elapsed+=1000*(b.distance-a.distance)/speed
+  b.ms=elapsed
+  if(a&&next&&b.mode!=='swim'&&next.mode!=='swim'&&(b.x-a.x)*(next.x-b.x)<0){
+    const rear=b.x<a.x&&b.y<900
+    bends.push({distance:b.distance,poses:rear?[28,29,30,31,24]:
+      b.x>a.x?[24,25,26,27,28]:[28,27,26,25,24]})
+  }
+}
+export const journeyTime=elapsed
+export const atTime=t=>sample('ms',t)
 function sample(key,value){
-  const i=route.findIndex((r,i)=>i&&r[key]>=value)
-  const b=route[i<0?route.length-1:i],a=route[i<0?route.length-2:i-1]
+  let i=route.findIndex((r,i)=>i&&r[key]>=value)
+  if(i<0)i=route.length-1
+  const b=route[i],a=route[i-1]
   const u=Math.min(1,Math.max(0,(value-a[key])/(b[key]-a[key])))
   const lerp=k=>a[k]+(b[k]-a[k])*u
-  const jump=b.mode==='jump'
-  const lift=jump?4*u*(1-u)*25:0
-  return {x:lerp('x'),y:lerp('y')-lift,depth:lerp('depth'),distance:lerp('distance'),
-    mode:b.mode,dir:b.x<a.x?-1:1,jump,u}
+  const distance=lerp('distance')
+  let x=lerp('x'),y=lerp('y')
+  // Round only local corners, leaving the ladder on its vertical centerline.
+  const corner=u<.5?i-1:i
+  const l=route[corner-1],m=route[corner],r=route[corner+1]
+  if(l&&r&&m.mode!=='climb'&&r.mode!=='climb'){
+    const before=m.distance-l.distance,after=r.distance-m.distance
+    const radius=Math.min(before*.5,after*.5,14)
+    const delta=distance-m.distance
+    if(Math.abs(delta)<radius){
+      const t=(delta+radius)/(2*radius)
+      const curve=k=>m[k]+(l[k]-m[k])*radius/before*(1-t)**2+(r[k]-m[k])*radius/after*t*t
+      x=curve('x');y=curve('y')
+    }
+  }
+  return {x,y,depth:lerp('depth'),distance,ms:lerp('ms'),mode:b.mode,dir:b.x<a.x?-1:1,u}
 }
 export const routeAt=m=>sample('depth',m)
 export const atDistance=d=>sample('distance',d)
 
-// Foreground cutouts are painted from the very same map after the traveler.
-// Only the rear section of each spiral passes behind the columns.
 const masks={
   rear:[[425,515,29,68],[508,500,27,83]],
   inner:[[432,727,29,97]]
 }
-const frames=[
-  [180,288],[493,288],[788,266],[1105,288],
-  [170,605],[482,604],[799,605],[1112,605],
-  [163,918],[474,918],[789,918],[1101,918],
-  [170,1206],[479,1206],[798,1206],[1107,1206]
-]
+export function poseAt(p,time,moving){
+  if(p.mode==='swim')return 12+Math.floor(time/105)%4
+  if(p.mode==='climb')return 8+Math.floor(p.distance/8)%4
+  if(!moving)return time%3900>3750?1:0
+  const turn=bends.find(b=>Math.abs(b.distance-p.distance)<26)
+  if(turn)return turn.poses[Math.min(4,Math.floor((p.distance-turn.distance+26)*5/52))]
+
+  if(p.distance<ladder.distance&&ladder.distance-p.distance<114)return 29
+  if(p.distance>ladder.distance&&p.distance-ladder.distance<15)return 31
+  return 16+Math.floor(p.distance/8)%8
+}
 function traveler(c,sheet,p,time,moving){
-  const swim=p.mode==='swim', climb=p.mode==='climb'
-  const beat=Math.floor(swim?time/130:p.distance/(climb?8:16))%4
-  const walk=moving&&!climb&&!swim&&!p.jump
-  const pose=swim?12+beat:climb?8+beat:p.jump&&moving?(p.u<.5?2:3):walk?4+beat:time%3900>3750?1:0
-  const [cx,feet]=frames[pose]
-  const flip=climb?(beat<2?1:-1):p.dir
-  const h=swim?239:285,w=swim?260:232
-  const scale=54/285
+  const swim=p.mode==='swim',climb=p.mode==='climb'
+  const pose=poseAt(p,time,moving)
+  const flip=pose>=24?1:climb?(pose<10?1:-1):p.dir
+  const phase=(p.distance%32)/32
+  const lift=swim?3*Math.sin(time*.006):climb?0:moving?Math.max(0,Math.cos((phase-.1)*Math.PI*2))*2:0
   c.save()
-  c.translate(p.x,p.y+1)
-  if(!climb&&!swim&&!p.jump){
+  c.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2+1)
+  if(!climb&&!swim){
     const shadow=c.createRadialGradient(0,0,1,0,0,15)
-    shadow.addColorStop(0,"#18122d94");shadow.addColorStop(1,"#18122d00")
+    shadow.addColorStop(0,'#18122d94');shadow.addColorStop(1,'#18122d00')
     c.save();c.scale(1,.22);c.fillStyle=shadow
     c.fillRect(-16,-16,32,32);c.restore()
   }
   c.scale(flip,1)
-  if(swim)c.translate(0,Math.sin(time*.006)*3)
-  if(walk)c.translate(0,beat%2?0:1)
-  c.shadowColor="#18142f55";c.shadowBlur=2;c.shadowOffsetY=1
-  c.drawImage(sheet,(cx-w/2)*768/1254,(feet-h+4)*768/1254,w*768/1254,h*768/1254,
-    -w*scale/2,-(h-4)*scale,w*scale,h*scale)
+  c.drawImage(sheet,pose%8*128,Math.floor(pose/8)*128,128,128,-32,-60-Math.round(lift),64,64)
   c.restore()
 }
 // A bubble trail bridges the two flooded breaks in the stone path.
@@ -130,19 +157,19 @@ function motes(c,t,x,y,w,h){
 }
 export function mountWorld(canvas){
   const c=canvas.getContext('2d'),map=new Image(),sheet=new Image()
-  map.src='./map.webp?v=032';sheet.src='./mage.webp?v=030'
+  map.src='./map.webp?v=032';sheet.src='./mage.webp?v=040'
   const sprite=document.querySelector('#sprite')
   let cameraX,cameraY,lastTime=0
-  return (depth,t,reduce,animation)=>{
+  const draw=(depth,t,reduce,animation)=>{
     if(!map.naturalWidth||!sheet.naturalWidth)return
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
     const zoom=Math.max(w/724,h/535)
     const width=w/zoom,height=h/zoom
     const p=routeAt(depth)
-    const moving=animation&&t>animation.time&&t<animation.time+animation.duration&&!reduce
+    const moving=animation?.moving&&!reduce
     const dt=Math.min(t-lastTime,100)
     lastTime=t
-    const ease=animation&&!reduce&&t>animation.time?1-Math.exp(-dt/85):1
+    const ease=animation&&!animation.snap&&!reduce?1-Math.exp(-dt/110):1
     const targetX=Math.max(0,Math.min(724-width,p.x-width*.5))
     const targetY=Math.max(0,p.y-height*.395)
     cameraX=cameraX==null?targetX:cameraX+(targetX-cameraX)*ease
@@ -153,6 +180,7 @@ export function mountWorld(canvas){
     const s=zoom*dpr
     c.setTransform(s,0,0,s,Math.round(-cameraX*s),Math.round(-cameraY*s))
     c.fillStyle='#061939';c.fillRect(0,0,724,3000)
+    c.imageSmoothingEnabled=false
     c.drawImage(map,0,0,724,2172)
     if(cameraY+height>2070){
       const fade=c.createLinearGradient(0,2070,0,2172)
@@ -160,7 +188,7 @@ export function mountWorld(canvas){
       c.fillStyle=fade;c.fillRect(0,2070,724,104)
     }
 
-    const time=reduce?0:t
+    const time=reduce?0:animation?.clock??t
     currents(c,time,cameraY,height)
     traveler(c,sheet,p,time,moving)
     c.globalAlpha=moving?.84:.43
@@ -171,4 +199,6 @@ export function mountWorld(canvas){
     sprite.style.left=(p.x-cameraX)*zoom+'px'
     sprite.style.top=(p.y-cameraY-26)*zoom+'px'
   }
+  draw.ready=()=>Boolean(map.naturalWidth&&sheet.naturalWidth)
+  return draw
 }

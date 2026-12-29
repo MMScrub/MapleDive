@@ -1,5 +1,5 @@
 import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=030'
-import {mountWorld,routeAt,atDistance} from './world.js?v=032'
+import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=040'
 import {paintLogo} from './sprites.js?v=030'
 
 const $=selector=>document.querySelector(selector)
@@ -49,24 +49,90 @@ function updateDepth(){
     rail.innerHTML=zones.map((z,i)=>'<span title="'+z+'" class="'+(i===zone?'current':i<zone?'passed':'')+'"></span>').join('')
   }
 }
+const controls=$('#controls'),seek=$('#seek'),play=$('#play')
+let preview=null
+function togglePreview(playing){
+  preview.playing=playing
+  play.textContent=playing?'Pause':preview.ms===journeyTime?'Replay':'Play'
+}
+function seekTo(ms,playing){
+  preview.ms=ms
+  preview.snap=true
+  preview.last=performance.now()
+  togglePreview(playing)
+}
+$('#dev').onclick=()=>{
+  if(busy)return
+  busy=true
+  input.blur()
+  preview={savedDepth:depth,hidden:hero.hidden}
+  document.body.classList.add('preview')
+  controls.hidden=false
+  hero.hidden=false
+  seekTo(0,!reduce.matches)
+  play.focus({preventScroll:true})
+}
+play.onclick=()=>{
+  if(preview.ms===journeyTime)seekTo(0,true)
+  else togglePreview(!preview.playing)
+}
+$('#rewind').onclick=()=>seekTo(0,true)
+seek.oninput=()=>seekTo(routeAt(seek.valueAsNumber).ms,false)
+$('#exit').onclick=()=>{
+  depth=preview.savedDepth
+  hero.hidden=preview.hidden
+  preview=null
+  busy=false
+  controls.hidden=true
+  document.body.classList.remove('preview')
+  updateDepth()
+  render(depth,performance.now(),reduce.matches,null)
+  $('#dev').focus({preventScroll:true})
+}
+document.addEventListener('keydown',e=>{
+  if(!preview||modal.open)return
+  if(e.key==='Escape')$('#exit').click()
+  if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){
+    e.preventDefault()
+    play.click()
+  }
+})
 function tick(t){
-  if(animation){
-    const {from,to,time,duration,finish,start,end}=animation
-    const p=Math.max(0,Math.min(1,(t-time)/duration))
-    // Short acceleration ramps keep the long middle of a dive at cruising speed.
+  if(preview){
+    const dt=Math.min(64,Math.max(0,t-preview.last))
+    preview.last=t
+    if(preview.playing&&render.ready()&&!modal.open){
+      preview.ms=Math.min(journeyTime,preview.ms+dt*Number($('#speed').value))
+      if(preview.ms===journeyTime)togglePreview(false)
+    }
+    depth=atTime(preview.ms).depth
+    seek.value=Math.round(depth)
+    updateDepth()
+    // Keep the selected running pose visible when paused or scrubbing.
+    render(depth,t,false,{moving:preview.ms>0&&preview.ms<journeyTime,
+      clock:preview.ms,snap:preview.snap})
+    preview.snap=false
+  }else if(animation){
+    const {to,duration,finish,start,end}=animation
+    const dt=Math.max(0,Math.min(64,t-animation.last))
+    animation.last=t
+    animation.elapsed+=dt
+    const p=Math.max(0,Math.min(1,animation.elapsed/duration))
     const ramp=x=>x*x/.24
     const eased=(p<.12?ramp(p):p>.88?.88-ramp(1-p):p-.06)/.88
-    depth=p===1?to:atDistance(start+(end-start)*eased).depth
+    depth=p===1?to:atTime(start+(end-start)*eased).depth
     updateDepth()
-    if(p===1&&t>=time+duration+animation.pause){
+    animation.moving=p>0&&p<1&&end>start
+    animation.snap=p===0
+    render(depth,t,reduce.matches,animation)
+    if(p===1&&animation.elapsed>=duration+animation.pause){
       animation=null
       document.body.classList.remove('travel')
       toast.replaceChildren()
       finish()
     }
-  }
-  if(animation||t-frame>(reduce.matches?200:32)){
-    render(depth,t,reduce.matches,animation)
+  }else if(t-frame>(reduce.matches?200:32)){
+    render(depth,t,reduce.matches,null)
     frame=t
   }
   requestAnimationFrame(tick)
@@ -82,8 +148,8 @@ function travel(result,finish){
   toast.replaceChildren(label,detail)
   const quick=reduce.matches||!gain
   const now=performance.now()
-  const start=routeAt(depth).distance,end=routeAt(depth+gain).distance
-  animation={start,end,from:depth,to:depth+gain,time:now+(quick?0:340),duration:quick?1:900+(end-start)*3.6,pause:quick?850:480,finish}
+  const start=routeAt(depth).ms,end=routeAt(depth+gain).ms
+  animation={start,end,to:depth+gain,last:now,elapsed:quick?0:-300,duration:quick?1:Math.max(850,(end-start)*.84+240),pause:quick?850:480,finish}
   if(!gain)return
   if(!quick){
     for(let i=0;i<10+tier*4;i++){

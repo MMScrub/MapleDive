@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 — Full descent preview
+
+- Add a score-free Dev preview with replay, scrubbing and speed controls.
+- Share terrain timing, eight stride frames, spiral turns and camera smoothing across gameplay and the preview.
+- Match the sprite and map texel scale and move the final swim to the end of the ledge.
+
 ## 0.3.2 — Spiral restoration
 
 - Rebuilt the full map at 1448 × 4344 with connected marble flights, a supported ladder and a final landing beside the portal.
