@@ -258,15 +258,26 @@ function village(c,map,plate,t){
   }
   c.globalAlpha=1
   mill(c,plate,t)
+  // The original plume is part of the mountain painting. Continue the blue slope
+  // inside its silhouette before drawing the moving puffs.
+  c.save()
+  c.beginPath()
+  c.moveTo(220,171)
+  for(const [x,y] of [[222,148],[240,136],[245,125],[265,114],[289,120],
+    [304,118],[314,108],[334,108],[346,125],[346,148],[321,173],
+    [308,171],[300,184],[282,190],[276,199],[262,202],[231,202],[225,183]])c.lineTo(x,y)
+  c.closePath()
+  c.fillStyle='#477fe6';c.fill()
+  c.restore()
   // Wind carries the smoke away from the stairway. Each flue has its own phase.
   for(const [x,y,wind,size] of [[250,202,1,1],[1154,427,-1,.68],[1247,411,-1,.52]]){
     for(let i=8;i>=0;i--){
-      const u=(t/3900+x*.017+i/9)%1
-      const px=x+wind*size*(88*u*u+10*Math.sin(9*u+t*.001)*u)
-      const py=y-size*131*u
-      const r=size*(8+20*u)
-      c.globalAlpha=.85*(1-u)**1.25
-      for(const [dy,color] of [[3,'#8a8ab4'],[0,'#fff9fa']]){
+      const u=(t/3000+x*.017+i/9)%1
+      const px=x+wind*size*(84*u*u+23*Math.sin(9*u+t*.002)*u)
+      const py=y-size*156*u
+      const r=size*(10+23*u)
+      c.globalAlpha=.96*(1-u)**.95
+      for(const [dy,color] of [[5,'#5a6089'],[2,'#c8c9e0'],[0,'#fff9fa']]){
         c.fillStyle=color
         c.beginPath()
         for(let j=-4;j<=4;j++){
@@ -279,9 +290,191 @@ function village(c,map,plate,t){
   }
   c.restore()
 }
+// Ambient layers are extracted once at native atlas resolution. Retain the
+// original ink outlines and let the map show through outside the small masks.
+function surface(w,h){
+  const canvas=document.createElement('canvas')
+  canvas.width=w;canvas.height=h
+  return canvas
+}
+function pixels(map,x,y,w,h){
+  const canvas=surface(w,h),ctx=canvas.getContext('2d')
+  ctx.drawImage(map,x,y,w,h,0,0,w,h)
+  return {canvas,ctx,image:ctx.getImageData(0,0,w,h)}
+}
+// Local school bounds in source pixels. Last entries describe horizontal
+// travel, period and initial direction. Small fish turn a little later.
+const shoals=[
+  [0,2340,268,150,27,9700,[[56,3,102,53,1],[129,51,99,51,1],[86,99,81,39,1]]],
+  [660,2376,218,122,36,7600,[[92,2,60,24,1],[148,11,43,21,-1],[40,30,71,27,1],[133,32,75,28,1],[7,55,69,24,1],[94,61,70,27,1],[64,91,50,22,-1]]],
+  [750,2920,214,158,24,9200,[[66,0,94,43,-1],[8,40,85,39,-1],[115,64,86,40,1],[64,93,52,26,-1],[105,129,46,24,1]]],
+  [927,3158,165,106,38,8200,[[55,12,88,40,-1],[9,56,84,36,-1]]],
+  [1128,3300,300,138,35,11000,[[147,9,93,40,-1],[69,48,110,42,-1],[198,59,71,32,-1],[8,87,111,44,-1],[151,106,66,32,-1]]],
+  [55,3920,180,104,20,9600,[[20,17,75,35,-1],[105,11,71,36,-1],[69,48,69,37,-1]]]
+]
+function school(map,[x,y,w,h,range,period,boxes]){
+  const {canvas,ctx,image}=pixels(map,x,y,w,h)
+  const source=image.data.slice()
+  const occupied=new Uint8Array(w*h)
+  const fish=boxes.map(([left,top,width,height,dir])=>{
+    const sprite=surface(width,height),s=sprite.getContext('2d')
+    const cut=s.createImageData(width,height)
+    // Follow the bright scales out to the dark outline, row by row.
+    const edge=y<2600?4:3
+    for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+      const k=((top+j)*w+left+i)*4
+      if(source[k]<65 && !(y>3200&&source[k+2]>138))continue
+      for(let v=Math.max(0,j-edge);v<=Math.min(height-1,j+edge);v++){
+        for(let u=Math.max(0,i-edge);u<=Math.min(width-1,i+edge);u++){
+          const p=(top+v)*w+left+u,o=(v*width+u)*4
+          occupied[p]=1
+          cut.data.set(source.subarray(4*p,4*p+4),o)
+        }
+      }
+    }
+    s.putImageData(cut,0,0)
+    return {sprite,left,top,width,height,dir}
+  })
+  // Sample through the school along the slant of the underwater sunbeams.
+  // Only masked pixels are replaced. Stairs, coral and bubbles stay intact.
+  for(let i=0;i<occupied.length;i++){
+    if(!occupied[i])continue
+    const row=Math.floor(i/w),col=i%w
+    for(let d=1;d<h;d++){
+      const dy=d%2?(d+1)/2:-d/2
+      const sx=col-Math.round(dy*(y<2600?.39:0)),sy=row+dy
+      if(sy<0||sy>=h||sx<0||sx>=w)continue
+      const j=sy*w+sx
+      if(occupied[j]||source[j*4]>42||source[j*4+2]<70)continue
+      image.data.set(source.subarray(j*4,j*4+4),i*4)
+      break
+    }
+  }
+  ctx.putImageData(image,0,0)
+  return (c,t)=>{
+    c.drawImage(canvas,x,y)
+    fish.forEach(({sprite,left,top,width,height,dir},i)=>{
+      const a=t*Math.PI*2/period+i*.105
+      const turn=Math.sign(Math.cos(a))*dir*(.54+.46*Math.abs(Math.tanh(6*Math.cos(a))))
+      const dx=range*Math.sin(a),dy=Math.sin(a*2+i)*6
+      c.save()
+      c.translate(Math.round(x+left+width/2+dx),Math.round(y+top+height/2+dy))
+      c.scale(turn,1)
+      const tail=Math.round(3*Math.sin(t*.012+i))
+      const split=Math.round(width*(dir===1?.22:.78))
+      c.drawImage(sprite,0,0,split,height,-width/2,-height/2+(dir===1?tail:0),split,height)
+      c.drawImage(sprite,split,0,width-split,height,split-width/2,-height/2+(dir===-1?tail:0),width-split,height)
+      c.restore()
+    })
+  }
+}
+function clouds(map){
+  const {canvas,ctx,image}=pixels(map,0,0,450,250)
+  const back=surface(450,250),b=back.getContext('2d')
+  const front=surface(450,250),f=front.getContext('2d')
+  const frame=f.createImageData(450,250)
+  const data=image.data
+  for(let i=0;i<data.length;i+=4){
+    const x=i/4%450,y=Math.floor(i/1800)
+    const ornament=(y>114&&x>280&&x<378)||(y>157&&x>199&&x<275)||(y>193&&x>232)
+    const cloud=data[i]>75&&data[i+1]>119&&data[i+2]>190&&data[i+2]+26>=data[i]
+    if(ornament&&(!cloud||y>=199&&x>=295)){
+      frame.data.set(data.subarray(i,i+4),i)
+    }
+    if(!cloud)data[i+3]=0
+  }
+  ctx.putImageData(image,0,0);f.putImageData(frame,0,0)
+  b.drawImage(map,0,0,450,24,0,0,450,250)
+  // A second, lower cloud bank passes behind the open sides of the tower.
+  const wisp=pixels(map,904,88,193,72)
+  const rgba=wisp.image.data
+  for(let i=0;i<rgba.length;i+=4){
+    if(rgba[i]<100||rgba[i+2]<183)rgba[i+3]=0
+  }
+  wisp.ctx.putImageData(wisp.image,0,0)
+  wisp.ctx.drawImage(wisp.canvas,89,53,28,6,89,59,28,8)
+  return (c,t)=>{
+    c.save()
+    c.beginPath();c.rect(0,0,450,250);c.clip()
+    c.drawImage(back,0,0)
+    c.drawImage(canvas,Math.round(36*Math.sin(t*.00035)-26),0)
+    c.drawImage(front,0,0)
+    c.restore()
+    for(const [x,y,size,drift] of [[-42,711,.48,38],[1325,332,.44,36],[1190,890,.6,50],[-35,991,.59,64]]){
+      c.save()
+      c.translate(Math.round(x+drift*Math.sin(t*.00049+y)),y)
+      c.scale(size,size)
+      c.globalAlpha=.82
+      c.drawImage(wisp.canvas,0,0)
+      c.translate(386,0);c.scale(-1,1)
+      c.drawImage(wisp.canvas,0,0)
+      c.restore()
+    }
+  }
+}
+function glow(c,x,y,r,alpha,color){
+  const light=c.createRadialGradient(x,y,0,x,y,r)
+  light.addColorStop(0,color);light.addColorStop(1,'transparent')
+  c.globalAlpha=alpha;c.fillStyle=light;c.fillRect(x-r,y-r,r*2,r*2)
+}
+function scenery(map){
+  let sky
+  const schools=[]
+  return (c,t,top,bottom)=>{
+    c.save()
+    c.scale(.5,.5)
+    if(top<540){
+      sky??=clouds(map)
+      sky(c,t)
+    }
+    for(const [i,group] of shoals.entries()){
+      if(top*2>group[1]+group[3]+8||bottom*2<group[1]-8)continue
+      schools[i]??=school(map,group)
+      schools[i](c,t)
+    }
+    c.restore()
+    c.save()
+    if(top<600){
+      // Blossom drifts from the island gardens through the open tower arches.
+      for(const [x,y] of [[59,195],[297,148],[647,326],[99,291],[678,88],[75,460]]){
+        for(let i=0;i<5;i++){
+          const u=(t/6400+i/5+x*.009)%1
+          const px=Math.round(x-43*u+16*Math.sin(u*9+x+i)),py=Math.round(y+154*u)
+          c.globalAlpha=.9*Math.sin(u*Math.PI)
+          c.fillStyle='#da477f';c.fillRect(px,py,4,3)
+          c.fillStyle='#ffbbda';c.fillRect(px,py-1,3,2)
+          c.fillStyle='#fff2db';c.fillRect(px+(i%2),py,2,1)
+        }
+      }
+      glow(c,346,197,21,.51+.24*Math.sin(t*.004),'#ffdb59')
+    }
+    if(top<1250&&bottom>1070){
+      for(let j=0;j<32;j++){
+        const x=(j*131+t*.009)%724,y=1127-48*(x/724)**3+Math.sin(j)*8
+        if(x>122&&x<518)continue
+        c.globalAlpha=.5+.46*Math.sin(j+t*.004)
+        c.fillStyle='#eeffff';c.fillRect(x-5,y,11,1);c.fillRect(x,y-2,1,5)
+      }
+      glow(c,566,1158,54,.25+.18*Math.sin(t*.002),'#ffdefe')
+    }
+    for(const [x,y] of [[105,1396],[612,1486],[474,1740],[33,1773],[87,1822],
+      [565,1806],[190,1920],[155,2076],[215,2104],[651,2070],[447,2009]]){
+      if(y<top-60||y>bottom+60)continue
+      const pulse=.5+.5*Math.sin(t*.002+x)
+      glow(c,x,y,32+pulse*18,.21+pulse*.32,y<1500?'#ffdbfb':'#3cffff')
+      for(let j=0;j<5;j++){
+        const u=(j/5+t*.00032+x)%1
+        c.globalAlpha=Math.sin(Math.PI*u)
+        c.fillStyle='#d2ffff';c.fillRect(x+14*Math.sin(j+x+3*u),y-u*44,2,2)
+      }
+    }
+    c.restore()
+  }
+}
 export function mountWorld(canvas){
   const c=canvas.getContext('2d'),map=new Image(),sheet=new Image(),plate=new Image()
   map.src='./map.webp?v=032';sheet.src='./mage.webp?v=051';plate.src='./village.webp?v=051'
+  const ambient=scenery(map)
   const sprite=document.querySelector('#sprite')
   let cameraX,cameraY,lastTime=0
   const draw=(depth,t,reduce,animation)=>{
@@ -308,6 +501,7 @@ export function mountWorld(canvas){
     c.fillStyle='#061939';c.fillRect(0,0,724,3000)
     c.imageSmoothingEnabled=false
     c.drawImage(map,0,0,724,2172)
+    if(!reduce)ambient(c,t,cameraY,cameraY+height)
     if(cameraY<900&&cameraY+height>600)village(c,map,plate,reduce?0:t)
     if(cameraY+height>2070){
       const fade=c.createLinearGradient(0,2070,0,2172)

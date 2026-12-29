@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.2 — Living scenery
+
+- Drift clouds and petals past Orbis and the tower.
+- Animate the chimney plumes independently from the windmill.
+- Bring six schools of fish, surface reflections, pearl light and deep sea blooms to life.
+- Keep ambient motion separate from the route and respect reduced motion in normal play.
+
 ## 0.5.1 — El Nath village
 
 - Reconnect the tower return steps and adjust the boot path around the pillar.

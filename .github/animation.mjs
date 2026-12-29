@@ -15,10 +15,12 @@ function get(key){
   return elements.get(key)
 }
 const ctx=new Proxy({
+  createImageData:(w,h)=>({data:new Uint8ClampedArray(4*w*h)}),
+  getImageData:(x,y,w,h)=>ctx.createImageData(w,h),
   createRadialGradient:()=>({addColorStop(){}}),
   createLinearGradient:()=>({addColorStop(){}}),
   drawImage(img,x,y){
-    if(img.src.includes('mage'))poses.push(x/128+y/128*8)
+    if(img.src?.includes('mage'))poses.push(x/128+y/128*8)
   }
 },{get:(obj,key)=>obj[key]??(()=>{})})
 const param={setValueAtTime(){},exponentialRampToValueAtTime(){}}
@@ -29,7 +31,7 @@ class AudioContext {
 }
 Object.assign(globalThis,{
   window:globalThis,AudioContext,devicePixelRatio:1,
-  document:{querySelector:get,body:element(),addEventListener(){},createElement:element},
+  document:{querySelector:get,body:element(),addEventListener(){},createElement:tag=>tag==="canvas"?{getContext:()=>ctx}:element()},
   ResizeObserver:class{observe(){}},
   Image:class{get naturalWidth(){return ready?1024:0}},
   performance:{now:()=>clock},
