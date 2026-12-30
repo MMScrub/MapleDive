@@ -323,14 +323,14 @@ function pixels(map,x,y,w,h){
   return {canvas,ctx,image:ctx.getImageData(0,0,w,h)}
 }
 // Local school bounds in source pixels. Last entries describe horizontal
-// travel, period and initial direction. Small fish turn a little later.
-const shoals=[
-  [0,2340,268,150,27,9700,[[56,3,102,53,1],[129,51,99,51,1],[86,99,81,39,1]],'silver'],
-  [660,2376,218,122,36,7600,[[92,2,60,24,1],[148,11,43,21,-1],[40,30,71,27,1],[133,32,75,28,1],[7,55,69,24,1],[94,61,70,27,1],[64,91,50,22,-1]],'lemon'],
-  [750,2920,214,158,24,9200,[[66,0,94,43,-1],[8,40,85,39,-1],[115,64,86,40,1],[64,93,52,26,-1],[105,129,46,24,1]],'silver'],
-  [927,3158,165,106,38,8200,[[55,12,88,40,-1],[9,56,84,36,-1]],'silver'],
-  [1128,3300,300,138,35,11000,[[147,9,93,40,-1],[69,48,110,42,-1],[198,59,71,32,-1],[8,87,111,44,-1],[151,106,66,32,-1]],'blue'],
-  [55,3920,180,104,20,9600,[[20,17,75,35,-1],[105,11,71,36,-1],[69,48,69,37,-1]],'blue']
+// travel, period, sprite boxes and palette. Each fish turns on its own phase.
+export const shoals=[
+  [0,2340,268,150,27,9700,[[56,3,102,53],[129,51,99,51],[86,99,81,39]],'silver'],
+  [660,2376,218,122,36,7600,[[92,2,60,24],[148,11,43,21],[40,30,71,27],[133,32,75,28],[7,55,69,24],[94,61,70,27],[64,91,50,22]],'lemon'],
+  [750,2920,214,158,24,9200,[[66,0,94,43],[8,40,85,39],[115,64,86,40],[64,93,52,26],[105,129,46,24]],'silver'],
+  [927,3158,165,106,38,8200,[[55,12,88,40],[9,56,84,36]],'silver'],
+  [1128,3300,300,138,35,11000,[[147,9,93,40],[69,48,110,42],[198,59,71,32],[8,87,111,44],[151,106,66,32]],'blue'],
+  [55,3920,180,104,20,9600,[[20,17,75,35],[105,11,71,36],[69,48,69,37]],'blue']
 ]
 // The moving layer uses only transparent pixel sprites. All art faces right.
 // Each palette is outline, shadow, midtone, highlight, glint and belly.
@@ -366,49 +366,64 @@ function fishFrames(kind){
   })
 }
 
-// Restore the water under painted fish once, independently of motion.
+// Use the entire original silhouette, including the near-black outline.
+// Scan each light ray once. Only unmasked water can supply a background pixel.
 function waterPatch(map,[x,y,w,h,,,boxes]){
   const {canvas,ctx,image}=pixels(map,x,y,w,h)
-  const source=image.data.slice()
-  const occupied=new Uint8Array(w*h)
+  const rgba=image.data,mask=new Uint8Array(w*h)
   for(const [left,top,width,height] of boxes){
-    const edge=y<2600?6:4
-    for(let j=0;j<height;j++)for(let i=0;i<width;i++){
-      const k=((top+j)*w+left+i)*4
-      if(source[k]<65 && !(y>3200&&source[k+2]>138))continue
-      for(let v=Math.max(0,top+j-edge);v<=Math.min(h-1,top+j+edge);v++){
-        occupied.fill(1,v*w+Math.max(0,left+i-edge),v*w+Math.min(w,left+i+edge+1))
+    for(let row=Math.max(0,top-2);row<Math.min(h,top+height+2);row++){
+      mask.fill(1,row*w+Math.max(0,left-2),row*w+Math.min(w,left+width+2))
+    }
+  }
+  const slope=y<2600 ? .39 : 0
+  const at=(ray,row)=>row*w+ray-Math.round(row*slope)
+  const fallback=0 // Open water at the top-left of each source crop.
+  for(let ray=0;ray<w+Math.ceil(h*slope);ray++){
+    let above=-1,first=-1
+    for(let row=0;row<=h;row++){
+      const col=ray-Math.round(row*slope)
+      const p=at(ray,row),k=4*p
+      const inside=row<h&&col>=0&&col<w
+      if(inside&&mask[p]){
+        if(first<0)first=row
+        continue
       }
+      // Skip adjacent coral, rock outlines and bubbles when finding anchors.
+      if(row<h&&(!inside||rgba[k]>30||rgba[k+2]<(y<2600?110:y>3800?40:68)))continue
+      if(first>=0){
+        const a=above>=0?4*at(ray,above):inside?k:fallback
+        const b=inside?k:a
+        for(let v=first;v<row;v++){
+          const j=at(ray,v)
+          if(ray-Math.round(v*slope)<0||!mask[j])continue
+          const f=(v-above)/(row-above)
+          for(let channel=0;channel<3;channel++){
+            rgba[4*j+channel]=rgba[a+channel]*(1-f)+rgba[b+channel]*f
+          }
+        }
+        first=-1
+      }
+      above=row
     }
   }
-  // Sample through the school along the slant of the underwater sunbeams.
-  // Only masked pixels are replaced. Stairs, coral and bubbles stay intact.
-  for(let i=0;i<occupied.length;i++){
-    if(!occupied[i]){image.data[i*4+3]=0;continue}
-    const row=Math.floor(i/w),col=i%w
-    for(let d=1;d<2*h;d++){
-      const dy=d%2?(d+1)/2:-d/2
-      const sx=col-Math.round(dy*(y<2600 ? .39 : 0)),sy=row+dy
-      if(sy<0||sy>=h||sx<0||sx>=w)continue
-      const j=sy*w+sx
-      if(occupied[j]||source[j*4]>42||source[j*4+2]<70)continue
-      image.data.set(source.subarray(j*4,j*4+4),i*4)
-      break
-    }
-  }
+  for(let i=0;i<mask.length;i++)rgba[4*i+3]=mask[i]*255
   ctx.putImageData(image,0,0)
   return canvas
 }
 
-function swim(c,frames,[x,y,,,range,period,boxes],t){
-  boxes.forEach(([left,top,width,height,dir],i)=>{
+export function swim(c,frames,[x,y,,,range,period,boxes],t){
+  boxes.forEach(([left,top,width,height],i)=>{
     const a=t*Math.PI*2/period+i*.105
-    const turn=Math.tanh(6*Math.cos(a))
+    // All sprites face right by default. The derivative of the horizontal
+    // offset gives the heading, including on the return trip.
+    const velocity=Math.cos(a)
+    const facing=velocity<0?-1:1
     const dx=range*Math.sin(a),dy=Math.sin(a*2+i)*6
     const frame=Math.round(Math.sin(t*.012+i))+1
     c.save()
     c.translate(Math.round(x+left+width/2+dx),Math.round(y+top+height/2+dy))
-    c.scale(Math.sign(turn)*dir*(.54+.46*Math.abs(turn)),1)
+    c.scale(facing*(.54+.46*Math.tanh(6*Math.abs(velocity))),1)
     c.drawImage(frames[frame],-width/2,-height*.56,width,height*1.12)
     c.restore()
   })
@@ -569,7 +584,7 @@ export function mountWorld(canvas){
     const dpr=Math.min(devicePixelRatio,2)
     const hit=animation?.gain>0&&!reduce?animation:null
     const focus=hit?smooth((hit.elapsed+hit.windup)/680)*(1-smooth((hit.elapsed-hit.duration)/780)):0
-    const baseZoom=Math.max(Math.min(w/724,2,h/422),Math.min(h/535,2.5))
+    const baseZoom=.9*Math.max(Math.min(w/724,2,h/422),Math.min(h/535,2.5))
     const zoom=baseZoom*(1+focus*(.1+.046*(hit?.tier||0)))
     const width=w/zoom,height=h/zoom
     const p=routeAt(depth)

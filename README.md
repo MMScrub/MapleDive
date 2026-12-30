@@ -10,7 +10,7 @@ How far can you descend in five answers? Play the same **Daily** challenge as fr
 
 Tiers use editorial estimates until sufficient Daily answers exist. The optional Worker is disabled when the endpoint is blank. See [tracking](cloudflare/README.md). Start in Orbis, enter Orbis Tower at 200 m, reach El Nath at 1,040 m, Aqua Road at 3,000 m and Deep Sea Dungeon at 6,000 m. Five top-tier answers reach the Cave of Pianus at 7,000 m. Some decks have lower ceilings. Use **Replay descent** to watch a completed dive again. Compare results with friends using **Copy results**.
 
-The underwater layer in `world.js` uses `shoals` for positions, directions, travel ranges and periods. Edit `fishRows` and `fishColors` to change transparent sprite art independently of the stationary background.
+The underwater layer in `world.js` uses `shoals` for positions, travel ranges and periods. Edit `fishRows` and `fishColors` to change transparent sprite art independently of the stationary background.
 
 ## Animation preview
 

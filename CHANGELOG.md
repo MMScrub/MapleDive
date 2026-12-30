@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.8 — Fish cleanup and wider framing
+
+- Face every fish in its direction of travel, including after turns.
+- Clear the full painted fish outlines before drawing the animated schools.
+- Reduce base camera magnification by 10% while retaining the existing reward zoom and tracking.
+
 ## 0.5.7 — Community rarity and expanded scenery
 
 - Animate six schools of transparent fish independently of the water and rocks.

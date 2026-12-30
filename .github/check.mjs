@@ -125,3 +125,26 @@ for(const depth of stops)assert.notEqual(routeAt(depth).mode,'drop')
 for(const depth of [4795,6440,6720])assert.equal(routeAt(depth).mode,'walk')
 assert.equal(routeAt(6460).mode,'drop')
 console.log(stairs,'stair turns,',swims,'swim turns and',stops.size,'possible stops passed')
+
+// Check rendered facing against travel over a complete cycle of every school.
+const {shoals,swim}=await import('../world.js')
+for(const school of shoals){
+  const directions=school[6].map(()=>new Set())
+  let last=[]
+  for(let step=0;step<=360;step++){
+    const positions=[]
+    const ctx={save(){},restore(){},drawImage(){},
+      translate(x){positions.push(x)},
+      scale(sx){
+        const i=positions.length-1
+        const dx=positions[i]-last[i]
+        if(!dx)return
+        assert.equal(Math.sign(sx),Math.sign(dx),'fish heading at '+school[1]+' #'+i)
+        directions[i].add(Math.sign(dx))
+      }}
+    swim(ctx,[],school,step*school[5]/360)
+    last=positions
+  }
+  for(const seen of directions)assert.equal(seen.size,2)
+}
+console.log('All fish face forward in both directions')
