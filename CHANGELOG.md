@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.9 — Wider scenery
+
+- Reduce scenery scale by 10% while preserving the magician’s screen size, boot contact and reward zoom.
+
 ## 0.5.8 — Fish cleanup and wider framing
 
 - Face every fish in its direction of travel, including after turns.

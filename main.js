@@ -1,6 +1,6 @@
 import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=056'
 import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=056'
-import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=058'
+import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=059'
 import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)

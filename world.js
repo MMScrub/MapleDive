@@ -107,6 +107,9 @@ export function poseAt(p,time,moving){
   if(p.distance>ladder.distance&&p.distance-ladder.distance<15)return 31
   return 16+Math.floor(p.distance/8)%8
 }
+// Scenery scale relative to 0.5.8. Compensate around the boots so the
+// magician retains the same screen size and follows the same route.
+const sceneryScale=.9
 function traveler(c,sheet,p,time,moving){
   const swim=p.mode==='swim',climb=p.mode==='climb'
   const pose=poseAt(p,time,moving)
@@ -119,7 +122,9 @@ function traveler(c,sheet,p,time,moving){
   if(swim)for(const edge of waterEdges){
     landing=Math.max(landing,smooth(1-Math.abs(edge.distance-p.distance)/25))
   }
-  c.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2+1+Math.round(landing*(12+lift)))
+  c.translate(Math.round(p.x*2)/2,Math.round(p.y*2)/2)
+  c.scale(1/sceneryScale,1/sceneryScale)
+  c.translate(0,1+Math.round(landing*(12+lift)))
   if(!climb&&!swim&&p.mode!=='drop'){
     const shadow=c.createRadialGradient(0,0,1,0,0,15)
     shadow.addColorStop(0,'#18122d94');shadow.addColorStop(1,'#18122d00')
@@ -584,7 +589,7 @@ export function mountWorld(canvas){
     const dpr=Math.min(devicePixelRatio,2)
     const hit=animation?.gain>0&&!reduce?animation:null
     const focus=hit?smooth((hit.elapsed+hit.windup)/680)*(1-smooth((hit.elapsed-hit.duration)/780)):0
-    const baseZoom=.9*Math.max(Math.min(w/724,2,h/422),Math.min(h/535,2.5))
+    const baseZoom=sceneryScale*.9*Math.max(Math.min(w/724,2,h/422),Math.min(h/535,2.5))
     const zoom=baseZoom*(1+focus*(.1+.046*(hit?.tier||0)))
     const width=w/zoom,height=h/zoom
     const p=routeAt(depth)
@@ -641,7 +646,7 @@ export function mountWorld(canvas){
     air(c,sceneTime,cameraY,height,p)
     motes(c,sceneTime,cameraX,cameraY,width,height)
     sprite.style.left=(p.x-cameraX)*zoom+'px'
-    sprite.style.top=(p.y-cameraY-26)*zoom+'px'
+    sprite.style.top=(p.y-cameraY-26/sceneryScale)*zoom+'px'
   }
   draw.ready=()=>Boolean(map.naturalWidth&&sheet.naturalWidth)
   return draw
