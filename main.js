@@ -1,6 +1,6 @@
 import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=056'
-import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=056'
-import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=059'
+import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=0510'
+import {mountWorld,routeAt,atTime,journeyTime,victoryDuration} from './world.js?v=0510'
 import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)
@@ -74,6 +74,7 @@ function togglePreview(playing){
   play.textContent=playing?'Pause':preview.ms===journeyTime?'Replay':'Play'
 }
 function seekTo(ms,playing){
+  preview.victoryMs=0
   preview.ms=ms
   preview.snap=true
   preview.last=performance.now()
@@ -148,7 +149,8 @@ function tick(t){
     updateDepth()
     // Keep the selected running pose visible when paused or scrubbing.
     drawWorld(t,{moving:preview.ms>0&&preview.ms<journeyTime,
-      clock:preview.ms,snap:preview.snap},true)
+      clock:preview.ms,snap:preview.snap,victoryMs:reduce.matches?undefined:preview.victoryMs},true)
+    if(depth===7000&&!modal.open)preview.victoryMs+=dt
     preview.snap=false
   }else if(animation){
     const a=animation
@@ -200,8 +202,9 @@ function travel({tier,gain,name},finish){
   document.body.classList.add('travel')
   // Reduced motion suppresses flourishes, never the character's trip.
   const duration=gain?Math.max(1650+tier*150,(end-start)*.87+350):1
+  const celebrate=depth+gain===7000&&!reduce.matches
   animation={start,end,from:depth,to:depth+gain,last:now,began:now,elapsed:-windup,
-    windup,duration,pause:gain?880+tier*120:620,finish,tier,gain,name,label,detail,meter,
+    windup,duration,pause:celebrate?victoryDuration+400:gain?880+tier*120:620,finish,tier,gain,name,label,detail,meter,
     level:0,zone:zoneAt(depth),trail:[],color:colors[tier]}
   if(gain)cue('accept',tier)
 }
@@ -232,11 +235,12 @@ function reward(a,p,progress){
       cue('zone',a.tier)
     }
   }
+  if(progress===1&&a.to===7000)a.victoryMs=a.elapsed-a.duration
   if(progress===1&&!a.landed){
     a.landed=true
     toast.dataset.phase='land'
     a.label.textContent=ranks[a.tier]+'!  +'+a.gain+' m'
-    a.detail.textContent=a.name
+    a.detail.textContent=a.to===7000?'Portal reached!':a.name
     cue('land',a.tier)
   }
 }
@@ -379,7 +383,8 @@ function reviewRound(i){
 }
 function results(){
   $('#summary').textContent=run.mode==='daily'?'Daily · '+run.seed:'Practice complete'
-  $('#total').textContent=zones[zoneAt(sum())]+' · '+sum()+' m'
+  $('#total').textContent=sum().toLocaleString('en-US')+' m deep · '+zones[zoneAt(sum())]
+  $('#summary').textContent+=' · '+scoringLabel()
   const log=$('#log')
   log.replaceChildren()
   run.log.forEach((r,i)=>{
@@ -397,8 +402,7 @@ function results(){
   $('textarea').hidden=true
 }
 $('#copy').onclick=async()=>{
-  const link=location.protocol==='https:'?'\n'+location.origin+location.pathname:''
-  const message='🍁 MapleDive · '+$('#summary').textContent+'\n'+run.log.map(r=>['⬛','⬜','🟩','🟦','🟪','🟧'][r.tier]).join('')+'\n'+$('#total').textContent+' ('+scoringLabel().toLowerCase()+')'+link
+  const message=shareText(run)
   try{await navigator.clipboard.writeText(message);$('#copy').textContent='Copied!'}
   catch{const area=$('textarea');area.hidden=false;area.value=message;area.select()}
 }

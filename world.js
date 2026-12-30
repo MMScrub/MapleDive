@@ -110,7 +110,32 @@ export function poseAt(p,time,moving){
 // Scenery scale relative to 0.5.8. Compensate around the boots so the
 // magician retains the same screen size and follows the same route.
 const sceneryScale=.9
-function traveler(c,sheet,p,time,moving){
+// Six beats on the portal landing. Each hop starts and ends on the same tile.
+export const victoryDuration=2400
+function victory(c,ms){
+  const beat=Math.floor(ms/400),u=ms%400/400
+  const arc=4*u*(1-u)
+  const spin=beat===2||beat===3
+  const side=beat%2?-1:1
+  const pose=spin?Math.floor(ms/100-8)+24:
+    beat===5?26:u<.15||u>.85?26:u<.5?17:18
+  for(let i=0;i<10;i++){
+    const t=(ms/800+i*.31)%1
+    const x=Math.round((i%2?1:-1)*(21+(i*7)%19+6*t))
+    const y=-Math.round(11+i%4*10+46*t)
+    const r=Math.round(3*Math.sin(Math.PI*t))
+    if(!r)continue
+    c.fillStyle=i%3?'#ffbf45':'#73faff'
+    c.fillRect(x-r,y,2*r+1,1)
+    c.fillRect(x,y-r,1,2*r+1)
+    c.fillStyle='#fffbe2'
+    c.fillRect(x-1,y-1,3,3)
+  }
+  c.translate(spin||beat===5?0:Math.round(side*5*arc),
+    -Math.round(spin?16*Math.sin(Math.PI*(beat-2+u)/2):beat===5?0:9*arc))
+  return {pose,flip:pose>=24?1:side}
+}
+function traveler(c,sheet,p,time,moving,victoryMs){
   const swim=p.mode==='swim',climb=p.mode==='climb'
   const pose=poseAt(p,time,moving)
   const flip=pose>=24?1:climb?(pose<10?1:-1):p.dir
@@ -131,8 +156,10 @@ function traveler(c,sheet,p,time,moving){
     c.save();c.scale(1,.22);c.fillStyle=shadow
     c.fillRect(-16,-16,32,32);c.restore()
   }
-  c.scale(flip,1)
-  c.drawImage(sheet,pose%8*128,Math.floor(pose/8)*128,128,128,-32,-60-Math.round(lift),64,64)
+  const dance=victoryMs>=0&&victoryMs<victoryDuration?victory(c,victoryMs):null
+  const frame=dance?.pose??pose
+  c.scale(dance?.flip??flip,1)
+  c.drawImage(sheet,frame%8*128,Math.floor(frame/8)*128,128,128,-32,-62-Math.round(lift),64,64)
   c.restore()
 }
 // A bubble trail bridges the two flooded breaks in the stone path.
@@ -639,14 +666,14 @@ export function mountWorld(canvas){
     const time=reduce&&!moving?0:animation?.clock??t
     currents(c,sceneTime,cameraY,height)
     if(hit)effects(c,hit,p)
-    traveler(c,sheet,p,time,moving)
+    traveler(c,sheet,p,time,moving,!reduce&&depth===7000?animation?.victoryMs:undefined)
     c.globalAlpha=moving?.84:.43
     for(const [x,y,w,h] of masks[p.mode]||[])c.drawImage(map,x*2,y*2,w*2,h*2,x,y,w,h)
     c.globalAlpha=1
     air(c,sceneTime,cameraY,height,p)
     motes(c,sceneTime,cameraX,cameraY,width,height)
     sprite.style.left=(p.x-cameraX)*zoom+'px'
-    sprite.style.top=(p.y-cameraY-26/sceneryScale)*zoom+'px'
+    sprite.style.top=(p.y-cameraY-28/sceneryScale)*zoom+'px'
   }
   draw.ready=()=>Boolean(map.naturalWidth&&sheet.naturalWidth)
   return draw

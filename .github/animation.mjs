@@ -87,6 +87,13 @@ for(const reduced of [true,false]){
   assert.equal(get('#round').textContent,'Round 2 / 5')
   assert.ok(sounds.length>8)
   get('#dev').onclick()
+  get('#seek').valueAsNumber=7000
+  get('#seek').oninput()
+  poses.length=0
+  advance(155)
+  assert.equal(current(),7000)
+  for(let i=24;i<32;i++)assert.equal(poses.includes(i),!reduced)
+  assert.ok(poses.at(-1)<16)
   get('#jackpot').onclick()
   advance(900)
   assert.equal(current(),1400)
@@ -97,10 +104,48 @@ for(const reduced of [true,false]){
     advance(180)
   }
   assert.equal(get('#log').children.length,5)
+  let copied
+  Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text}}})
+  await get('#copy').onclick()
+  assert.ok(copied.endsWith('⬛ Skipped ×4'))
+  assert.ok(!copied.includes(choice.name))
+  navigator.clipboard.writeText=async()=>{throw new Error('Clipboard blocked')}
+  get('textarea').select=()=>{}
+  await get('#copy').onclick()
+  assert.equal(get('textarea').value,copied)
+  assert.equal(get('textarea').hidden,false)
   get('#log').children[0].onclick()
   assert.equal(get('#reviewPrompt').textContent,question.prompt)
   assert.ok(get('#reviewList').children.some(li=>li.textContent===choice.name+' ✓'))
   get('#log').children[1].onclick()
   assert.equal(get('#reviewPick').textContent,'Skipped · 0 m')
+
+  // This practice deck has five distinct top-tier answers. Exercise actual
+  // submissions and replay so a working preview cannot hide a broken finish.
+  const random=Math.random
+  Math.random=()=>.018
+  try{get('#practice').onclick()}finally{Math.random=random}
+  const picks=[]
+  function finishPortal(){
+    for(let n=0;n<2400&&current()!==7000;n++)advance(1)
+    assert.equal(current(),7000)
+    poses.length=0
+    advance(150)
+    assert.equal(poses.includes(30),!reduced)
+    if(!reduced)assert.equal(get('#results').hidden,true)
+    advance(40)
+    assert.equal(get('#results').hidden,false)
+    assert.equal(get('#total').textContent,'7,000 m deep · Deep Sea Dungeon')
+  }
+  for(const q of deck('0.018')){
+    const result=q.answers.map(name=>judge(q,name,picks)).find(row=>row.tier===5)
+    picks.push(result)
+    get('#answer').value=result.name
+    get('form').onsubmit({preventDefault(){}})
+    if(picks.length<5)advance(900)
+    else finishPortal()
+  }
+  get('#replay').onclick()
+  finishPortal()
 }
 console.log('Correct answer, delayed assets, sound events, reduced motion and Mesillion preview passed')

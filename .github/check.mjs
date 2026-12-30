@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {questions} from '../data.js'
-import {deck, judge, search, rounds, zoneAt, zones} from '../engine.js'
+import {deck, judge, shareText, search, rounds, zoneAt, zones} from '../engine.js'
 
 assert.ok(questions.length >= 20)
 assert.ok(questions.every(q=>!/niadb/i.test(q.prompt)))
@@ -148,3 +148,9 @@ for(const school of shoals){
   for(const seen of directions)assert.equal(seen.size,2)
 }
 console.log('All fish face forward in both directions')
+
+const pick=tier=>({tier,gain:meters[tier],name:'secret'})
+const dive={mode:'daily',seed:'2026-12-30',log:[5,4,3,3,0].map(pick)}
+assert.equal(shareText(dive),['**🍁 MapleDive Daily #2**','🌊 **4,200 m — Aqua Road**','🟧 One in a Mesillion ×1','🟪 Hidden Street ×1','🟦 Adventurer ×2','⬛ Skipped ×1'].join('\n'))
+assert.equal(shareText({mode:'practice',log:Array(5).fill(pick(0))}),'**🍁 MapleDive Practice**\n☁️ **0 m — Orbis**\n⬛ Skipped ×5')
+assert.equal(shareText({...dive,seed:'2027-01-01',log:Array(5).fill(pick(5))}),'**🍁 MapleDive Daily #4**\n🌑 **7,000 m — Deep Sea Dungeon**\n🟧 One in a Mesillion ×5')

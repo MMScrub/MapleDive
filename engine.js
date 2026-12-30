@@ -68,3 +68,22 @@ export function judge(q,value,log,rate=(_q,e)=>e.tier){
   const tier=rate(q,e)
   return {name:e.name,tier,gain:meters[tier]}
 }
+
+// Keep the challenge spoiler-free and readable without a color key.
+export function shareText({mode,seed,log}){
+  const daily=mode==='daily'
+  const number=daily?1+(Date.parse(seed)-Date.UTC(2026,11,29))/86400000:0
+  const depth=log.reduce((total,row)=>total+row.gain,0)
+  const zone=zoneAt(depth)
+  const icon=['☁️','🏛️','❄️','🌊','🌑'][zone]
+  const lines=[
+    '**🍁 MapleDive '+(daily?'Daily #'+number:'Practice')+'**',
+    icon+' **'+depth.toLocaleString('en-US')+' m — '+zones[zone]+'**'
+  ]
+  const chips=['⬛','⬜','🟩','🟦','🟪','🟧']
+  for(let tier=ranks.length-1;tier>=0;tier--){
+    const count=log.filter(row=>row.tier===tier).length
+    if(count)lines.push(chips[tier]+' '+(tier?ranks[tier]:'Skipped')+' ×'+count)
+  }
+  return lines.join('\n')
+}

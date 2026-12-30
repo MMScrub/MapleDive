@@ -8,7 +8,9 @@ How far can you descend in five answers? Play the same **Daily** challenge as fr
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Depth gained | 350 m | 595 m | 840 m | 1,120 m | 1,400 m |
 
-Tiers use editorial estimates until sufficient Daily answers exist. The optional Worker is disabled when the endpoint is blank. See [tracking](cloudflare/README.md). Start in Orbis, enter Orbis Tower at 200 m, reach El Nath at 1,040 m, Aqua Road at 3,000 m and Deep Sea Dungeon at 6,000 m. Five top-tier answers reach the Cave of Pianus at 7,000 m. Some decks have lower ceilings. Use **Replay descent** to watch a completed dive again. Compare results with friends using **Copy results**.
+Tiers use editorial estimates until sufficient Daily answers exist. The optional Worker is disabled when the endpoint is blank. See [tracking](cloudflare/README.md). Start in Orbis, enter Orbis Tower at 200 m, reach El Nath at 1,040 m, Aqua Road at 3,000 m and Deep Sea Dungeon at 6,000 m. Five top-tier answers reach the Cave of Pianus at 7,000 m. Some decks have lower ceilings. Use **Replay descent** to watch a completed dive again. Use **Copy results** for a spoiler-free Discord breakdown by rarity, including skips. Daily #1 is December 29, 2026 UTC. Practice runs are unnumbered.
+
+To see the finish without answering questions, open **Dev** and drag the depth slider to 7,000 m. The mage celebrates once on arrival unless your device requests reduced motion.
 
 The underwater layer in `world.js` uses `shoals` for positions, travel ranges and periods. Edit `fishRows` and `fishColors` to change transparent sprite art independently of the stationary background.
 

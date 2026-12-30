@@ -49,3 +49,11 @@ Both Cromi crafting prompts are retired. [NiaDB crafting levels](https://meowdb.
 
 ### Scrolls and early monsters
 The additional Classic reports are from [Blue Snail](https://meowdb.com/msclassic/monsters/3), [Red Snail](https://meowdb.com/msclassic/monsters/5), [Dark Stump](https://meowdb.com/msclassic/monsters/11), [Bubbling](https://meowdb.com/msclassic/monsters/14) and [Raffle](https://meowdb.com/msclassic/monsters/55). Only Classic-confirmed scrolls were included. Intermediate and Greater scrolls are separate answers. Numeric aliases refer to upgrade success, never to drop frequency. Coverage is partial.
+
+## 0.5.10 review · December 30, 2026
+
+The automated checks exercise all 57 prompts and 971 listed answer relationships for acceptance, scoring and duplicate rejection. These checks test the game logic. They cannot establish item availability on a live server.
+
+Compared field levels, elemental tags, undead and attack tags with the Classic monster index above. Checked the level 30 and 30+ weapon lists against the item index, the five dedicated second-job lists against class pages and the wand materials against recipe pages. All seven scroll answers appear in the named monsters’ Classic summaries. For two drops outside those summaries, the Classic reports for [Stump](https://ms-classic.com/monsters/stump) and [Slime](https://ms-classic.com/monsters/slime) support Wooden Wand and Omok Piece: Slime respectively.
+
+Cross-checked quest names using the [quest tracker](https://meowdb.com/msclassic/quest-tracker/all), individual stages and NPC pages. Some names denote stages within a longer chain. Indexed excerpts do not establish every stage's minimum level or prerequisites. Keep the original town sources above for those requirements. This review does not certify every quest gate or every drop.

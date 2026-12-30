@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.10 — Rarity breakdown and portal celebration
+
+- Copy a numbered Daily or Practice result with depth, biome and rarity counts. Skip empty tiers and keep answers private.
+- Lift the mage two pixels and celebrate 7,000 m with a short hop and spin before results. Replay and Dev preview include the same finish. Reduced motion omits the dance.
+- Exercise a perfect run through the answer form and replay in the automated tests. Document the scope of the Classic data review.
+
 ## 0.5.9 — Wider scenery
 
 - Reduce scenery scale by 10% while preserving the magician’s screen size, boot contact and reward zoom.
