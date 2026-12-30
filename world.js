@@ -325,44 +325,70 @@ function pixels(map,x,y,w,h){
 // Local school bounds in source pixels. Last entries describe horizontal
 // travel, period and initial direction. Small fish turn a little later.
 const shoals=[
-  [0,2340,268,150,27,9700,[[56,3,102,53,1],[129,51,99,51,1],[86,99,81,39,1]]],
-  [660,2376,218,122,36,7600,[[92,2,60,24,1],[148,11,43,21,-1],[40,30,71,27,1],[133,32,75,28,1],[7,55,69,24,1],[94,61,70,27,1],[64,91,50,22,-1]]],
-  [750,2920,214,158,24,9200,[[66,0,94,43,-1],[8,40,85,39,-1],[115,64,86,40,1],[64,93,52,26,-1],[105,129,46,24,1]]],
-  [927,3158,165,106,38,8200,[[55,12,88,40,-1],[9,56,84,36,-1]]],
-  [1128,3300,300,138,35,11000,[[147,9,93,40,-1],[69,48,110,42,-1],[198,59,71,32,-1],[8,87,111,44,-1],[151,106,66,32,-1]]],
-  [55,3920,180,104,20,9600,[[20,17,75,35,-1],[105,11,71,36,-1],[69,48,69,37,-1]]]
+  [0,2340,268,150,27,9700,[[56,3,102,53,1],[129,51,99,51,1],[86,99,81,39,1]],'silver'],
+  [660,2376,218,122,36,7600,[[92,2,60,24,1],[148,11,43,21,-1],[40,30,71,27,1],[133,32,75,28,1],[7,55,69,24,1],[94,61,70,27,1],[64,91,50,22,-1]],'lemon'],
+  [750,2920,214,158,24,9200,[[66,0,94,43,-1],[8,40,85,39,-1],[115,64,86,40,1],[64,93,52,26,-1],[105,129,46,24,1]],'silver'],
+  [927,3158,165,106,38,8200,[[55,12,88,40,-1],[9,56,84,36,-1]],'silver'],
+  [1128,3300,300,138,35,11000,[[147,9,93,40,-1],[69,48,110,42,-1],[198,59,71,32,-1],[8,87,111,44,-1],[151,106,66,32,-1]],'blue'],
+  [55,3920,180,104,20,9600,[[20,17,75,35,-1],[105,11,71,36,-1],[69,48,69,37,-1]],'blue']
 ]
-function school(map,[x,y,w,h,range,period,boxes]){
+// The moving layer uses only transparent pixel sprites. All art faces right.
+// Each palette is outline, shadow, midtone, highlight, glint and belly.
+const fishColors={
+  silver:['#071238','#344285','#7199ed','#94d6ff','#ffffff','#dce8ff'],
+  lemon:['#062037','#897321','#eab445','#fff16d','#fffed7','#82cdc4'],
+  blue:['#031633','#123778','#2267b9','#57acff','#c5eeff','#4889db']
+}
+const fishRows=[
+  '...........xxxxxx........',
+  '........xxxhhhhhaxx......',
+  '.......xhhwwwwhhhhaax....',
+  '.xx..xxhhhaaaahhhhhhax...',
+  '.xhxxaawwwwwwwwwhhwhhax..',
+  '.xahhaaaaaaaaaaahwxxhhxx.',
+  '..xaamaaaaamaaaahwxxhhbbx',
+  '.xahhambbbmmabbbbbbbbbxx.',
+  '.xhxxammbbbmmbbbbbbbbx...',
+  '.xx..xxammbbbbbbbbxxx....',
+  '.......xxxmmmmmmxx.......',
+  '..........xxxxxx.........'
+]
+function fishFrames(kind){
+  const palette=fishColors[kind]
+  return [-1,0,1].map(flick=>{
+    const sprite=surface(25,14),s=sprite.getContext('2d')
+    fishRows.forEach((row,y)=>[...row].forEach((cell,x)=>{
+      if(cell==='.')return
+      s.fillStyle=palette['xmahwb'.indexOf(cell)]
+      s.fillRect(x,y+1+(x<4?flick:0),1,1)
+    }))
+    return sprite
+  })
+}
+
+// Restore the water under painted fish once, independently of motion.
+function waterPatch(map,[x,y,w,h,,,boxes]){
   const {canvas,ctx,image}=pixels(map,x,y,w,h)
   const source=image.data.slice()
   const occupied=new Uint8Array(w*h)
-  const fish=boxes.map(([left,top,width,height,dir])=>{
-    const sprite=surface(width,height),s=sprite.getContext('2d')
-    const cut=s.createImageData(width,height)
-    // Follow the bright scales out to the dark outline, row by row.
-    const edge=y<2600?4:3
+  for(const [left,top,width,height] of boxes){
+    const edge=y<2600?6:4
     for(let j=0;j<height;j++)for(let i=0;i<width;i++){
       const k=((top+j)*w+left+i)*4
       if(source[k]<65 && !(y>3200&&source[k+2]>138))continue
-      for(let v=Math.max(0,j-edge);v<=Math.min(height-1,j+edge);v++){
-        for(let u=Math.max(0,i-edge);u<=Math.min(width-1,i+edge);u++){
-          const p=(top+v)*w+left+u,o=(v*width+u)*4
-          occupied[p]=1
-          cut.data.set(source.subarray(4*p,4*p+4),o)
-        }
+      for(let v=Math.max(0,top+j-edge);v<=Math.min(h-1,top+j+edge);v++){
+        occupied.fill(1,v*w+Math.max(0,left+i-edge),v*w+Math.min(w,left+i+edge+1))
       }
     }
-    s.putImageData(cut,0,0)
-    return {sprite,left,top,width,height,dir}
-  })
+  }
   // Sample through the school along the slant of the underwater sunbeams.
   // Only masked pixels are replaced. Stairs, coral and bubbles stay intact.
   for(let i=0;i<occupied.length;i++){
-    if(!occupied[i])continue
+    if(!occupied[i]){image.data[i*4+3]=0;continue}
     const row=Math.floor(i/w),col=i%w
-    for(let d=1;d<h;d++){
+    for(let d=1;d<2*h;d++){
       const dy=d%2?(d+1)/2:-d/2
-      const sx=col-Math.round(dy*(y<2600?.39:0)),sy=row+dy
+      const sx=col-Math.round(dy*(y<2600 ? .39 : 0)),sy=row+dy
       if(sy<0||sy>=h||sx<0||sx>=w)continue
       const j=sy*w+sx
       if(occupied[j]||source[j*4]>42||source[j*4+2]<70)continue
@@ -371,54 +397,61 @@ function school(map,[x,y,w,h,range,period,boxes]){
     }
   }
   ctx.putImageData(image,0,0)
-  return (c,t)=>{
-    c.drawImage(canvas,x,y)
-    fish.forEach(({sprite,left,top,width,height,dir},i)=>{
-      const a=t*Math.PI*2/period+i*.105
-      const turn=Math.sign(Math.cos(a))*dir*(.54+.46*Math.abs(Math.tanh(6*Math.cos(a))))
-      const dx=range*Math.sin(a),dy=Math.sin(a*2+i)*6
-      c.save()
-      c.translate(Math.round(x+left+width/2+dx),Math.round(y+top+height/2+dy))
-      c.scale(turn,1)
-      const tail=Math.round(3*Math.sin(t*.012+i))
-      const split=Math.round(width*(dir===1?.22:.78))
-      c.drawImage(sprite,0,0,split,height,-width/2,-height/2+(dir===1?tail:0),split,height)
-      c.drawImage(sprite,split,0,width-split,height,split-width/2,-height/2+(dir===-1?tail:0),width-split,height)
-      c.restore()
-    })
-  }
+  return canvas
+}
+
+function swim(c,frames,[x,y,,,range,period,boxes],t){
+  boxes.forEach(([left,top,width,height,dir],i)=>{
+    const a=t*Math.PI*2/period+i*.105
+    const turn=Math.tanh(6*Math.cos(a))
+    const dx=range*Math.sin(a),dy=Math.sin(a*2+i)*6
+    const frame=Math.round(Math.sin(t*.012+i))+1
+    c.save()
+    c.translate(Math.round(x+left+width/2+dx),Math.round(y+top+height/2+dy))
+    c.scale(Math.sign(turn)*dir*(.54+.46*Math.abs(turn)),1)
+    c.drawImage(frames[frame],-width/2,-height*.56,width,height*1.12)
+    c.restore()
+  })
 }
 function clouds(map){
-  const {canvas,ctx,image}=pixels(map,0,0,450,250)
+  // Keep the marble and wing silhouettes intact. Never key the moving cloud
+  // out of the architecture or the title, which has its own DOM canvas.
   const back=surface(450,250),b=back.getContext('2d')
-  const front=surface(450,250),f=front.getContext('2d')
-  const frame=f.createImageData(450,250)
-  const data=image.data
-  for(let i=0;i<data.length;i+=4){
-    const x=i/4%450,y=Math.floor(i/1800)
-    const ornament=(y>114&&x>280&&x<378)||(y>157&&x>199&&x<275)||(y>193&&x>232)
-    const cloud=data[i]>75&&data[i+1]>119&&data[i+2]>190&&data[i+2]+26>=data[i]
-    if(ornament&&(!cloud||y>=199&&x>=295)){
-      frame.data.set(data.subarray(i,i+4),i)
+  b.fillStyle='#003eea';b.fillRect(0,0,450,250)
+  const canvas=surface(450,250),p=canvas.getContext('2d')
+  const puffs=[[30,206,33,15],[69,187,42,29],[99,203,54,26],[137,159,43,45],
+    [188,111,37,43],[226,92,52,53],[265,115,40,26],[208,161,81,53],
+    [304,142,51,42],[349,175,42,28],[281,186,86,42],[176,188,77,43]]
+  for(const [offset,color] of [[0,'#8db6f4'],[-9,'#b0cdfc'],[-25,'#dae9ff'],[-36,'#fff']]){
+    p.fillStyle=color
+    for(const [x,y,rx,ry] of puffs){
+      const h=Math.max(4,ry+offset*.64)
+      for(let i=-h;i<=h;i+=3){
+        const r=Math.round(rx*Math.sqrt(Math.max(0,1-(i/h)**2))/3)*3
+        p.fillRect(x-r,Math.round((y+i+offset*.41)/3)*3,2*r,3)
+      }
     }
-    if(!cloud)data[i+3]=0
   }
-  ctx.putImageData(image,0,0);f.putImageData(frame,0,0)
-  b.drawImage(map,0,0,450,24,0,0,450,250)
+  const skyline=[[0,250],[209,250],[209,231],[202,217],[204,203],[200,196],
+    [200,182],[207,179],[235,198],[239,182],[266,156],[275,161],[275,188],
+    [265,206],[273,213],[302,207],[312,199],[316,185],[301,182],[286,166],
+    [282,131],[290,127],[326,148],[335,138],[369,112],[379,118],[375,154],
+    [359,177],[346,182],[356,199],[392,193],[420,195],[450,211]]
   // A second, lower cloud bank passes behind the open sides of the tower.
   const wisp=pixels(map,904,88,193,72)
   const rgba=wisp.image.data
   for(let i=0;i<rgba.length;i+=4){
-    if(rgba[i]<100||rgba[i+2]<183)rgba[i+3]=0
+    if(rgba[i]<100||rgba[i+2]<183||i>=193*4*59&&i/4%193>88&&i/4%193<118)rgba[i+3]=0
   }
   wisp.ctx.putImageData(wisp.image,0,0)
   wisp.ctx.drawImage(wisp.canvas,89,53,28,6,89,59,28,8)
   return (c,t)=>{
     c.save()
-    c.beginPath();c.rect(0,0,450,250);c.clip()
+    c.beginPath();c.moveTo(0,0)
+    for(const [x,y] of skyline)c.lineTo(x,y)
+    c.lineTo(450,0);c.clip()
     c.drawImage(back,0,0)
-    c.drawImage(canvas,Math.round(36*Math.sin(t*.00035)-26),0)
-    c.drawImage(front,0,0)
+    c.drawImage(canvas,Math.round(25*Math.sin(t*.00035)+28),0,409,250)
     c.restore()
     for(const [x,y,size,drift] of [[-42,711,.48,38],[1325,332,.44,36],[1190,890,.6,50],[-35,991,.59,64]]){
       c.save()
@@ -464,8 +497,8 @@ function waves(c,map,t){
 }
 function scenery(map){
   let sky
-  const schools=[]
-  return (c,t,top,bottom)=>{
+  const water=[],sprites={}
+  return (c,t,top,bottom,extended)=>{
     c.save()
     c.scale(.5,.5)
     if(top<540){
@@ -474,8 +507,14 @@ function scenery(map){
     }
     for(const [i,group] of shoals.entries()){
       if(top*2>group[1]+group[3]+8||bottom*2<group[1]-8)continue
-      schools[i]??=school(map,group)
-      schools[i](c,t)
+      // The wide reef already has clear water behind the eastern school.
+      if(!extended||group[0]!==1128){
+        water[i]??=waterPatch(map,group)
+        c.drawImage(water[i],group[0],group[1])
+      }
+      const kind=group[7]
+      sprites[kind]??=fishFrames(kind)
+      swim(c,sprites[kind],group,t)
     }
     c.restore()
     c.save()
@@ -522,20 +561,23 @@ export function mountWorld(canvas){
   map.src='./map.webp?v=032';sheet.src='./mage.webp?v=051';plate.src='./village.webp?v=051'
   const ambient=scenery(map)
   const sprite=document.querySelector('#sprite')
-  let cameraX,cameraY,lastTime=0
+  let horizon,cameraX,cameraY,lastTime=0
   const draw=(depth,t,reduce,animation,sceneTime=t)=>{
     if(!map.naturalWidth||!sheet.naturalWidth)return
-    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio,2)
+    const w=canvas.clientWidth,h=canvas.clientHeight
+    if(!w||!h)return
+    const dpr=Math.min(devicePixelRatio,2)
     const hit=animation?.gain>0&&!reduce?animation:null
     const focus=hit?smooth((hit.elapsed+hit.windup)/680)*(1-smooth((hit.elapsed-hit.duration)/780)):0
-    const zoom=Math.max(w/724,h/535)*(1+focus*(.1+.046*(hit?.tier||0)))
+    const baseZoom=Math.max(Math.min(w/724,2,h/422),Math.min(h/535,2.5))
+    const zoom=baseZoom*(1+focus*(.1+.046*(hit?.tier||0)))
     const width=w/zoom,height=h/zoom
     const p=routeAt(depth)
     const moving=animation?.moving
     const dt=Math.min(t-lastTime,100)
     lastTime=t
     const ease=animation&&!animation.snap?1-Math.exp(-dt/115):1
-    const targetX=Math.max(0,Math.min(724-width,p.x-width*.5))
+    const targetX=width>724?(724-width)/2:Math.max(0,Math.min(724-width,p.x-width*.5))
     const targetY=Math.max(0,p.y-height*.395)
     cameraX=cameraX==null?targetX:cameraX+(targetX-cameraX)*ease
     cameraY=cameraY==null?targetY:cameraY+(targetY-cameraY)*ease
@@ -544,15 +586,34 @@ export function mountWorld(canvas){
     }
     const s=zoom*dpr
     c.setTransform(s,0,0,s,Math.round(-cameraX*s),Math.round(-cameraY*s))
-    c.fillStyle='#061939';c.fillRect(0,0,724,3000)
+    c.fillStyle='#061939';c.fillRect(cameraX-1,0,width+2,3000)
     c.imageSmoothingEnabled=false
     c.drawImage(map,0,0,724,2172)
-    ambient(c,sceneTime,cameraY,cameraY+height)
+    // Side plates include narrow transparent overlaps following the original
+    // terrain. Keep the stairs on their native grid, independent of width.
+    const wide=w/baseZoom>724.01||cameraX<-.01||cameraX+width>724.01
+    if(wide){
+      if(!horizon){
+        horizon=new Image()
+        horizon.src='./horizon.webp?v=057'
+      }
+      if(horizon.naturalWidth){
+        const extra=Math.max(0,-cameraX-557,cameraX+width-1281)
+        c.drawImage(horizon,0,0,740,2172,-558,0,740,2172)
+        c.drawImage(horizon,740,0,740,2172,542,0,740,2172)
+        // Only the far ends expand on screens wider than the full panorama.
+        if(extra){
+          c.drawImage(horizon,0,0,240,2172,-558-extra,0,240+extra,2172)
+          c.drawImage(horizon,1240,0,240,2172,1042,0,240+extra,2172)
+        }
+      }
+    }
+    ambient(c,sceneTime,cameraY,cameraY+height,wide&&horizon?.naturalWidth)
     if(cameraY<900&&cameraY+height>600)village(c,map,plate,sceneTime)
     if(cameraY+height>2070){
       const fade=c.createLinearGradient(0,2070,0,2172)
       fade.addColorStop(0,"#06193900");fade.addColorStop(1,"#061939")
-      c.fillStyle=fade;c.fillRect(0,2070,724,104)
+      c.fillStyle=fade;c.fillRect(cameraX-1,2070,width+2,104)
     }
 
     const time=reduce&&!moving?0:animation?.clock??t

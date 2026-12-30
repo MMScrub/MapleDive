@@ -101,7 +101,8 @@ header{display:flex;top:2%;padding:0 2%}#logo{width:136px}nav{top:0}nav button{f
 @media(max-height:540px){.travel header{visibility:hidden}.travel #hero{top:30%}.travel #toast{top:82%;padding:4px 12px}.travel #location{font-size:12px;padding:3px 9px}}
 #hero,.travel #hero{top:auto;bottom:calc(6% + var(--panel,245px) + 12px);translate:-50% 0;gap:0}
 #sprite{position:fixed;pointer-events:none}
-#world{image-rendering:auto}
+#world{image-rendering:pixelated}
+#logo{position:relative;isolation:isolate;image-rendering:pixelated}
 .travel #hero{bottom:5%}
 .travel #toast{top:80%}
 @media(max-width:740px){#hero{bottom:calc(4% + var(--panel,240px) + 10px)}#rail{right:0}}
@@ -129,3 +130,7 @@ header{display:flex;top:2%;padding:0 2%}#logo{width:136px}nav{top:0}nav button{f
 #toast .charge span{display:block;width:10px;height:10px;rotate:45deg;background:#674c59;border:1px solid #ffe7b454}
 @keyframes arrival{0%{transform:scale(.85)}38%{transform:scale(1.14)}100%{transform:scale(1)}}
 @media(max-height:540px){.preview:not(.travel) #hero,.travel #hero{top:2%;bottom:auto}.travel #toast{top:80%;padding:5px 9px}.travel .charge{display:none!important}}
+#log button{width:100%;display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);gap:10px;padding:10px 4px;text-align:left;min-height:44px}
+#log button:hover,#log button:focus-visible{background:#ffe4a1}
+#reviewList{text-align:left;columns:2 155px;padding-left:22px}
+#reviewList li{break-inside:avoid;padding:3px 0}

@@ -31,7 +31,7 @@ class AudioContext {
   createGain(){return {gain:param,connect(){}}}
 }
 Object.assign(globalThis,{
-  window:globalThis,AudioContext,devicePixelRatio:1,
+  fetch:async()=>({ok:false}),window:globalThis,AudioContext,devicePixelRatio:1,
   document:{querySelector:get,body:element(),addEventListener(){},createElement:tag=>tag==="canvas"?{getContext:()=>ctx}:element()},
   ResizeObserver:class{observe(){}},
   Image:class{get naturalWidth(){return ready?1024:0}},
@@ -92,5 +92,15 @@ for(const reduced of [true,false]){
   assert.equal(current(),1400)
   get('#exit').onclick()
   assert.equal(current(),choice.gain)
+  for(let i=1;i<5;i++){
+    get('#skip').onclick()
+    advance(180)
+  }
+  assert.equal(get('#log').children.length,5)
+  get('#log').children[0].onclick()
+  assert.equal(get('#reviewPrompt').textContent,question.prompt)
+  assert.ok(get('#reviewList').children.some(li=>li.textContent===choice.name+' ✓'))
+  get('#log').children[1].onclick()
+  assert.equal(get('#reviewPick').textContent,'Skipped · 0 m')
 }
-console.log('Correct answer, delayed assets, sound events, reduced motion and Legendary preview passed')
+console.log('Correct answer, delayed assets, sound events, reduced motion and Mesillion preview passed')

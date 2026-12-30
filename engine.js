@@ -1,8 +1,8 @@
-import {entries, questions, originalCount} from './data.js?v=054'
+import {entries, questions, originalCount} from './data.js?v=056'
 export const zones=['Orbis','Orbis Tower','El Nath','Aqua Road','Deep Sea Dungeon']
 export const floors=[0,200,1040,3000,6000]
 export const zoneAt=m=>floors.findLastIndex(start=>m>=start)
-export const ranks=['Pass','Common','Uncommon','Rare','Epic','Legendary']
+export const ranks=['Pass','Beginner','Islander','Adventurer','Hidden Street','One in a Mesillion']
 export const meters=[0,350,595,840,1120,1400]
 export const rounds=5
 export const day=()=>new Date().toISOString().slice(0,10)
@@ -55,7 +55,7 @@ export function search(value){
     }
     if(isFinite(cost))hits.push({entry,cost,prefix:entry.keys.some(k=>k.startsWith(key))})
   }
-  return hits.sort((a,b)=>a.cost-b.cost||Number(b.prefix)-Number(a.prefix)||a.entry.name.localeCompare(b.entry.name,'en')).slice(0,4)
+  return hits.sort((a,b)=>a.cost-b.cost||Number(b.prefix)-Number(a.prefix)||a.entry.name.localeCompare(b.entry.name,'en')).slice(0,key.startsWith('scro')?12:4)
 }
 // Future frequency models can resolve a versioned tier per (prompt, entry).
 export function judge(q,value,log,rate=(_q,e)=>e.tier){

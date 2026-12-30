@@ -1,8 +1,14 @@
 import assert from 'node:assert/strict'
 import {questions} from '../data.js'
-import {deck, judge, rounds, zoneAt, zones} from '../engine.js'
+import {deck, judge, search, rounds, zoneAt, zones} from '../engine.js'
 
 assert.ok(questions.length >= 20)
+assert.ok(questions.every(q=>!/niadb/i.test(q.prompt)))
+const scrolls=questions.find(q=>q.id==='drops-scroll')
+const suggestions=search('scroll').map(h=>h.entry.name)
+for(const name of scrolls.answers)assert.ok(suggestions.includes(name),name)
+assert.equal(judge(scrolls,'GMA 60%',[]).name,'Gloves Magic Attack Scroll: Intermediate')
+assert.equal(judge(scrolls,'GMA 10%',[]).name,'Gloves Magic Attack Scroll: Greater')
 assert.equal(new Set(questions.map(q=>q.id)).size, questions.length)
 for (const q of questions) {
   assert.ok(q.id && q.prompt)
@@ -31,6 +37,9 @@ for(let i=0;i<1000;i++){
 }
 assert.equal(seen.size,questions.length)
 for(const [id,yes,no] of [
+  ['drops-early','Topwear HP 60%','GMA 60%'],
+  ['drops-early','Overall DEF 60%','Return Scroll - Nearest Town'],
+  ['drops-pig','Shoes Speed Scroll 60%','Claw Attack 10%'],
   ['field-undead','Shade','Malady'],
   ['field-ice','Cold Eye','Copper Drake'],
   ['field-poison','Green Mushroom','Fairy'],
@@ -39,7 +48,8 @@ for(const [id,yes,no] of [
   ['skills-job-Ice-Lightning','Thunder Bolt','Fire Arrow'],
   ['stock-shared','Subi','Pizza'],
   ['stock-snacks','Cake','Red Potion'],
-  ['materials-cromi','Screw','One-Handed Weapon Crafting Catalyst']
+  ['materials-wand','Orange Mushroom Cap','Mithril Ore'],
+  ['materials-wand','Screw','Emerald']
 ]){
   const q=questions.find(q=>q.id===id)
   assert.ok(judge(q,yes,[]).gain,id)

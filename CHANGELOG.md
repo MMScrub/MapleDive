@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.7 — Community rarity and expanded scenery
+
+- Animate six schools of transparent fish independently of the water and rocks.
+
+- Limit fullscreen zoom and extend both sides of the original map with a continuous mountain range, coastline and supported reef cliffs. Redraw the cloud behind the title.
+- Expand scroll aliases and drops, add a scroll prompt and keep source names out of questions.
+
+- Add Maple-themed tiers, round reviews and optional Workers Free tracking with D1.
+- Replace two gated Cromi prompts with wand ingredients and early ore drops.
+
 ## 0.5.5 — Map animation in every mode
 
 - Run the scenery clock in Daily, Practice and Dev, with gentler motion when reduced motion is requested.

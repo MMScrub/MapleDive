@@ -1,5 +1,6 @@
-import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=054'
-import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=055'
+import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=056'
+import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters} from './engine.js?v=056'
+import {mountWorld,routeAt,atTime,journeyTime} from './world.js?v=057'
 import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)
@@ -18,23 +19,33 @@ function drawWorld(t,animation,dev=false){
   render(depth,t,!dev&&reduce.matches,animation,sceneryTime)
 }
 const sum=()=>run.log.reduce((a,r)=>a+r.gain,0)
+let snapshotDay=day()
+let tiers=await getTiers(snapshotDay)
+const score=(q,e)=>rate(run.tiers,q,e)
+function scoringLabel(){
+  const n=run.questions.filter(q=>hasStats(run.tiers,q)).length
+  return !n?'Provisional scoring':n===rounds?'Community scoring':'Mixed scoring'
+}
 const storeKey='mapledive:01'
 function save(){
   if(run.mode!=='daily')return
   cache=run
-  try{localStorage.setItem(storeKey,JSON.stringify({date:run.seed,log:run.log}))}catch{}
+  try{localStorage.setItem(storeKey,JSON.stringify({date:run.seed,log:run.log,tiers:run.tiers}))}catch{}
 }
 function start(mode){
   if(busy)return
   const isDaily=mode==='daily', seed=isDaily?day():String(Math.random())
   if(run?.mode===mode&&run.seed===seed)return
-  run={seed,mode,questions:deck(seed),log:[]}
+  const questions=deck(seed)
+  const frozen=Object.fromEntries(questions.filter(q=>snapshotDay===day()&&hasStats(tiers,q)).map(q=>[q.id,tiers[q.id]]))
+  run={seed,mode,questions,tiers:frozen,log:[]}
   if(isDaily){
     if(cache?.seed===seed)run=cache
     else try{
       const saved=JSON.parse(localStorage.getItem(storeKey))
+      if(saved?.date===seed&&saved.log?.length)run.tiers=saved.tiers||{}
       if(saved?.date===seed)for(const r of saved.log.slice(0,rounds)){
-        const result=r.name?judge(run.questions[run.log.length],r.name,run.log):pass()
+        const result=r.name?judge(run.questions[run.log.length],r.name,run.log,score):pass()
         if(result.error)break
         run.log.push(result)
       }
@@ -86,7 +97,7 @@ $('#jackpot').onclick=()=>{
   controls.hidden=true
   depth=0
   updateDepth()
-  travel({tier:5,gain:meters[5],name:'Legendary test'},()=>{
+  travel({tier:5,gain:meters[5],name:ranks[5]},()=>{
     preview=saved
     controls.hidden=false
     seekTo(routeAt(depth).ms,false)
@@ -230,7 +241,7 @@ function reward(a,p,progress){
   }
 }
 function note(error){
-  $('#note').textContent=error||'Rarer answers take you deeper · Provisional scoring'
+  $('#note').textContent=error||'Rarer answers take you deeper · '+(hasStats(run.tiers,run.questions[run.log.length]||{})?'Community scoring':'Provisional scoring')
   $('#note').classList.toggle('bad',!!error)
 }
 function refresh(){
@@ -304,12 +315,13 @@ input.onkeydown=e=>{
 const pass=()=>({tier:0,gain:0,name:''})
 function submit(skip){
   if(busy||run.log.length>=rounds)return
-  const result=skip?pass():judge(run.questions[run.log.length],input.value,run.log)
+  const result=skip?pass():judge(run.questions[run.log.length],input.value,run.log,score)
   hideChoices()
   if(result.error){note(result.error);input.focus();return}
   busy=true
   input.blur()
   input.disabled=true
+  if(!skip)record(run.mode,run.mode==='daily'?run.seed:day(),run.questions[run.log.length],result.name)
   run.log.push(result)
   save()
   if(!skip)input.value=result.name
@@ -337,19 +349,56 @@ $('#replay').onclick=()=>{
 }
 $('form').onsubmit=e=>{e.preventDefault();submit(false)}
 $('#skip').onclick=()=>submit(true)
-daily.onclick=()=>start('daily')
+daily.onclick=async()=>{
+  if(snapshotDay!==day()){
+    const current=day()
+    tiers=await getTiers(current)
+    snapshotDay=current
+  }
+  start('daily')
+}
 practice.onclick=()=>{if(run.mode!=='practice'||run.log.length===rounds)start('practice')}
 $('#again').onclick=()=>start('practice')
+// Local results preview. Only show answers that could have scored that round.
+function reviewRound(i){
+  if(busy||run.log.length!==rounds)return
+  const q=run.questions[i],pick=run.log[i],used=run.log.slice(0,i)
+  const candidates=q.answers.map(name=>judge(q,name,used,score)).filter(a=>a.gain)
+  const best=Math.max(...candidates.map(a=>a.gain))
+  const winners=candidates.filter(a=>a.gain===best)
+  const delta=best-pick.gain
+  show('<h1>Deepest answers</h1><strong>Round '+(i+1)+' / '+rounds+'</strong><p id="reviewPrompt"></p><div id="reviewPick"></div><p><b id="reviewBest"></b></p><ul id="reviewList"></ul><small>'+(hasStats(run.tiers,q)?'Community scoring':'Provisional scoring')+' · Earlier picks excluded</small>')
+  $('#reviewPrompt').textContent=q.prompt
+  $('#reviewPick').textContent=(pick.name||'Skipped')+' · '+pick.gain+' m'
+  $('#reviewBest').textContent=(delta?'Another '+delta+' m was possible':'You hit the deepest tier!')+' · '+best+' m'
+  for(const a of winners){
+    const li=document.createElement('li')
+    li.textContent=a.name+(a.name===pick.name?' ✓':'')
+    $('#reviewList').append(li)
+  }
+}
 function results(){
   $('#summary').textContent=run.mode==='daily'?'Daily · '+run.seed:'Practice complete'
   $('#total').textContent=zones[zoneAt(sum())]+' · '+sum()+' m'
-  $('#log').innerHTML=run.log.map((r,i)=>'<div><span>'+(r.name||'Skipped')+'</span><small>'+(r.tier?ranks[r.tier]:'Pass')+' · '+r.gain+' m</small></div>').join('')
+  const log=$('#log')
+  log.replaceChildren()
+  run.log.forEach((r,i)=>{
+    const row=document.createElement('button')
+    row.type='button'
+    row.setAttribute('aria-haspopup','dialog')
+    const name=document.createElement('span'),score=document.createElement('small')
+    name.textContent=r.name||'Skipped'
+    score.textContent=(r.tier?ranks[r.tier]:'Pass')+' · '+r.gain+' m  ›'
+    row.append(name,score)
+    row.onclick=()=>reviewRound(i)
+    log.append(row)
+  })
   $('#copy').textContent='Copy results'
   $('textarea').hidden=true
 }
 $('#copy').onclick=async()=>{
   const link=location.protocol==='https:'?'\n'+location.origin+location.pathname:''
-  const message='🍁 MapleDive · '+$('#summary').textContent+'\n'+run.log.map(r=>['⬛','⬜','🟩','🟦','🟪','🟧'][r.tier]).join('')+'\n'+$('#total').textContent+' (provisional)'+link
+  const message='🍁 MapleDive · '+$('#summary').textContent+'\n'+run.log.map(r=>['⬛','⬜','🟩','🟦','🟪','🟧'][r.tier]).join('')+'\n'+$('#total').textContent+' ('+scoringLabel().toLowerCase()+')'+link
   try{await navigator.clipboard.writeText(message);$('#copy').textContent='Copied!'}
   catch{const area=$('textarea');area.hidden=false;area.value=message;area.select()}
 }
@@ -359,7 +408,7 @@ function show(html){
 }
 const references=[
   ['Monster traits and test variants','monsters'],['Town NPCs','npcs/all'],['Map regions','maps/all'],
-  ['Shop inventories','npc-shops'],['Cromi recipe','item-db/656'],
+  ['Shop inventories','npc-shops'],...[648,650,651,652,653,654,655].map((id,i)=>[['Wooden','Hardwood','Metal','Ice','Mithril','Wizard','Fairy'][i]+' Wand','item-db/'+id]),
   ['Ice/Lightning','classes/i-l-wizard'],['Fire/Poison','classes/f-p-wizard'],
   ['Cleric','classes/cleric'],['Assassin','classes/assassin'],['Bandit','classes/bandit'],
   ...[61,63,64,65,66,67,68].map((id,i)=>['Line '+(i<4?1:2)+' area '+(i%4+1),'maps/0100030'+id])
@@ -368,7 +417,17 @@ const sourceLinks='<details><summary>Classic World references</summary><p>'+refe
   '<a href="https://meowdb.com/msclassic/'+path+'" target="_blank" rel="noopener">NiaDB · '+name+'</a>'
 ).join('<br>')+'</p></details>'
 $('#help').onclick=()=>{
-  show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Provisional tiers · editorial estimates</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
+  show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Rarity tiers</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
+  if(endpoint){
+    const info=document.createElement('p')
+    info.textContent='Accepted picks help set rarity. A random daily code per question limits repeats. Daily counts set tiers after at least 100 picks. Practice is counted separately. Earlier tiers are estimates.'
+    const sharing=document.createElement('button')
+    sharing.className='primary'
+    function update(){sharing.textContent=enabled()?'Stop sharing answers':'Share accepted answers'}
+    sharing.onclick=()=>{toggleTracking();update()}
+    update()
+    $('article').append(info,sharing)
+  }
   const toggle=$('#scenery')
   function label(){
     toggle.textContent=sceneryOn?'Pause map animations':'Resume map animations'

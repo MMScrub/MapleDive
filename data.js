@@ -120,7 +120,7 @@ ask('weapon30','Name a level 30 weapon from any class.', moreWeapons, warriorWea
 
 const stock = group('use','1Apple|2Egg|3Pet Food|2Orange|1Red Potion~Red Pot|2Meat|2Lemon|1Orange Potion~Orange Pot|1Blue Potion~Blue Pot|1White Potion~White Pot|2Return Scroll - Nearest Town~Nearest Town Scroll|3Return Scroll to Lith Harbor~Lith Harbor Scroll|3Speed Potion|3Subi Throwing Stars~Subi|2Warrior Potion|5Sky-blue Wooden Chair|3Arrows for Bows~Bow Arrows~Arrow for Bow|4Arrows for Crossbows~Crossbow Arrows~Arrow for Crossbow')
 ask('mina',"Name a USE item in Mina’s Lith Harbor launch stock.",stock)
-group('use','5Lemona|5Shoes Speed Scroll: Intermediate~Scroll for Shoes for Speed 60%')
+group('use','5Lemona|5Shoes Speed Scroll: Intermediate~Scroll for Shoes for Speed 60%~Shoes Speed 60%~Shoes Speed Scroll 60%~Shoe Speed Scroll~Shoes Speed Scroll~Scroll for Shoes Speed~Shoes for Speed 60%')
 group('weapon','4Fork on a Stick|3Sword')
 group('armor','4White Undershirt')
 group('etc',"4Diamond Ore|4Amethyst Ore|5Omok Table|5Very Dry Branch|2Orange Mushroom Cap|3Bronze Ore|1Snail Shell|4Garnet Ore|2Tree Branch|4Emerald Ore|1Squishy Liquid|2Slime Bubble|4Orihalcon Ore|4Sapphire Ore|5Omok Piece: Slime~Slime Omok Piece|2Pig's Head|3Stiff Feather|2Leather|4Animal Fur Bundle|3Gold Ore|4Topaz Ore|2Pig's Ribbon|4Mithril Ore")
@@ -134,14 +134,34 @@ export const drops = {
   'Ribbon Pig': [...arrows,'Amethyst Ore','Lemon',"Pig's Ribbon",'Stiff Feather','Leather','Animal Fur Bundle','Mithril Ore',"Pig's Head"]
 }
 ask('drops-pig','Name a reported drop from Pig or Ribbon Pig.',drops.Pig,drops['Ribbon Pig'])
-ask('drops-early','Name a reported drop from Slime, Snail or Stump.',drops.Slime,drops.Snail,drops.Stump)
-ask('etc','Name an ETC drop from Pig, Ribbon Pig, Orange Mushroom, Slime, Stump or Snail.', kind('etc'))
+// Classic community-confirmed upgrade scrolls only. Keep grades distinct.
+group('use',[
+ '3Topwear HP Scroll: Intermediate~Topwear HP 60%~Topwear HP Scroll~Scroll for Topwear for HP 60%',
+ '4Overall Armor DEF Scroll: Intermediate~Overall DEF 60%~Overall Armor DEF Scroll~Scroll for Overall Armor for DEF 60%',
+ '2Gloves Magic Attack Scroll: Intermediate~Gloves Magic Attack 60%~Scroll for Gloves for Magic Attack 60%~Gloves MA 60%~GMA 60%~Gloves for Magic Attack 60%~Gloves Magic Attack Scroll 60%',
+ '5Gloves Magic Attack Scroll: Greater~Gloves Magic Attack 10%~Scroll for Gloves for Magic Attack 10%~Gloves MA 10%~GMA 10%~Gloves for Magic Attack 10%~Gloves Magic Attack Scroll 10%',
+ '4Claw Attack Scroll: Greater~Claw Attack 10%~Claw ATT 10%~Claw Attack Scroll~Scroll for Claw for ATT 10%',
+ '5Pet Equip Speed Scroll: Intermediate~Pet Speed 60%~Pet Equip Speed Scroll~Scroll for Pet Equip for Speed 60%'
+].join('|'))
+group('etc','2Iron Ore|1Blue Snail Shell|1Red Snail Shell|3Silver Ore|4Opal Ore')
+group('gear','5Razor|4Blue One-lined T-Shirt|5Leather Purse')
+drops['Blue Snail']=[...arrows,'Iron Ore','Blue Snail Shell','Red Potion','Amethyst Ore','Topwear HP Scroll: Intermediate','Razor','Blue One-lined T-Shirt']
+drops['Red Snail']=[...arrows,'Red Snail Shell','Silver Ore','Red Potion','Opal Ore','Overall Armor DEF Scroll: Intermediate','Leather Purse']
+ask('drops-early','Name a reported drop from Slime, Stump, Snail, Blue Snail or Red Snail.',drops.Slime,drops.Snail,drops.Stump,drops['Blue Snail'],drops['Red Snail'])
+ask('etc','Name an ETC drop from Pig, Ribbon Pig, Orange Mushroom, Slime, Stump or Snail.', [drops.Snail,drops.Stump,drops['Orange Mushroom'],drops.Slime,drops.Pig,drops['Ribbon Pig']].flat().filter(n=>byName.get(n).kind==='etc'))
 
-// Model a recipe and a party quest even when each alone would be too narrow.
-group('material','3Mithril Ingot|2Topaz|2Emerald|4Piece of Ice|2Screw~Screws|5One-Handed Weapon Crafting Catalyst~One Handed Weapon Catalyst')
-export const recipes = { Cromi: { profession: 'Arcforge', level: 10, fee: 13500, optional: ['One-Handed Weapon Crafting Catalyst'],
-  materials: {'Mithril Ingot':10, Topaz:4, Emerald:4, 'Piece of Ice':1, Screw:30} } }
-ask('materials','Name a listed Cromi recipe material or an ore dropped by Snail, Slime or Pig.', recipes.Cromi.optional, Object.keys(recipes.Cromi.materials), [...drops.Snail,...drops.Slime,...drops.Pig].filter(item => item.endsWith(' Ore')))
+// Direct required ingredients only. Keep inaccessible recipes out of play.
+group('material','3Mithril Ingot|2Topaz|4Piece of Ice|2Screw~Screws|1Processed Wood|2Iron Ingot|3Blue Mushroom Cap|4Aquamarine|3Sapphire|3Diamond|5Fairy Wing~Fairy Wings')
+export const recipes={
+  'Wooden Wand':['Processed Wood'],
+  'Hardwood Wand':['Processed Wood','Orange Mushroom Cap'],
+  'Metal Wand':['Iron Ingot','Blue Mushroom Cap','Screw'],
+  'Ice Wand':['Mithril Ingot','Piece of Ice','Screw'],
+  'Mithril Wand':['Mithril Ingot','Aquamarine','Screw'],
+  'Wizard Wand':['Mithril Ingot','Topaz','Screw'],
+  'Fairy Wand':['Topaz','Sapphire','Diamond','Fairy Wing','Screw']
+}
+ask('materials-ore','Name an ore dropped by Snail, Slime or Pig.',[...drops.Snail,...drops.Slime,...drops.Pig].filter(item=>item.endsWith(' Ore')))
 group('npc','2Cloto')
 group('reward',"3Companion's Magic Box|2Squishy Shoes")
 export const partyQuests = [{
@@ -170,9 +190,9 @@ ask('field-ice','Your Cold Beam hits for less. Name a monster that resists Ice.'
 ask('field-fire','Name a monster that resists the Fire element of Fire Arrow.',encounters.fire)
 ask('field-lightning','Thunder Bolt is a bad matchup here. Name a monster resistant to Lightning.',encounters.lightning)
 ask('field-poison','Name a monster that resists Poison or is immune to it.',encounters.poison)
-ask('field-projectile','Dodge that shot! Name a monster with the Projectile attack tag in NiaDB.',encounters.projectile)
-ask('field-magic','Name a monster with the Magic attack tag in NiaDB.',encounters.magic)
-ask('boss-jump','Watch your footing! Name a boss with the Jump tag in NiaDB.',encounters.jump)
+ask('field-projectile','Dodge that shot! Name a monster with the Projectile attack tag.',encounters.projectile)
+ask('field-magic','Name a monster with the Magic attack tag.',encounters.magic)
+ask('boss-jump','Watch your footing! Name a boss with the Jump tag.',encounters.jump)
 ask('field-test','Name a monster you could fight in a second job advancement test.',
   ['Evil Eye','Zombie Mushroom','Curse Eye','Horny Mushroom','Cold Eye','Blue Mushroom','Fire Boar','Lupin'])
 ask('field-hollow','Name a monster with a Forgotten Hollow PQ variant, including invulnerable ones.',
@@ -202,4 +222,8 @@ ask('stock-snacks','You’re hungry in Ant Tunnel Park. Name a food or drink sol
 const mobile=[...snacks,...arrows,'Subi Throwing Stars','Return Scroll - Nearest Town']
 const sauna=[...arrows,'Subi Throwing Stars','Return Scroll - Nearest Town','Unagi','Pure Water','Red Potion','Orange Potion','White Potion','Blue Potion','Apple','Meat','Orange','Lemon','Egg','Return Scroll to Sleepywood']
 ask('stock-shared','What can you buy at both the Sleepywood sauna and the Ant Tunnel Park mobile store?',mobile.filter(name=>sauna.includes(name)))
-ask('materials-cromi','Name a required ingredient in the final crafting step for Cromi. No optional catalyst.',Object.keys(recipes.Cromi.materials))
+ask('materials-wand','Name a required ingredient used to craft a wand at crafting levels 2–8.',Object.values(recipes).flat())
+
+ask('drops-scroll','Name an upgrade scroll dropped by Pig, Blue Snail, Red Snail, Dark Stump, Bubbling or Raffle.',
+ [...drops.Pig,...drops['Blue Snail'],...drops['Red Snail']].filter(name=>name.includes(' Scroll:')),
+ ['Gloves Magic Attack Scroll: Greater','Gloves Magic Attack Scroll: Intermediate','Claw Attack Scroll: Greater','Pet Equip Speed Scroll: Intermediate'])
