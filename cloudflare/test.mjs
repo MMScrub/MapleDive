@@ -56,7 +56,7 @@ console.log('Passed Worker validation, deduplication, Practice separation, UTC s
 // Exercise the client against a local mock even in a release with tracking off.
 const client=readFileSync(new URL('../tracking.js',import.meta.url),'utf8')
   .replace("export const endpoint=''","export const endpoint='https://example.org'")
-  .replace('./engine.js?v=060',new URL('../engine.js',import.meta.url).href)
+  .replace('./engine.js?v=061',new URL('../engine.js',import.meta.url).href)
 const {record,endpoint,toggleTracking,getTiers}=await import('data:text/javascript;base64,'+Buffer.from(client).toString('base64'))
 const storage=new Map(),pending=[]
 globalThis.localStorage={getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}

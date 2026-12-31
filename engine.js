@@ -1,4 +1,4 @@
-import {entries, questions, originalCount, previousCount} from './data.js?v=060'
+import {entries, questions, originalCount, previousCount} from './data.js?v=061'
 export const zones=['Orbis','Orbis Tower','El Nath','Aqua Road','Deep Sea Dungeon']
 export const floors=[0,200,1040,3000,6000]
 export const zoneAt=m=>floors.findLastIndex(start=>m>=start)

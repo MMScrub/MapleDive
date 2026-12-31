@@ -43,7 +43,7 @@ for(let i=0;i<365;i++){
   history=next.history
 }
 console.log('Daily coverage and back-to-back Practice variety passed')
-assert.ok(questions.every(q=>!/niadb/i.test(q.prompt)))
+assert.ok(questions.every(q=>!/niadb|\btags?\b/i.test(q.prompt)))
 const scrolls=questions.find(q=>q.id==='drops-scroll')
 const suggestions=search('scroll').map(h=>h.entry.name)
 for(const name of scrolls.answers)assert.ok(suggestions.includes(name),name)

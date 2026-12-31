@@ -1,5 +1,5 @@
-import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=060a'
-import {deck,practiceDraw,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=060'
+import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=061'
+import {deck,practiceDraw,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=061'
 import {mountWorld,routeAt,atTime,journeyTime,victoryDuration} from './world.js?v=0510'
 import {paintLogo} from './sprites.js?v=054'
 

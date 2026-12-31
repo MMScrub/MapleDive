@@ -191,9 +191,9 @@ ask('field-ice','Your Cold Beam hits for less. Name a monster that resists Ice.'
 ask('field-fire','Name a monster that resists the Fire element of Fire Arrow.',encounters.fire)
 ask('field-lightning','Thunder Bolt is a bad matchup here. Name a monster resistant to Lightning.',encounters.lightning)
 ask('field-poison','Name a monster that resists Poison or is immune to it.',encounters.poison)
-ask('field-projectile','Dodge that shot! Name a monster with the Projectile attack tag.',encounters.projectile)
-ask('field-magic','Name a monster with the Magic attack tag.',encounters.magic)
-ask('boss-jump','Watch your footing! Name a boss with the Jump tag.',encounters.jump)
+ask('field-projectile','Name a monster that uses projectile attacks.',encounters.projectile)
+ask('field-magic','Name a monster that uses magic attacks.',encounters.magic)
+ask('boss-jump','Name a boss that can jump.',encounters.jump)
 ask('field-test','Name a monster you could fight in a second job advancement test.',
   ['Evil Eye','Zombie Mushroom','Curse Eye','Horny Mushroom','Cold Eye','Blue Mushroom','Fire Boar','Lupin'])
 ask('field-hollow','Name a monster with a Forgotten Hollow PQ variant, including invulnerable ones.',
@@ -482,7 +482,7 @@ challenge('build-path-wizard',"Name a first or second job skill available to a W
 challenge('hunt-mixed',"Name a monster weak to one element and resistant to another. Immunity alone doesn’t count.",'monster',
   "Fairy|Ligator|Fire Boar|Stumpy|Cold Eye|Raffle|Aqumander|Copper Drake|Rafflesia|Shade|Duskmander|Darkwood|Croco|Myewood|Malady|Rotten Mushroom|Dark Stone Golem|Sporewood|Red Drake|Rotten Mushmom|Tauromacis|Commander Skeleton|Taurospear")
 
-challenge('hunt-ranged',"Watch out from a distance! Name a monster with a Magic or Projectile attack tag.",'monster',
+challenge('hunt-ranged',"Name a monster that uses magic or projectile attacks.",'monster',
   "Stumpy|Lupin|Zombie Lupin|Tortie|Myewood|Sporewood|Red Drake|Rotten Mushmom|Tauromacis|Taurospear|Jr. Balrog")
 // Provisional editorial picks for new lists without an existing top-tier answer.
 // Community scoring takes precedence as soon as the sample is large enough.

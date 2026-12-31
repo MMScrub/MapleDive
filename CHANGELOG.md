@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 — Clearer combat questions
+
+- Ask directly about projectile attacks, magic attacks and jumping. Keep the same accepted answers.
+- Reconnect community scoring through the renamed Cloudflare subdomain.
+
 ## 0.6.0 — Classic question expansion
 
 - Add 75 prompts, 608 new searchable names and five more eligible low-level quests. Clarify Mina's inventory and historical event creatures.
