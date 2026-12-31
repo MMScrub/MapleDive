@@ -1,6 +1,6 @@
 import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=064'
 import {records,withFinish,countdown,deck,practiceDraw,roundTiers,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=064'
-import {mountWorld,routeAt,atTime,victoryDuration} from './world.js?v=062'
+import {mountWorld,routeAt,atTime,victoryDuration} from './world.js?v=065'
 import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)

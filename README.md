@@ -16,7 +16,7 @@ Tiers use editorial estimates until sufficient Daily answers exist. Each new rou
 
 The mage celebrates once on arrival unless your device requests reduced motion.
 
-The underwater layer in `world.js` uses `shoals` for positions, travel ranges and periods. Edit `fishRows` and `fishColors` to change transparent sprite art independently of the stationary background.
+`reef.webp` contains transparent water patches stacked in school order at source resolution. The underwater layer in `world.js` uses `shoals` for positions, travel ranges and periods. Edit `fishRows` and `fishColors` to change transparent sprite art independently of the stationary background.
 
 ## AI use and artwork
 

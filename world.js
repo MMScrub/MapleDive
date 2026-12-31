@@ -398,52 +398,8 @@ function fishFrames(kind){
   })
 }
 
-// Use the entire original silhouette, including the near-black outline.
-// Scan each light ray once. Only unmasked water can supply a background pixel.
-function waterPatch(map,[x,y,w,h,,,boxes]){
-  const {canvas,ctx,image}=pixels(map,x,y,w,h)
-  const rgba=image.data,mask=new Uint8Array(w*h)
-  for(const [left,top,width,height] of boxes){
-    for(let row=Math.max(0,top-2);row<Math.min(h,top+height+2);row++){
-      mask.fill(1,row*w+Math.max(0,left-2),row*w+Math.min(w,left+width+2))
-    }
-  }
-  const slope=y<2600 ? .39 : 0
-  const at=(ray,row)=>row*w+ray-Math.round(row*slope)
-  const fallback=0 // Open water at the top-left of each source crop.
-  for(let ray=0;ray<w+Math.ceil(h*slope);ray++){
-    let above=-1,first=-1
-    for(let row=0;row<=h;row++){
-      const col=ray-Math.round(row*slope)
-      const p=at(ray,row),k=4*p
-      const inside=row<h&&col>=0&&col<w
-      if(inside&&mask[p]){
-        if(first<0)first=row
-        continue
-      }
-      // Skip adjacent coral, rock outlines and bubbles when finding anchors.
-      if(row<h&&(!inside||rgba[k]>30||rgba[k+2]<(y<2600?110:y>3800?40:68)))continue
-      if(first>=0){
-        const a=above>=0?4*at(ray,above):inside?k:fallback
-        const b=inside?k:a
-        for(let v=first;v<row;v++){
-          const j=at(ray,v)
-          if(ray-Math.round(v*slope)<0||!mask[j])continue
-          const f=(v-above)/(row-above)
-          for(let channel=0;channel<3;channel++){
-            rgba[4*j+channel]=rgba[a+channel]*(1-f)+rgba[b+channel]*f
-          }
-        }
-        first=-1
-      }
-      above=row
-    }
-  }
-  for(let i=0;i<mask.length;i++)rgba[4*i+3]=mask[i]*255
-  ctx.putImageData(image,0,0)
-  return canvas
-}
-
+// reef.webp holds the six water repairs stacked in shoals order at map
+// resolution. Avoid reading back canvas pixels, which can return black.
 export function swim(c,frames,[x,y,,,range,period,boxes],t){
   boxes.forEach(([left,top,width,height],i)=>{
     const a=t*Math.PI*2/period+i*.105
@@ -544,7 +500,8 @@ function waves(c,map,t){
 }
 function scenery(map){
   let sky
-  const water=[],sprites={}
+  const reef=new Image(),sprites={}
+  reef.src='./reef.webp?v=065'
   return (c,t,top,bottom,extended)=>{
     c.save()
     c.scale(.5,.5)
@@ -552,12 +509,17 @@ function scenery(map){
       sky??=clouds(map)
       sky(c,t)
     }
-    for(const [i,group] of shoals.entries()){
+    let offset=0
+    for(const group of shoals){
+      const [x,y,w,h]=group
+      const sourceY=offset
+      offset+=h
       if(top*2>group[1]+group[3]+8||bottom*2<group[1]-8)continue
       // The wide reef already has clear water behind the eastern school.
       if(!extended||group[0]!==1128){
-        water[i]??=waterPatch(map,group)
-        c.drawImage(water[i],group[0],group[1])
+        // While loading (or offline), leave the original painted school visible.
+        if(!reef.naturalWidth)continue
+        c.drawImage(reef,0,sourceY,w,h,x,y,w,h)
       }
       const kind=group[7]
       sprites[kind]??=fishFrames(kind)

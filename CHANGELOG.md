@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.5 — Aqua Road
+
+- Use a pre-rendered water layer behind swimming fish in Daily, Practice and results. Keep the painted fish visible until the layer loads.
+
 ## 0.6.4 — Wider questions and daily records
 
 - Revise 32 questions around single themes so every new prompt has at least ten distinct answers.
