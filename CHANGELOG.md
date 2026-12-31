@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3 — Player menu
+
+- Remove Dev mode and its test controls. Keep Daily, Practice and Replay Descent.
+
 ## 0.6.2 — Dive results
 
 - Review each round, compare depth gains and explore available answers by rarity.

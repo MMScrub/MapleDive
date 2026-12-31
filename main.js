@@ -1,7 +1,7 @@
 import {entries} from './data.js?v=061'
 import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=061'
 import {deck,practiceDraw,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=061'
-import {mountWorld,routeAt,atTime,journeyTime,victoryDuration} from './world.js?v=062'
+import {mountWorld,routeAt,atTime,victoryDuration} from './world.js?v=062'
 import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)
@@ -16,8 +16,8 @@ let run,cache,depth=0,busy=false,highlight=-1,frame=0,animation
 const sceneryKey='mapledive:scenery'
 let sceneryOn=true,sceneryTime=0,lastFrame
 try{sceneryOn=localStorage.getItem(sceneryKey)!=='paused'}catch{}
-function drawWorld(t,animation,dev=false){
-  render(depth,t,!dev&&reduce.matches,animation,sceneryTime)
+function drawWorld(t,animation){
+  render(depth,t,reduce.matches,animation,sceneryTime)
 }
 const sum=()=>run.log.reduce((a,r)=>a+r.gain,0)
 let snapshotDay=day()
@@ -80,92 +80,12 @@ function updateDepth(){
     rail.innerHTML=zones.map((z,i)=>'<span title="'+z+'" class="'+(i===zone?'current':i<zone?'passed':'')+'"></span>').join('')
   }
 }
-const controls=$('#controls'),seek=$('#seek'),play=$('#play')
-let preview=null
-function togglePreview(playing){
-  preview.playing=playing
-  play.textContent=playing?'Pause':preview.ms===journeyTime?'Replay':'Play'
-}
-function seekTo(ms,playing){
-  preview.victoryMs=0
-  preview.ms=ms
-  preview.snap=true
-  preview.last=performance.now()
-  togglePreview(playing)
-}
-$('#dev').onclick=()=>{
-  if(busy)return
-  busy=true
-  input.blur()
-  preview={savedDepth:depth,hidden:hero.hidden}
-  document.body.classList.add('preview')
-  controls.hidden=false
-  hero.hidden=false
-  seekTo(0,!reduce.matches)
-  play.focus({preventScroll:true})
-}
-// Exercise the exact scored-answer path without touching a single quiz record.
-$('#jackpot').onclick=()=>{
-  const saved=preview
-  preview=null
-  controls.hidden=true
-  depth=0
-  updateDepth()
-  travel({tier:5,gain:meters[5],name:ranks[5]},()=>{
-    preview=saved
-    controls.hidden=false
-    seekTo(routeAt(depth).ms,false)
-    play.focus({preventScroll:true})
-  })
-}
-play.onclick=()=>{
-  if(preview.ms===journeyTime)seekTo(0,true)
-  else togglePreview(!preview.playing)
-}
-$('#rewind').onclick=()=>seekTo(0,true)
-seek.oninput=()=>seekTo(routeAt(seek.valueAsNumber).ms,false)
-$('#exit').onclick=()=>{
-  depth=preview.savedDepth
-  hero.hidden=preview.hidden
-  preview=null
-  busy=false
-  controls.hidden=true
-  document.body.classList.remove('preview')
-  updateDepth()
-  drawWorld(performance.now(),null)
-  $('#dev').focus({preventScroll:true})
-}
-document.addEventListener('keydown',e=>{
-  if(!preview||modal.open)return
-  if(e.key==='Escape')$('#exit').click()
-  if(e.code==='Space'&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='SELECT'){
-    e.preventDefault()
-    play.click()
-  }
-})
 function tick(t){
   if(sceneryOn&&!document.hidden&&lastFrame!=null){
     sceneryTime+=Math.min(64,t-lastFrame)*(reduce.matches ? 0.5 : 1)
   }
   lastFrame=t
-  if(preview){
-    const dt=Math.min(64,Math.max(0,t-preview.last))
-    preview.last=t
-    if(preview.playing&&render.ready()&&!modal.open){
-      preview.ms=Math.min(journeyTime,preview.ms+dt*Number($('#speed').value))
-      if(preview.ms===journeyTime)togglePreview(false)
-    }
-    // Avoid flooring a scrubbed integer one meter low after a time round trip.
-    const metersAtTime=atTime(preview.ms).depth
-    depth=Math.abs(metersAtTime-Math.round(metersAtTime))<1e-8?Math.round(metersAtTime):metersAtTime
-    seek.value=Math.round(depth)
-    updateDepth()
-    // Keep the selected running pose visible when paused or scrubbing.
-    drawWorld(t,{moving:preview.ms>0&&preview.ms<journeyTime,
-      clock:preview.ms,snap:preview.snap,victoryMs:reduce.matches?undefined:preview.victoryMs},true)
-    if(depth===7000&&!modal.open)preview.victoryMs+=dt
-    preview.snap=false
-  }else if(animation){
+  if(animation){
     const a=animation
     // Never consume the route behind a loading screen, a dialog or a hidden tab.
     const dt=Math.min(50,Math.max(0,t-a.last))

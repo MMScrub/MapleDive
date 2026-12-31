@@ -88,18 +88,6 @@ for(const reduced of [true,false]){
   assert.equal(current(),choice.gain)
   assert.equal(get('#round').textContent,'Round 2 / 5')
   assert.ok(sounds.length>8)
-  get('#dev').onclick()
-  get('#seek').valueAsNumber=7000
-  get('#seek').oninput()
-  poses.length=0
-  advance(155)
-  assert.equal(current(),7000)
-  for(let i=24;i<32;i++)assert.equal(poses.includes(i),!reduced)
-  assert.ok(poses.at(-1)<16)
-  get('#jackpot').onclick()
-  advance(900)
-  assert.equal(current(),1400)
-  get('#exit').onclick()
   assert.equal(current(),choice.gain)
   for(let i=1;i<5;i++){
     get('#skip').onclick()
@@ -128,7 +116,7 @@ for(const reduced of [true,false]){
   assert.equal(get('#reviewRound').textContent,'Round 2 of 5')
 
   // This practice deck has five distinct top-tier answers. Exercise actual
-  // submissions and replay so a working preview cannot hide a broken finish.
+  // submissions and replay through the final celebration.
   Math.random=()=>.001
   try{get('#practice').onclick()}finally{Math.random=random}
   const picks=[]
@@ -137,7 +125,7 @@ for(const reduced of [true,false]){
     assert.equal(current(),7000)
     poses.length=0
     advance(150)
-    assert.equal(poses.includes(30),!reduced)
+    for(let i=24;i<32;i++)assert.equal(poses.includes(i),!reduced)
     if(!reduced)assert.equal(get('#results').hidden,true)
     advance(40)
     assert.equal(get('#results').hidden,false)
@@ -155,4 +143,4 @@ for(const reduced of [true,false]){
   get('#replay').onclick()
   finishPortal()
 }
-console.log('Correct answer, delayed assets, sound events, reduced motion and Mesillion preview passed')
+console.log('Correct answer, delayed assets, sound events, reduced motion and perfect-run replay passed')
