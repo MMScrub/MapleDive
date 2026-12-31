@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.2 — Dive results
+
+- Review each round, compare depth gains and explore available answers by rarity.
+- Reduce distant Orbis petal size and drift. Keep Dev mode at full brightness after a completed dive.
+
 ## 0.6.1 — Clearer combat questions
 
 - Ask directly about projectile attacks, magic attacks and jumping. Keep the same accepted answers.

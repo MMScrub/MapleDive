@@ -1,6 +1,7 @@
+import {entries} from './data.js?v=061'
 import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=061'
 import {deck,practiceDraw,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=061'
-import {mountWorld,routeAt,atTime,journeyTime,victoryDuration} from './world.js?v=0510'
+import {mountWorld,routeAt,atTime,journeyTime,victoryDuration} from './world.js?v=062'
 import {paintLogo} from './sprites.js?v=054'
 
 const $=selector=>document.querySelector(selector)
@@ -375,43 +376,138 @@ daily.onclick=async()=>{
 }
 practice.onclick=()=>{if(run.mode!=='practice'||run.log.length===rounds)start('practice')}
 $('#again').onclick=()=>start('practice')
-// Local results preview. Only show answers that could have scored that round.
-function reviewRound(i){
-  if(busy||run.log.length!==rounds)return
-  const q=run.questions[i],pick=run.log[i],used=run.log.slice(0,i)
-  const candidates=q.answers.map(name=>judge(q,name,used,score)).filter(a=>a.gain)
-  const best=Math.max(...candidates.map(a=>a.gain))
-  const winners=candidates.filter(a=>a.gain===best)
-  const delta=best-pick.gain
-  show('<h1>Deepest answers</h1><strong>Round '+(i+1)+' / '+rounds+'</strong><p id="reviewPrompt"></p><div id="reviewPick"></div><p><b id="reviewBest"></b></p><ul id="reviewList"></ul><small>'+(hasStats(run.tiers,q)?'Community scoring':'Provisional scoring')+' · Earlier picks excluded</small>')
-  $('#reviewPrompt').textContent=q.prompt
-  $('#reviewPick').textContent=(pick.name||'Skipped')+' · '+pick.gain+' m'
-  $('#reviewBest').textContent=(delta?'Another '+delta+' m was possible':'You hit the deepest tier!')+' · '+best+' m'
-  for(const a of winners){
-    const li=document.createElement('li')
-    li.textContent=a.name+(a.name===pick.name?' ✓':'')
-    $('#reviewList').append(li)
+const byName=new Map(entries.map(e=>[e.name,e]))
+// Review the frozen scores as of the start of this round. Later picks were
+// still available then, and a top answer isn't necessarily tier five.
+const distanceLabel=m=>m.toLocaleString('en-US')+' m'
+function label(tag,text,cls){
+  const node=document.createElement(tag)
+  node.className=cls
+  node.textContent=text
+  return node
+}
+function answerList(list,items,chosen){
+  list.replaceChildren()
+  for(const a of items){
+    const mine=a.name===chosen
+    list.append(label('li',a.name+(mine?' ✓':''),mine?'mine':''))
   }
 }
+let reviewing=-1
+function reviewRound(i){
+  if(busy||run.log.length!==rounds||i<0||i>=rounds)return
+  const q=run.questions[i],pick=run.log[i],used=new Set(run.log.slice(0,i).map(a=>a.name))
+  const groups=ranks.map(()=>[])
+  for(const name of q.answers){
+    if(used.has(name))continue
+    const tier=score(q,byName.get(name))
+    groups[tier].push({name,tier})
+  }
+  const top=groups.findLastIndex(group=>group.length)
+  const best=meters[top],delta=best-pick.gain
+  const opening=!modal.open
+  reviewing=i
+  if(opening){
+    modal.classList.add('inspecting')
+    modal.setAttribute('aria-labelledby','reviewPrompt')
+    show(`<div class="reviewNav">
+      <button id="prevPick" aria-label="Previous round">‹</button>
+      <strong id="reviewRound"></strong>
+      <button id="nextPick" aria-label="Next round">›</button>
+    </div>
+    <h1 id="reviewPrompt" aria-live="polite"></h1>
+    <section class="pickBox" id="ownBox">
+      <div class="pickTitle"><strong>Your answer</strong><span id="ownRank"></span></div>
+      <div class="pickValue"><span id="reviewPick"></span><b id="ownGain"></b></div>
+    </section>
+    <section class="pickBox" id="bestBox">
+      <div class="pickTitle"><strong id="bestHeading"></strong><span id="bestRank"></span></div>
+      <div class="pickValue"><span id="reviewBest"></span><b id="bestGain"></b></div>
+      <ul class="answers" id="reviewList"></ul>
+    </section>
+    <details id="allPicks"><summary id="moreTitle"></summary><section id="otherPicks"></section></details>
+    <small id="reviewNote"></small>
+    <button class="primary" id="backResults">Back to results</button>`)
+    $('#backResults').onclick=()=>modal.close()
+    $('#prevPick').onclick=()=>reviewRound((reviewing+rounds-1)%rounds)
+    $('#nextPick').onclick=()=>reviewRound((reviewing+1)%rounds)
+  }
+  $('#reviewRound').textContent='Round '+(i+1)+' of '+rounds
+  $('#reviewPrompt').textContent=q.prompt
+  $('#ownBox').dataset.tier=pick.tier
+  $('#ownRank').textContent=pick.tier?ranks[pick.tier]:''
+  $('#reviewPick').textContent=pick.name||'Skipped'
+  $('#ownGain').textContent=distanceLabel(pick.gain)
+  $('#bestBox').dataset.tier=top
+  $('#bestHeading').textContent=groups[top].length===1?'Best answer':'Best answers'
+  $('#bestRank').textContent=ranks[top]
+  $('#reviewBest').textContent=!delta ? 'You got the best score!'
+    : pick.name ? distanceLabel(delta)+' deeper than your pick' : 'Available this round'
+  $('#bestGain').textContent=distanceLabel(best)
+  answerList($('#reviewList'),groups[top],pick.name)
+  const others=$('#otherPicks')
+  others.replaceChildren()
+  let count=0
+  for(let tier=top-1;tier>0;tier--){
+    const items=groups[tier]
+    if(!items.length)continue
+    const title=label('h2',ranks[tier]+' · '+distanceLabel(meters[tier]),'rankHeading')
+    title.dataset.tier=tier
+    const list=document.createElement('ul')
+    list.className='answers'
+    answerList(list,items,pick.name)
+    others.append(title,list)
+    count+=items.length
+  }
+  $('#allPicks').open=false
+  $('#allPicks').hidden=!count
+  $('#moreTitle').textContent='Other answers by rarity ('+count+')'
+  $('#reviewNote').textContent=(hasStats(run.tiers,q)?'Community':'Provisional')+' scoring'+
+    (q.answers.some(name=>used.has(name))?' · Earlier picks excluded':'')
+  modal.scrollTop=0
+}
+modal.onkeydown=e=>{
+  if(reviewing<0||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  reviewRound((reviewing+rounds+(e.key==='ArrowRight'?1:-1))%rounds)
+}
+modal.onclose=()=>{
+  if(reviewing<0)return
+  modal.classList.remove('inspecting')
+  modal.removeAttribute('aria-labelledby')
+  $('#log').children[reviewing]?.focus({preventScroll:true})
+  reviewing=-1
+}
 function results(){
-  $('#summary').textContent=run.mode==='daily'?'Daily · '+run.seed:'Practice complete'
-  $('#total').textContent=sum().toLocaleString('en-US')+' m deep · '+zones[zoneAt(sum())]
-  $('#summary').textContent+=' · '+scoringLabel()
+  const depth=sum(),zone=zoneAt(depth)
+  const panel=$('#results')
+  panel.dataset.zone=zone
+  panel.scrollTop=0
+  $('#summary').textContent=depth===7000?'Portal reached!':run.mode==='daily'?'Daily dive complete':'Practice complete'
+  $('#total').textContent=distanceLabel(depth)
+  $('#finishZone').textContent=depth===7000?'Cave of Pianus':zones[zone]
+  $('#scoring').textContent=scoringLabel()
   const log=$('#log')
   log.replaceChildren()
   run.log.forEach((r,i)=>{
     const row=document.createElement('button')
     row.type='button'
+    row.dataset.tier=r.tier
     row.setAttribute('aria-haspopup','dialog')
-    const name=document.createElement('span'),score=document.createElement('small')
-    name.textContent=r.name||'Skipped'
-    score.textContent=(r.tier?ranks[r.tier]:'Pass')+' · '+r.gain+' m  ›'
-    row.append(name,score)
+    const title=r.name||'Skipped'
+    const rarity=r.tier?ranks[r.tier]:'See answers'
+    const gain=(r.gain?'+':'')+distanceLabel(r.gain)
+    row.setAttribute('aria-label','Round '+(i+1)+', '+title+', '+rarity+', '+gain+'. Review answers')
+    const copy=document.createElement('span')
+    copy.className='pickText'
+    copy.append(label('b',title,'answerName'),label('small',rarity,'rarity'))
+    row.append(label('span',String(i+1),'roundNumber'),copy,label('b',gain,'gain'),label('span','›','chevron'))
     row.onclick=()=>reviewRound(i)
     log.append(row)
   })
   $('#copy').textContent='Copy results'
   $('textarea').hidden=true
+  $('#total').focus({preventScroll:true})
 }
 $('#copy').onclick=async()=>{
   const message=shareText(run)

@@ -567,10 +567,18 @@ function scenery(map){
     c.save()
     if(top<600){
       // Blossom drifts from the island gardens through the open tower arches.
-      for(const [x,y] of [[59,195],[297,148],[647,326],[99,291],[678,88],[75,460]]){
+      for(const [x,y,far] of [[59,195,true],[297,148],[647,326],[99,291],[678,88,true],[75,460,true]]){
+        const scale=far ? .5 : 1
         for(let i=0;i<5;i++){
           const u=(t/6400+i/5+x*.009)%1
-          const px=Math.round(x-43*u+16*Math.sin(u*9+x+i)),py=Math.round(y+154*u)
+          const px=Math.round(x+scale*(-43*u+16*Math.sin(u*9+x+i))),py=Math.round(y+scale*154*u)
+          // Distant petals travel half as far in the same time. Keep whole pixels.
+          if(far){
+            c.globalAlpha=.63*Math.sin(u*Math.PI)
+            c.fillStyle='#ef87ac';c.fillRect(px,py,2,2)
+            c.fillStyle='#ffe3e2';c.fillRect(px+i%2,py,1,1)
+            continue
+          }
           c.globalAlpha=.9*Math.sin(u*Math.PI)
           c.fillStyle='#da477f';c.fillRect(px,py,4,3)
           c.fillStyle='#ffbbda';c.fillRect(px,py-1,3,2)

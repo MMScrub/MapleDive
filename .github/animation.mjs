@@ -8,7 +8,7 @@ const poses=[],sounds=[],clouds=[]
 function element(){
   return {children:[],dataset:{},style:{setProperty(){}},classList:{add(){},remove(){},toggle(){}},
     setAttribute(){},removeAttribute(){},focus(){},blur(){},
-    append(n){this.children.push(n)},replaceChildren(...nodes){this.children=nodes}}
+    append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes}}
 }
 function get(key){
   if(!elements.has(key))elements.set(key,element())
@@ -120,7 +120,12 @@ for(const reduced of [true,false]){
   assert.equal(get('#reviewPrompt').textContent,question.prompt)
   assert.ok(get('#reviewList').children.some(li=>li.textContent===choice.name+' ✓'))
   get('#log').children[1].onclick()
-  assert.equal(get('#reviewPick').textContent,'Skipped · 0 m')
+  assert.equal(get('#reviewPick').textContent,'Skipped')
+  assert.equal(get('#ownGain').textContent,'0 m')
+  get('#prevPick').onclick()
+  assert.equal(get('#reviewBest').textContent,'You got the best score!')
+  get('#nextPick').onclick()
+  assert.equal(get('#reviewRound').textContent,'Round 2 of 5')
 
   // This practice deck has five distinct top-tier answers. Exercise actual
   // submissions and replay so a working preview cannot hide a broken finish.
@@ -136,7 +141,8 @@ for(const reduced of [true,false]){
     if(!reduced)assert.equal(get('#results').hidden,true)
     advance(40)
     assert.equal(get('#results').hidden,false)
-    assert.equal(get('#total').textContent,'7,000 m deep · Deep Sea Dungeon')
+    assert.equal(get('#total').textContent,'7,000 m')
+    assert.equal(get('#finishZone').textContent,'Cave of Pianus')
   }
   for(const q of practiceDraw('0.001',practiceDraw('0.2',[]).history).batch){
     const result=q.answers.map(name=>judge(q,name,picks)).find(row=>row.tier===5)
