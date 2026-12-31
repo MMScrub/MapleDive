@@ -40,7 +40,7 @@ export default {
     if(request.method==='OPTIONS')return reply(204)
     if(request.method==='GET'&&url.pathname==='/v1/tiers'){
       const key=new Request(url.origin+'/v1/tiers/'+today)
-      const cache=globalThis.caches?.default
+      const cache=Reflect.get(globalThis,'caches')?.default
       const hit=await cache?.match(key)
       if(hit)return hit
       const result=await snapshot(env.DB,today)

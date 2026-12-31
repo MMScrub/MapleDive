@@ -1,6 +1,6 @@
 # Optional community rarity
 
-GitHub Pages serves only the game. Keep this folder out of the Pages artifact. The Worker requires a Cloudflare Workers Free account with D1 and a workers.dev subdomain. The live API is https://mapledive-counts.mmscrub.workers.dev/v1/tiers. The Worker needs the existing DB binding and a daily 00:05 UTC cleanup trigger. No Cloudflare secrets belong in client code.
+GitHub Pages serves only the game. Keep this folder out of the Pages artifact. The Worker requires a Cloudflare Workers Free account with D1 and a workers.dev subdomain. The public tracking address is configured in tracking.js. An empty address disables all requests. The Worker needs the existing DB binding and a daily 00:05 UTC cleanup trigger. No Cloudflare secrets belong in client code.
 
 For a fresh deployment only, from this directory, using an authenticated Wrangler session, create mapledive-counts with `npx wrangler d1 create mapledive-counts` and put the returned database_id into wrangler.toml. Apply schema.sql once via `npx wrangler d1 execute mapledive-counts --remote --file=schema.sql`. Deploy using `npx wrangler deploy`. Verify GET /v1/tiers with Origin https://mmscrub.github.io, then set endpoint in ../tracking.js to the Worker HTTPS origin without a trailing slash. Deploy the game separately. Keep the answer order in sync between the Worker and client and bump the API version when changing it.
 

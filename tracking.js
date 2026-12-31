@@ -1,5 +1,5 @@
 import {provisionalTier} from './engine.js?v=060'
-export const endpoint='https://mapledive-counts.mmscrub.workers.dev'
+export const endpoint=''
 const preference='mapledive:contribute'
 export function enabled(){
   try{return localStorage.getItem(preference)!=='off'}catch{return false}

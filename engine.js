@@ -6,7 +6,7 @@ export const ranks=['Pass','Beginner','Islander','Adventurer','Hidden Street','O
 export const meters=[0,350,595,840,1120,1400]
 export const rounds=5
 export const day=()=>new Date().toISOString().slice(0,10)
-export function deck(seed,previous=[],refill=()=>{}){
+export function deck(seed,previous=[],refill=(_list)=>{}){
   let h=1779033703
   for(const c of seed) h=Math.imul(h^c.charCodeAt(0),3432918353)
   const dated=/^\d{4}-\d{2}-\d{2}$/.test(seed)
