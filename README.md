@@ -16,6 +16,10 @@ The mage celebrates once on arrival unless your device requests reduced motion.
 
 The underwater layer in `world.js` uses `shoals` for positions, travel ranges and periods. Edit `fishRows` and `fishColors` to change transparent sprite art independently of the stationary background.
 
+## AI use and artwork
+
+I’m MMScrub, the creator of MapleDive. I used AI to help write the code and generate temporary artwork for the game. The current map and character sprites are placeholders while I test the gameplay and animations. I plan to replace them with custom artwork made for MapleDive.
+
 ## Local development
 
 Run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open [localhost](http://127.0.0.1:8000/). Browser modules need HTTP. There are no packages to install or build step. Run the catalog checks with `node .github/check.mjs` on Node 24.
