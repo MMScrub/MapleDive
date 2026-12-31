@@ -191,7 +191,7 @@ const questions=[
   ]
  },
  {
-  "id": "weak-Lightning",
+  "id": "weak-Lightning-wide",
   "answers": [
    "Slime",
    "Octopus",
@@ -201,8 +201,28 @@ const questions=[
    "Aqumander",
    "Echopus",
    "Clang",
-   "King Clang"
-  ]
+   "King Clang",
+   "Darkwood",
+   "Stump",
+   "Dark Stump",
+   "Axe Stump",
+   "Ghost Stump",
+   "Dark Axe Stump",
+   "Ligator",
+   "Jr. Wraith",
+   "Stumpy",
+   "Cold Eye",
+   "Mushmom",
+   "Raffle",
+   "Rafflesia",
+   "Croco",
+   "Myewood",
+   "Sporewood",
+   "Rotten Mushmom"
+  ],
+  "legacy": {
+   "id": "weak-Lightning"
+  }
  },
  {
   "id": "weak-Fire",
@@ -249,15 +269,27 @@ const questions=[
   ]
  },
  {
-  "id": "weak-Ice",
+  "id": "weak-Ice-wide",
   "answers": [
    "Fire Boar",
    "Copper Drake",
    "Duskmander",
    "Red Drake",
    "Tauromacis",
-   "Taurospear"
-  ]
+   "Taurospear",
+   "Slime",
+   "Octopus",
+   "Bubbling",
+   "Iron Hog",
+   "Lorang",
+   "Aqumander",
+   "Echopus",
+   "Clang",
+   "King Clang"
+  ],
+  "legacy": {
+   "id": "weak-Ice"
+  }
  },
  {
   "id": "npc-Henesys",
@@ -428,20 +460,10 @@ const questions=[
   ]
  },
  {
-  "id": "npc-sleepy",
+  "id": "npc-lith",
   "answers": [
-   "Regular Cab",
    "VIP Cab",
-   "Arcane Station",
    "Maple Administrator",
-   "Chrishrama",
-   "Sabitrama",
-   "Mr. Oh",
-   "Eurek the Alchemist",
-   "Hotel Receptionist",
-   "Mysterious Statue",
-   "Mr. Sweatbottom",
-   "Mr. Wetbottom",
    "Mina",
    "Natasha",
    "Silver",
@@ -458,7 +480,10 @@ const questions=[
    "Mr. Kim",
    "Mariel",
    "Inky"
-  ]
+  ],
+  "legacy": {
+   "id": "npc-sleepy"
+  }
  },
  {
   "id": "town",
@@ -477,7 +502,7 @@ const questions=[
   ]
  },
  {
-  "id": "route",
+  "id": "route-wide",
   "answers": [
    "Ant Tunnel I",
    "Ant Tunnel II",
@@ -486,8 +511,13 @@ const questions=[
    "Dark Cave",
    "Dangerous Steam",
    "Deep Ant Tunnel I",
-   "Deep Ant Tunnel II"
-  ]
+   "Deep Ant Tunnel II",
+   "Ant Tunnel Park",
+   "Sleepywood"
+  ],
+  "legacy": {
+   "id": "route"
+  }
  },
  {
   "id": "job",
@@ -950,18 +980,27 @@ const questions=[
   ]
  },
  {
-  "id": "materials-ore",
+  "id": "materials-ore-wide",
   "answers": [
    "Bronze Ore",
    "Garnet Ore",
    "Orihalcon Ore",
    "Sapphire Ore",
    "Gold Ore",
-   "Topaz Ore"
-  ]
+   "Topaz Ore",
+   "Emerald Ore",
+   "Iron Ore",
+   "Amethyst Ore",
+   "Silver Ore",
+   "Opal Ore",
+   "Mithril Ore"
+  ],
+  "legacy": {
+   "id": "materials-ore"
+  }
  },
  {
-  "id": "kpq",
+  "id": "kpq-wide",
   "answers": [
    "Lakelis",
    "Cloto",
@@ -972,8 +1011,63 @@ const questions=[
    "King Slime",
    "Slime",
    "Companion's Magic Box",
-   "Squishy Shoes"
-  ]
+   "Squishy Shoes",
+   "Black Crystal Ore",
+   "Iron Ore",
+   "Garnet Ore",
+   "Gold Ore",
+   "Topaz Ore",
+   "Adamantium Ore",
+   "Aquamarine Ore",
+   "Bronze Ore",
+   "Sapphire Ore",
+   "Mithril Ore",
+   "Orihalcon Ore",
+   "Diamond Ore",
+   "Amethyst Ore",
+   "Silver Ore",
+   "Emerald Ore",
+   "Opal Ore",
+   "Screw",
+   "Red Potion",
+   "Pure Water",
+   "Unagi",
+   "White Potion",
+   "Elixir",
+   "Blue Potion",
+   "Orange Potion",
+   "Speed Potion",
+   "Black Sack",
+   "Black Sack: Mano",
+   "Black Sack: Stumpy",
+   "Emerald Earrings",
+   "Brown Bamboo Hat",
+   "Sapphire Earrings",
+   "Green Bamboo Hat",
+   "Red Cross Earrings",
+   "Gold Earrings",
+   "Yellow Square",
+   "Blue Bamboo Hat",
+   "Star Earrings",
+   "Lakelis Statue",
+   "Overall Armor INT Scroll: Greater",
+   "Overall Armor DEX Scroll: Greater",
+   "Overall Armor LUK Scroll: Greater",
+   "Overall Armor STR Scroll: Greater",
+   "Overall Armor DEF Scroll: Greater",
+   "Bottomwear DEF Scroll: Greater",
+   "Topwear DEF Scroll: Greater",
+   "Hat Accuracy Scroll: Greater",
+   "Shoes Speed Scroll: Greater",
+   "Cape DEX Scroll: Greater",
+   "Earring INT Scroll: Intermediate",
+   "Earring DEX Scroll: Intermediate",
+   "Earring LUK Scroll: Intermediate",
+   "Earring STR Scroll: Intermediate"
+  ],
+  "legacy": {
+   "id": "kpq"
+  }
  },
  {
   "id": "field-undead",
@@ -1010,7 +1104,7 @@ const questions=[
   ]
  },
  {
-  "id": "field-fire",
+  "id": "field-fire-wide",
   "answers": [
    "Fire Boar",
    "King Slime",
@@ -1018,11 +1112,21 @@ const questions=[
    "Drake",
    "Malady",
    "Dark Stone Golem",
-   "Red Drake"
-  ]
+   "Red Drake",
+   "Ligator",
+   "Cold Eye",
+   "Raffle",
+   "Aqumander",
+   "Rafflesia",
+   "Croco",
+   "Commander Skeleton"
+  ],
+  "legacy": {
+   "id": "field-fire"
+  }
  },
  {
-  "id": "field-lightning",
+  "id": "field-lightning-wide",
   "answers": [
    "Fairy",
    "King Slime",
@@ -1030,8 +1134,20 @@ const questions=[
    "Darkwood",
    "Myewood",
    "Tauromacis",
-   "Taurospear"
-  ]
+   "Taurospear",
+   "Ligator",
+   "Cold Eye",
+   "Raffle",
+   "Aqumander",
+   "Rafflesia",
+   "Drake",
+   "Croco",
+   "Malady",
+   "Commander Skeleton"
+  ],
+  "legacy": {
+   "id": "field-lightning"
+  }
  },
  {
   "id": "field-poison",
@@ -1052,7 +1168,7 @@ const questions=[
   ]
  },
  {
-  "id": "field-projectile",
+  "id": "field-projectile-wide",
   "answers": [
    "Stumpy",
    "Lupin",
@@ -1061,81 +1177,264 @@ const questions=[
    "Myewood",
    "Sporewood",
    "Red Drake",
-   "Jr. Balrog"
-  ]
- },
- {
-  "id": "field-magic",
-  "answers": [
-   "Tortie",
-   "Red Drake",
+   "Jr. Balrog",
    "Rotten Mushmom",
    "Tauromacis",
-   "Taurospear",
-   "Jr. Balrog"
-  ]
+   "Taurospear"
+  ],
+  "legacy": {
+   "id": "field-projectile"
+  }
  },
  {
-  "id": "boss-jump",
+  "id": "field-elemental",
   "answers": [
-   "King Slime",
-   "Stumpy",
-   "Mushmom",
+   "Slime",
+   "Octopus",
+   "Bubbling",
+   "Iron Hog",
+   "Lorang",
+   "Aqumander",
+   "Echopus",
+   "Clang",
    "King Clang",
    "Darkwood",
-   "Zombie Mushmom",
-   "Rotten Mushmom"
-  ]
- },
- {
-  "id": "field-test",
-  "answers": [
-   "Evil Eye",
-   "Zombie Mushroom",
-   "Curse Eye",
-   "Horny Mushroom",
+   "Stump",
+   "Dark Stump",
+   "Axe Stump",
+   "Ghost Stump",
+   "Dark Axe Stump",
+   "Ligator",
+   "Jr. Wraith",
+   "Stumpy",
    "Cold Eye",
-   "Blue Mushroom",
+   "Mushmom",
+   "Raffle",
+   "Rafflesia",
+   "Croco",
+   "Myewood",
+   "Sporewood",
+   "Rotten Mushmom",
+   "Zombie Mushroom",
+   "Zombie Lupin",
+   "Skeledog",
+   "Mummydog",
+   "Shade",
+   "Wraith",
+   "Malady",
+   "Zombie Mushmom",
+   "Rotten Mushroom",
+   "Skeleton Soldier",
+   "Dark Stone Golem",
+   "Officer Skeleton",
+   "Commander Skeleton",
+   "Jr. Balrog",
    "Fire Boar",
-   "Lupin"
-  ]
+   "Copper Drake",
+   "Duskmander",
+   "Red Drake",
+   "Tauromacis",
+   "Taurospear"
+  ],
+  "legacy": {
+   "id": "field-magic"
+  }
  },
  {
-  "id": "field-hollow",
+  "id": "hunt-resistant",
   "answers": [
-   "Glowshroom",
-   "Golden Stirge",
+   "Ligator",
+   "King Slime",
+   "Cold Eye",
+   "Raffle",
    "Aqumander",
    "Rafflesia",
-   "Duskmander",
+   "Drake",
+   "Croco",
+   "Malady",
+   "Commander Skeleton",
+   "Fire Boar",
+   "Copper Drake",
+   "Dark Stone Golem",
+   "Red Drake",
+   "Fairy",
+   "Stumpy",
+   "Darkwood",
    "Myewood",
+   "Tauromacis",
+   "Taurospear",
+   "Curse Eye",
+   "Jr. Boogie",
+   "Shade",
+   "Duskmander",
+   "Stone Golem",
    "Rotten Mushroom",
-   "Sporewood"
-  ]
+   "Sporewood",
+   "Rotten Mushmom",
+   "Green Mushroom",
+   "Jr. Balrog"
+  ],
+  "legacy": {
+   "id": "boss-jump"
+  }
  },
  {
-  "id": "route-subway",
+  "id": "field-before-30",
   "answers": [
+   "Snail",
+   "Blue Snail",
+   "Shroom",
+   "Red Snail",
+   "Stump",
+   "Slime",
+   "Pig",
+   "Orange Mushroom",
+   "Ribbon Pig",
+   "Dark Stump",
+   "Octopus",
+   "Green Mushroom",
    "Bubbling",
+   "Axe Stump",
+   "Blue Mushroom",
+   "Ghost Stump",
+   "Mano",
    "Stirge",
-   "Jr. Wraith",
-   "Wraith",
-   "Jr. Necki"
-  ]
+   "Jr. Necki",
+   "Horny Mushroom",
+   "Dark Axe Stump",
+   "Wooden Mask",
+   "Rocky Mask",
+   "Zombie Mushroom",
+   "Wild Boar",
+   "Evil Eye",
+   "Iron Hog",
+   "Fairy"
+  ],
+  "legacy": {
+   "id": "field-test"
+  }
  },
  {
-  "id": "route-florina",
+  "id": "field-30-up",
   "answers": [
-   "A Look-Out Shed Around the Beach",
-   "Clang and Lorang",
-   "Hot Sand",
-   "Lorang and Clang",
-   "Lorang Lorang",
-   "Florina Beach"
-  ]
+   "Ligator",
+   "Fire Boar",
+   "Curse Eye",
+   "Jr. Wraith",
+   "Jr. Boogie",
+   "Stumpy",
+   "Lupin",
+   "Lorang",
+   "Glowshroom",
+   "Cold Eye",
+   "Mushmom",
+   "Raffle",
+   "Zombie Lupin",
+   "Golden Stirge",
+   "Aqumander",
+   "Skeledog",
+   "Copper Drake",
+   "Echopus",
+   "Tortie",
+   "Mummydog",
+   "Rafflesia",
+   "Shade",
+   "Wraith",
+   "Clang",
+   "Drake",
+   "Duskmander",
+   "King Clang",
+   "Croco",
+   "Myewood",
+   "Malady",
+   "Zombie Mushmom",
+   "Rotten Mushroom",
+   "Stone Golem",
+   "Skeleton Soldier",
+   "Dark Stone Golem",
+   "Sporewood",
+   "Red Drake",
+   "Rotten Mushmom",
+   "Wild Kargo",
+   "Officer Skeleton",
+   "Tauromacis",
+   "Commander Skeleton",
+   "Taurospear",
+   "Jr. Balrog",
+   "Darkwood",
+   "Darkwood's Clone"
+  ],
+  "legacy": {
+   "id": "field-hollow"
+  }
  },
  {
-  "id": "route-passage",
+  "id": "hunt-one-word",
+  "answers": [
+   "Snail",
+   "Shroom",
+   "Stump",
+   "Slime",
+   "Pig",
+   "Octopus",
+   "Bubbling",
+   "Mano",
+   "Stirge",
+   "Fairy",
+   "Ligator",
+   "Stumpy",
+   "Lupin",
+   "Lorang",
+   "Glowshroom",
+   "Mushmom",
+   "Raffle",
+   "Aqumander",
+   "Skeledog",
+   "Echopus",
+   "Tortie",
+   "Mummydog",
+   "Rafflesia",
+   "Shade",
+   "Wraith",
+   "Clang",
+   "Drake",
+   "Duskmander",
+   "Croco",
+   "Myewood",
+   "Malady",
+   "Sporewood",
+   "Tauromacis",
+   "Taurospear",
+   "Darkwood"
+  ],
+  "legacy": {
+   "id": "route-subway"
+  }
+ },
+ {
+  "id": "route-tunnels",
+  "answers": [
+   "Ant Tunnel I",
+   "Ant Tunnel II",
+   "Ant Tunnel III",
+   "Ant Tunnel IV",
+   "Deep Ant Tunnel I",
+   "Deep Ant Tunnel II",
+   "Ant Tunnel Park",
+   "Decayed Tunnel I",
+   "Decayed Tunnel II",
+   "Decayed Tunnel III",
+   "Forgotten Dungeon Tunnel",
+   "The Tunnel That Lost Light I",
+   "The Tunnel That Lost Light II",
+   "The Tree Tunnel At the Forest Up North"
+  ],
+  "legacy": {
+   "id": "route-florina"
+  }
+ },
+ {
+  "id": "route-passage-wide",
   "answers": [
    "Another Sanctuary",
    "Bygone Days",
@@ -1149,88 +1448,168 @@ const questions=[
    "Perilous Descent III",
    "Precipice of Darkness",
    "Rotting Shaft I",
-   "Rotting Shaft II"
-  ]
+   "Rotting Shaft II",
+   "Cave Fairy Sanctuary",
+   "Cave Fairy Store",
+   "Forbidden Entrance",
+   "Forgotten Dungeon Tunnel",
+   "Forgotten Entrance I",
+   "Forgotten Entrance II",
+   "Forgotten Entrance III",
+   "Forgotten Hollow",
+   "Primeval Forest I",
+   "Primeval Forest II",
+   "Primeval Forest III",
+   "The End of Fleeting Light",
+   "The Faded Canopy",
+   "The Faded Threshold"
+  ],
+  "legacy": {
+   "id": "route-passage"
+  }
  },
  {
-  "id": "skills-job-Ice-Lightning",
+  "id": "skills-job-Ice-Lightning-wide",
   "answers": [
    "Teleport",
    "MP Eater",
    "Slow",
    "Meditation",
    "Cold Beam",
-   "Thunder Bolt"
-  ]
+   "Thunder Bolt",
+   "Improved MP Recovery",
+   "Max MP Increase",
+   "Magic Guard",
+   "Magic Armor",
+   "Energy Bolt",
+   "Magic Claw"
+  ],
+  "legacy": {
+   "id": "skills-job-Ice-Lightning"
+  }
  },
  {
-  "id": "skills-job-Fire-Poison",
+  "id": "skills-job-Fire-Poison-wide",
   "answers": [
    "Teleport",
    "MP Eater",
    "Slow",
    "Meditation",
    "Fire Arrow",
-   "Poison Breath"
-  ]
+   "Poison Breath",
+   "Improved MP Recovery",
+   "Max MP Increase",
+   "Magic Guard",
+   "Magic Armor",
+   "Energy Bolt",
+   "Magic Claw"
+  ],
+  "legacy": {
+   "id": "skills-job-Fire-Poison"
+  }
  },
  {
-  "id": "skills-job-Cleric",
+  "id": "skills-job-Cleric-wide",
   "answers": [
    "Teleport",
    "MP Eater",
    "Heal",
    "Invincible",
    "Bless",
-   "Holy Arrow"
-  ]
+   "Holy Arrow",
+   "Meditation",
+   "Slow",
+   "Fire Arrow",
+   "Poison Breath",
+   "Cold Beam",
+   "Thunder Bolt"
+  ],
+  "legacy": {
+   "id": "skills-job-Cleric"
+  }
  },
  {
-  "id": "skills-job-Assassin",
+  "id": "skills-job-Assassin-wide",
   "answers": [
    "Claw Mastery",
    "Critical Throw",
    "Claw Booster",
    "Critical Recovery",
    "Drain",
-   "Haste"
-  ]
- },
- {
-  "id": "skills-job-Bandit",
-  "answers": [
+   "Haste",
    "Dagger Mastery",
    "Dagger Booster",
    "Nimble Recovery",
-   "Haste",
    "Steal",
    "Savage Blow"
-  ]
+  ],
+  "legacy": {
+   "id": "skills-job-Assassin"
+  }
  },
  {
-  "id": "stock-snacks",
+  "id": "skills-bowman-second",
   "answers": [
-   "Fried Chicken",
-   "Hot Dog",
-   "Pizza",
-   "Hamburger",
-   "Hot Dog Supreme",
-   "Unagi",
-   "Salad",
-   "Pure Water",
-   "Cake"
-  ]
+   "Bow Mastery",
+   "Amazon's Judgement",
+   "Final Attack: Bow",
+   "Bow Booster",
+   "Soul Arrow: Bow",
+   "Arrow Bomb",
+   "Crossbow Mastery",
+   "Final Attack: Crossbow",
+   "Crossbow Booster",
+   "Soul Arrow: Crossbow",
+   "Iron Arrow"
+  ],
+  "legacy": {
+   "id": "skills-job-Bandit"
+  }
  },
  {
-  "id": "stock-shared",
+  "id": "stock-sauna",
+  "answers": [
+   "Arrows for Bows",
+   "Arrows for Crossbows",
+   "Subi Throwing Stars",
+   "Return Scroll - Nearest Town",
+   "Unagi",
+   "Pure Water",
+   "Red Potion",
+   "Orange Potion",
+   "White Potion",
+   "Blue Potion",
+   "Apple",
+   "Meat",
+   "Orange",
+   "Lemon",
+   "Egg",
+   "Return Scroll to Sleepywood"
+  ],
+  "legacy": {
+   "id": "stock-snacks"
+  }
+ },
+ {
+  "id": "stock-shared-wide",
   "answers": [
    "Unagi",
    "Pure Water",
    "Arrows for Bows",
    "Arrows for Crossbows",
    "Subi Throwing Stars",
-   "Return Scroll - Nearest Town"
-  ]
+   "Return Scroll - Nearest Town",
+   "Fried Chicken",
+   "Hot Dog",
+   "Pizza",
+   "Hamburger",
+   "Hot Dog Supreme",
+   "Salad",
+   "Cake"
+  ],
+  "legacy": {
+   "id": "stock-shared"
+  }
  },
  {
   "id": "materials-wand",
@@ -1250,7 +1629,7 @@ const questions=[
   ]
  },
  {
-  "id": "drops-scroll",
+  "id": "drops-scroll-wide",
   "answers": [
    "Shoes Speed Scroll: Intermediate",
    "Topwear HP Scroll: Intermediate",
@@ -1258,8 +1637,50 @@ const questions=[
    "Gloves Magic Attack Scroll: Greater",
    "Gloves Magic Attack Scroll: Intermediate",
    "Claw Attack Scroll: Greater",
-   "Pet Equip Speed Scroll: Intermediate"
-  ]
+   "Pet Equip Speed Scroll: Intermediate",
+   "Hat Accuracy Scroll: Lesser",
+   "Hat HP Scroll: Lesser",
+   "Hat MP Scroll: Lesser",
+   "Topwear DEF Scroll: Lesser",
+   "Overall Armor DEF Scroll: Lesser",
+   "Bottomwear DEF Scroll: Lesser",
+   "Shoes Evasion Scroll: Lesser",
+   "Shield DEF Scroll: Lesser",
+   "Cape Weapon Def. Scroll: Lesser",
+   "Cape Magic Def. Scroll: Lesser",
+   "Cape Accuracy Scroll: Lesser",
+   "One-Handed Sword Attack Scroll: Lesser",
+   "One-Handed Axe Attack Scroll: Lesser",
+   "One-Handed Blunt Weapon Attack Scroll: Lesser",
+   "Dagger Attack Scroll: Lesser",
+   "Wand Magic Attack Scroll: Lesser",
+   "Staff Magic Attack Scroll: Lesser",
+   "Two-handed Sword Attack Scroll: Lesser",
+   "Two-handed Axe Attack Scroll: Lesser",
+   "Two-handed Blunt Weapon Attack Scroll: Lesser",
+   "Spear Attack Scroll: Lesser",
+   "Polearm Attack Scroll: Lesser",
+   "Bow Attack Scroll: Lesser",
+   "Crossbow Attack Scroll: Lesser",
+   "Claw Attack Scroll: Lesser",
+   "Overall Armor INT Scroll: Greater",
+   "Overall Armor DEX Scroll: Greater",
+   "Overall Armor LUK Scroll: Greater",
+   "Overall Armor STR Scroll: Greater",
+   "Overall Armor DEF Scroll: Greater",
+   "Bottomwear DEF Scroll: Greater",
+   "Topwear DEF Scroll: Greater",
+   "Hat Accuracy Scroll: Greater",
+   "Shoes Speed Scroll: Greater",
+   "Cape DEX Scroll: Greater",
+   "Earring INT Scroll: Intermediate",
+   "Earring DEX Scroll: Intermediate",
+   "Earring LUK Scroll: Intermediate",
+   "Earring STR Scroll: Intermediate"
+  ],
+  "legacy": {
+   "id": "drops-scroll"
+  }
  },
  {
   "id": "gear-bow",
@@ -2115,30 +2536,61 @@ const questions=[
   ]
  },
  {
-  "id": "npc-services",
+  "id": "npc-mister",
   "answers": [
-   "Regular Cab",
-   "VIP Cab",
-   "Mr. Hong",
-   "Mr. Kim",
    "Mr. Lee",
-   "Mr. Oh",
    "Mr. Park",
-   "Mr. Wang"
-  ]
+   "Mr. Thunder",
+   "Mr. Wang",
+   "Mr. Hong",
+   "Mr. Pickall",
+   "Mr. Oh",
+   "Mr. Sweatbottom",
+   "Mr. Wetbottom",
+   "Mr. Goldstein",
+   "Mr. Kim"
+  ],
+  "legacy": {
+   "id": "npc-services"
+  }
  },
  {
-  "id": "npc-instructors",
+  "id": "route-second",
   "answers": [
-   "Athena Pierce",
-   "Dances with Balrog",
-   "Grendel the Really Old",
-   "Dark Lord",
-   "Bowman Job Instructor",
-   "Magician Job Instructor",
-   "Thief Job Instructor",
-   "Warrior Job Instructor"
-  ]
+   "Ant Tunnel II",
+   "Deep Ant Tunnel II",
+   "Decayed Tunnel II",
+   "Perilous Descent II",
+   "Rotting Shaft II",
+   "Snail Hunting Ground II",
+   "Hunting Ground Middle of the Forest II",
+   "Dangerous Croko II",
+   "Deep Valley II",
+   "The Burnt Land II",
+   "The Swamp of Despair II",
+   "Forgotten Entrance II",
+   "Primeval Forest II",
+   "Hunting Ground in the Deep Forest II",
+   "Sanctuary Entrance II",
+   "Sleepy Dungeon II",
+   "The Cave of Evil Eye II",
+   "The Tunnel That Lost Light II",
+   "Henesys Hunting Ground II",
+   "Dungeon, Southern Forest II",
+   "Kerning City Middle Forest II",
+   "L Forest II",
+   "Monkey Forest II",
+   "The Tree That Grew II",
+   "Tree Dungeon, Forest Up North II",
+   "East Rocky Mountain II",
+   "Excavation Site II",
+   "Remains Tomb II",
+   "Rocky Road II",
+   "West Rocky Mountain II"
+  ],
+  "legacy": {
+   "id": "npc-instructors"
+  }
  },
  {
   "id": "npc-beach",
@@ -2638,7 +3090,7 @@ const questions=[
   ]
  },
  {
-  "id": "stock-silver",
+  "id": "stock-silver-wide",
   "answers": [
    "Stolen Fence",
    "Wooden Buckler",
@@ -2648,8 +3100,38 @@ const questions=[
    "Double Axe",
    "Wooden Club",
    "Steel Pipe",
-   "Fruit Knife"
-  ]
+   "Fruit Knife",
+   "Brown Skullcap",
+   "Red Headband",
+   "Black Headband",
+   "Green Headband",
+   "Yellow Headband",
+   "Blue Headband",
+   "Black Swimming Cap",
+   "Blue Swimming Cap",
+   "Red Swimming Cap",
+   "White Bandana",
+   "Metal Gear",
+   "Blue One-lined T-Shirt",
+   "Orange Sporty T-Shirt",
+   "Pink Starry Shirt",
+   "Red-Striped T-Shirt",
+   "Jean Capris",
+   "Grey Thick Sweat Pants",
+   "Red Rubber Boots",
+   "Yellow Rubber Boots",
+   "Blue Rubber Boots",
+   "Leather Sandals",
+   "Bronze Aroa Boots",
+   "Brown Aroa Boots",
+   "Green Aroa Boots",
+   "Blue Ankle-strap Sandals",
+   "Red Ankle-strap Sandals",
+   "Brown Ankle-strap Sandals"
+  ],
+  "legacy": {
+   "id": "stock-silver"
+  }
  },
  {
   "id": "stock-staples",
@@ -2677,7 +3159,7 @@ const questions=[
   ]
  },
  {
-  "id": "stock-specialty",
+  "id": "stock-specialty-wide",
   "answers": [
    "Sniper Potion",
    "Dexterity Potion",
@@ -2686,8 +3168,31 @@ const questions=[
    "Return Scroll to Ellinia",
    "Warrior Potion",
    "Return Scroll to Perion",
-   "Return Scroll to Kerning City"
-  ]
+   "Return Scroll to Kerning City",
+   "Red Potion",
+   "Orange Potion",
+   "White Potion",
+   "Blue Potion",
+   "Speed Potion",
+   "Apple",
+   "Meat",
+   "Orange",
+   "Lemon",
+   "Pet Food",
+   "Black Dye",
+   "White Dye",
+   "Red Dye",
+   "Yellow Dye",
+   "Blue Dye",
+   "Return Scroll - Nearest Town",
+   "Arrows for Bows",
+   "Arrows for Crossbows",
+   "Subi Throwing Stars",
+   "Egg"
+  ],
+  "legacy": {
+   "id": "stock-specialty"
+  }
  },
  {
   "id": "stock-beach",
@@ -2708,49 +3213,99 @@ const questions=[
   ]
  },
  {
-  "id": "npc-park",
+  "id": "npc-four",
   "answers": [
-   "Casey",
+   "Rina",
+   "Maya",
+   "Karl",
+   "Luna",
    "Cloy",
-   "Jenny",
-   "Pia",
-   "Vicious",
-   "Mr. Lee",
-   "Leatherworking Station",
-   "Woodcrafting Station",
-   "Doofus"
-  ]
- },
- {
-  "id": "npc-passages",
-  "answers": [
-   "Daniel the Scholar",
-   "Jaime the Explorer",
-   "Moss Firefly",
-   "Myen",
-   "Myra",
-   "Zelya",
+   "Luke",
+   "Tory",
+   "Joel",
+   "Ayan",
+   "Mike",
+   "Alex",
+   "Roxy",
+   "Jack",
+   "Jake",
+   "Mina",
+   "Olaf",
+   "Jane",
+   "John",
+   "Phil",
+   "Paul",
+   "Chef",
+   "Inky",
    "Luma",
-   "Torin",
-   "Cave Fairy's Storage",
-   "Bluebell Bud",
-   "Fully Bloomed Bluebell",
-   "Nyroth",
-   "Sylka"
-  ]
+   "Nina",
+   "Rain",
+   "Sera",
+   "Todd",
+   "Lucy",
+   "Bari",
+   "Beth",
+   "Rael",
+   "Riel",
+   "Roel",
+   "Myen",
+   "Myra"
+  ],
+  "legacy": {
+   "id": "npc-park"
+  }
  },
  {
-  "id": "npc-makeover",
+  "id": "npc-sleepywood",
   "answers": [
-   "Dr. Feeble",
-   "Jane Doe",
-   "Natalie",
-   "Andre",
-   "Brittany",
-   "Denma the Owner",
-   "Don Giovanni",
-   "Ms. Tan"
-  ]
+   "Regular Cab",
+   "VIP Cab",
+   "Arcane Station",
+   "Chrishrama",
+   "Sabitrama",
+   "Mr. Oh",
+   "Eurek the Alchemist",
+   "Hotel Receptionist",
+   "Mysterious Statue",
+   "Mr. Sweatbottom",
+   "Mr. Wetbottom"
+  ],
+  "legacy": {
+   "id": "npc-passages"
+  }
+ },
+ {
+  "id": "npc-traders",
+  "answers": [
+   "Mina",
+   "Natasha",
+   "Silver",
+   "Doofus",
+   "Flint",
+   "Karl",
+   "Luna",
+   "Oak",
+   "Raymond",
+   "Sam",
+   "El Moth",
+   "Flora the Fairy",
+   "Len the Fairy",
+   "Serabi the Fairy",
+   "Arturo",
+   "Harry",
+   "River",
+   "Ben",
+   "Cutthroat Manny",
+   "Don Hwang",
+   "Dr. Faymus",
+   "Max",
+   "Tulcus",
+   "Weston",
+   "Mr. Sweatbottom"
+  ],
+  "legacy": {
+   "id": "npc-makeover"
+  }
  },
  {
   "id": "npc-counter",
@@ -2908,20 +3463,23 @@ const questions=[
   ]
  },
  {
-  "id": "hunt-ranged",
+  "id": "hunt-name-s",
   "answers": [
+   "Snail",
+   "Shroom",
+   "Stump",
+   "Slime",
+   "Stirge",
    "Stumpy",
-   "Lupin",
-   "Zombie Lupin",
-   "Tortie",
-   "Myewood",
-   "Sporewood",
-   "Red Drake",
-   "Rotten Mushmom",
-   "Tauromacis",
-   "Taurospear",
-   "Jr. Balrog"
-  ]
+   "Skeledog",
+   "Shade",
+   "Stone Golem",
+   "Skeleton Soldier",
+   "Sporewood"
+  ],
+  "legacy": {
+   "id": "hunt-ranged"
+  }
  }
 ];
 const previousCount=57;
@@ -2971,7 +3529,7 @@ function deck(seed,previous=[],refill=(_list)=>{}){
   const groups=[/^(victoria|starter|twenties|training|danger|boss|field-|weak-)/,/^(npc-|merchant|town|route)/,/^(job|skills-|first-skill|second-skill)/,/^(magic-weapon|weapon|mina|drops-|etc|materials|stock-|kpq)/,/./]
   return groups.map(group=>{
     h=(Math.imul(h,1664525)+1013904223)>>>0
-    const options=pool.filter(q=>group.test(q.id))
+    const options=pool.filter(q=>group.test(q.legacy?.id||q.id))
     return pool.splice(pool.indexOf(options[h%options.length]),1)[0]
   })
 }

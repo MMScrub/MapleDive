@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <meta name="theme-color" content="#76cded">
 <title>MapleDive · Classic Trivia</title>
-<link rel="stylesheet" href="./style.css?v=063">
+<link rel="stylesheet" href="./style.css?v=064">
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
@@ -30,6 +30,13 @@
 <button class="primary" id="dive">Dive ↓</button>
 </form>
 <div id="note" aria-live="polite"></div>
+<div id="playRecords">
+  <div id="records" aria-label="Your progress">
+    <span>Daily streak<b id="streak"></b></span>
+    <span><span id="bestLabel"></span><b id="best"></b></span>
+    <span>Next Daily<b id="untilReset" role="timer"></b></span>
+  </div>
+</div>
 </section>
 <section class="panel" id="results" hidden>
 <div class="finishScene">
@@ -39,6 +46,7 @@
   <span id="finishZone"></span>
   <span class="glints" aria-hidden="true">✦</span>
 </div>
+<div id="finishRecords"></div>
 <div class="logTitle"><b>Your answers</b><span>Tap a round to explore</span></div>
 <div id="log"></div>
 <div class="buttons"><button class="primary" id="copy">Copy results</button><button id="again">New practice</button></div>
@@ -47,5 +55,5 @@
 </section>
 </main>
 <dialog class="panel"><button id="close" aria-label="Close">×</button><article></article></dialog>
-<script type="module" src="./main.js?v=063"></script>
+<script type="module" src="./main.js?v=064"></script>
 </body></html>

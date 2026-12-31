@@ -2,15 +2,17 @@
 
 [Play MapleDive](https://mmscrub.github.io/MapleDive/)
 
-How far can you descend in five answers? Play the same **Daily** challenge as friends each UTC day or start a fresh **Practice** run. Type at least two characters to search the whole catalog. Tab fills the first suggestion. Enter submits the highlighted answer or corrects close spellings. Suggestions can include answers that do not fit the current prompt. Use a different name each round. A skip uses one round and earns no depth.
+How far can you descend in five answers? Play the same **Daily** challenge as friends each UTC day or start a fresh **Practice** run. Type at least two characters to search the whole catalog. Tab fills the first suggestion. Enter submits a highlighted choice, a unique clear completion or a close spelling. Choose between ambiguous matches with the arrow keys. Suggestions can include answers that do not fit the current prompt. Use a different name each round. A skip uses one round and earns no depth.
 
-The expanded pool has 132 prompts. Each new run opens with a monster and mixes four more topics in a different order — places and people, skills and jobs, equipment, and supplies or quests. Daily cycles through each topic before repeating its prompts. Practice remembers drawn question IDs in this browser and exhausts each topic before refilling it, even across reloads when storage is available.
+Finish five rounds with at least one correct answer to earn a Daily streak day. The countdown resets at midnight UTC. Replay and Practice cannot add streak days. Daily and Practice personal bests save separately on this browser. Clearing site data removes these records.
+
+The expanded pool has 132 prompts with at least 10 distinct answers each. Each new run opens with a monster and mixes four more topics in a different order — places and people, skills and jobs, equipment, and supplies or quests. Daily cycles through each topic before repeating its prompts. Practice remembers drawn question IDs in this browser and exhausts each topic before refilling it, even across reloads when storage is available.
 
 | Provisional tier | Beginner | Islander | Adventurer | Hidden Street | One in a Mesillion |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Depth gained | 350 m | 595 m | 840 m | 1,120 m | 1,400 m |
 
-Tiers use editorial estimates until sufficient Daily answers exist. The optional Worker is disabled when the endpoint is blank. See [tracking](cloudflare/README.md). Start in Orbis, enter Orbis Tower at 200 m, reach El Nath at 1,040 m, Aqua Road at 3,000 m and Deep Sea Dungeon at 6,000 m. Five top-tier answers reach the Cave of Pianus at 7,000 m. Some decks have lower ceilings. Use **Replay descent** to watch a completed dive again. Use **Copy results** for a spoiler-free Discord breakdown by rarity, including skips. Daily #1 is December 29, 2026 UTC. Practice runs are unnumbered.
+Tiers use editorial estimates until sufficient Daily answers exist. Each new round has one One in a Mesillion answer. Questions with 40 or more answers may have two. Extra top picks earn Hidden Street. If earlier picks exhaust the top tier, the best remaining answer moves up. Ties use the prompt’s featured pick, editorial rarity and finally catalog order. The optional Worker is disabled when the endpoint is blank. See [tracking](cloudflare/README.md). Start in Orbis, enter Orbis Tower at 200 m, reach El Nath at 1,040 m, Aqua Road at 3,000 m and Deep Sea Dungeon at 6,000 m. Five top-tier answers reach the Cave of Pianus at 7,000 m. Use **Replay descent** to watch a completed dive again. Use **Copy results** for a spoiler-free Discord breakdown by rarity, including skips. Daily #1 is December 29, 2026 UTC. Practice runs are unnumbered.
 
 The mage celebrates once on arrival unless your device requests reduced motion.
 
@@ -26,7 +28,7 @@ Run `python -m http.server 8000 --bind 127.0.0.1` from this directory and open [
 
 - `main.js` connects the interface, progress and run state.
 - `engine.js` selects prompts, searches names, validates answers and scores each round. To test a future frequency model, pass a function that returns a tier from 1 to 5 as the fourth argument to `judge`. Freeze the model for a whole daily challenge.
-- `data.js` supplies entries and question sets. Give each prompt a stable ID, clear wording and at least five distinct accepted names. Add alternate spellings to the matching entry so duplicate checks use the same canonical name. Record evidence and edition limits in [SOURCES.md](SOURCES.md).
+- `data.js` supplies entries and question sets. Give each prompt a stable ID, clear wording and at least ten distinct accepted names. Add alternate spellings to the matching entry so duplicate checks use the same canonical name. Record evidence and edition limits in [SOURCES.md](SOURCES.md).
 - `world.js` traces the spiral illustration in `map.webp`, animates the 32-pose `mage.webp` atlas and handles foreground masks. `sprites.js` draws the logo. Wide layouts load `horizon.webp` for the left and right continuations. Its two 740 × 2172 tiles include 182 logical pixels of transparent overlap each. The original 724-pixel route remains centered. `index.html` and `style.css` define the interface.
 
 ## Publishing

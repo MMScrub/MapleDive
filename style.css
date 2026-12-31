@@ -204,3 +204,17 @@ dialog.inspecting{padding:18px}
 #log button{padding-block:3px;min-height:44px}
 }
 @media(max-height:540px){#results{top:49%;max-height:92dvh}}
+
+/* Move the same progress strip between the quiz and the scorecard. */
+#records{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px dashed var(--line);padding-top:7px;margin-top:7px;color:#804225;font-size:13px;line-height:1.3}
+#records>span+span{border-left:1px solid var(--line)}
+#records b{display:block;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink)}
+#finishRecords #records{border-top:0;padding:3px 0 8px;border-bottom:1px dashed var(--line)}
+@media(max-width:480px){#records{font-size:11px}#records b{font-size:14px}}
+@media(max-height:720px){
+  #playRecords #records{display:none}
+  #finishRecords #records{font-size:11px;padding:0 0 4px}
+  #records b{font-size:14px}
+}
+#best[data-record="true"]{color:#9b4409}
+#best[data-record="true"]:before{content:"✦ ";color:#bd5b05}

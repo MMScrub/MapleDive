@@ -2,7 +2,7 @@
 import {readFileSync} from 'node:fs'
 import {questions,originalCount,previousCount} from '../data.js'
 import {deck} from '../engine.js'
-const catalog=questions.map(({id,answers})=>({id,answers}))
+const catalog=questions.map(({id,answers,legacy})=>legacy?{id,answers,legacy:{id:legacy.id}}:{id,answers})
 const code=readFileSync(new URL('./worker.mjs',import.meta.url),'utf8')
 console.log('const originalCount='+originalCount+';')
 console.log('const questions='+JSON.stringify(catalog,null,1)+';')

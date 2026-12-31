@@ -1,6 +1,5 @@
-import {entries} from './data.js?v=061'
-import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=061'
-import {deck,practiceDraw,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=061'
+import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=064'
+import {records,withFinish,countdown,deck,practiceDraw,roundTiers,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=064'
 import {mountWorld,routeAt,atTime,victoryDuration} from './world.js?v=062'
 import {paintLogo} from './sprites.js?v=054'
 
@@ -28,10 +27,66 @@ function scoringLabel(){
   return !n?'Provisional scoring':n===rounds?'Community scoring':'Mixed scoring'
 }
 const storeKey='mapledive:01'
+const statsKey='mapledive:records:1'
+let stats={daily:{},practice:0}
+function readStats(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(statsKey))
+    if(!saved)return
+    for(const [date,n] of Object.entries(saved.daily||{})){
+      if(/^\d{4}-\d{2}-\d{2}$/.test(date)&&Number.isInteger(n)&&n>0&&n<=7000)
+        stats.daily[date]=Math.max(n,stats.daily[date]||0)
+    }
+    if(Number.isInteger(saved.practice)&&saved.practice<=7000)stats.practice=Math.max(stats.practice,saved.practice)
+  }catch{}
+}
+function remember(finished){
+  readStats()
+  stats=withFinish(stats,finished)
+  try{localStorage.setItem(statsKey,JSON.stringify(stats))}catch{}
+}
+// The previous release kept only the most recent Daily. Recover that one
+// completed day if possible, without inventing any earlier streak history.
+readStats()
+try{
+  const saved=JSON.parse(localStorage.getItem(storeKey))
+  if(saved?.date<day()&&/^\d{4}-\d{2}-\d{2}$/.test(saved.date)&&saved.log?.length===rounds)
+    remember({mode:'daily',seed:saved.date,log:saved.log})
+}catch{}
+const ribbon=$('#records')
+let shownSecond=-1,shownDay=''
+function updateRecords(){
+  const best=records(stats,day())
+  $('#streak').textContent=best.streak+' day'+(best.streak===1?'':'s')
+  const high=run.newRecord&&sum()===best[run.mode]
+  $('#best').dataset.record=String(!!high)
+  $('#bestLabel').textContent=(high?'New ':'')+(run.mode==='daily'?'Daily best':'Practice best')
+  $('#best').textContent=best[run.mode]?distanceLabel(best[run.mode]):'—'
+}
+function updateClock(){
+  const now=Date.now(),second=Math.floor(now/1000)
+  if(second===shownSecond)return
+  shownSecond=second
+  const today=day()
+  if(shownDay!==today){
+    shownDay=today
+    readStats()
+    updateRecords()
+  }
+  const fresh=run.mode==='daily'&&run.seed!==today
+  $('#untilReset').textContent=fresh?'Ready!':countdown(now)
+  daily.textContent=fresh?'New Daily':'Daily'
+}
 function save(){
+  if(run.log.length===rounds){
+    readStats()
+    const previous=records(stats,day())[run.mode]
+    run.newRecord=previous>0&&sum()>previous
+    remember(run)
+  }
   if(run.mode!=='daily')return
   cache=run
-  try{localStorage.setItem(storeKey,JSON.stringify({date:run.seed,log:run.log,tiers:run.tiers}))}catch{}
+  try{localStorage.setItem(storeKey,JSON.stringify({date:run.seed,ids:run.questions.map(q=>q.id),archived:run.questions.map(q=>!!q.archived),log:run.log,tiers:run.tiers}))}catch{}
 }
 const practiceKey='mapledive:practice-pool'
 let historyIds=[]
@@ -58,12 +113,20 @@ function start(mode){
       const saved=JSON.parse(localStorage.getItem(storeKey))
       if(saved?.date===seed&&saved.log?.length)run.tiers=saved.tiers||{}
       if(saved?.date===seed)for(const r of saved.log.slice(0,rounds)){
-        const result=r.name?judge(run.questions[run.log.length],r.name,run.log,score):pass()
+        const i=run.log.length
+        const q=run.questions[i]
+        // Preserve the exact question and scoring of already answered rounds.
+        if(q.legacy&&(!saved.ids||saved.ids[i]===q.legacy.id))run.questions[i]=q.legacy
+        if(!saved.ids||saved.archived?.[i])run.questions[i]={...run.questions[i],archived:true}
+        const result=r.name?judge(run.questions[i],r.name,run.log,score):pass()
         if(result.error)break
         run.log.push(result)
       }
     }catch{}
   }
+  if(isDaily&&run.log.length===rounds)remember(run)
+  shownSecond=-1
+  updateClock()
   daily.setAttribute('aria-pressed',isDaily)
   practice.setAttribute('aria-pressed',!isDaily)
   depth=sum()
@@ -81,6 +144,7 @@ function updateDepth(){
   }
 }
 function tick(t){
+  if(!document.hidden)updateClock()
   if(sceneryOn&&!document.hidden&&lastFrame!=null){
     sceneryTime+=Math.min(64,t-lastFrame)*(reduce.matches ? 0.5 : 1)
   }
@@ -183,6 +247,8 @@ function note(error){
 }
 function refresh(){
   const n=run.log.length,done=n===rounds
+  $(done?'#finishRecords':'#playRecords').append(ribbon)
+  updateRecords()
   $('#game').hidden=done
   $('#results').hidden=!done
   $('#hero').hidden=done
@@ -296,7 +362,6 @@ daily.onclick=async()=>{
 }
 practice.onclick=()=>{if(run.mode!=='practice'||run.log.length===rounds)start('practice')}
 $('#again').onclick=()=>start('practice')
-const byName=new Map(entries.map(e=>[e.name,e]))
 // Review the frozen scores as of the start of this round. Later picks were
 // still available then, and a top answer isn't necessarily tier five.
 const distanceLabel=m=>m.toLocaleString('en-US')+' m'
@@ -316,11 +381,10 @@ function answerList(list,items,chosen){
 let reviewing=-1
 function reviewRound(i){
   if(busy||run.log.length!==rounds||i<0||i>=rounds)return
-  const q=run.questions[i],pick=run.log[i],used=new Set(run.log.slice(0,i).map(a=>a.name))
+  const q=run.questions[i],pick=run.log[i]
   const groups=ranks.map(()=>[])
-  for(const name of q.answers){
-    if(used.has(name))continue
-    const tier=score(q,byName.get(name))
+  const available=roundTiers(q,run.log.slice(0,i),score)
+  for(const [name,tier] of available){
     groups[tier].push({name,tier})
   }
   const top=groups.findLastIndex(group=>group.length)
@@ -383,7 +447,7 @@ function reviewRound(i){
   $('#allPicks').hidden=!count
   $('#moreTitle').textContent='Other answers by rarity ('+count+')'
   $('#reviewNote').textContent=(hasStats(run.tiers,q)?'Community':'Provisional')+' scoring'+
-    (q.answers.some(name=>used.has(name))?' · Earlier picks excluded':'')
+    (available.size<q.answers.length?' · Earlier picks excluded':'')
   modal.scrollTop=0
 }
 modal.onkeydown=e=>{
@@ -449,7 +513,7 @@ const sourceLinks='<details><summary>Classic World references</summary><p>'+refe
   '<a href="https://meowdb.com/msclassic/'+path+'" target="_blank" rel="noopener">NiaDB · '+name+'</a>'
 ).join('<br>')+'</p></details>'
 $('#help').onclick=()=>{
-  show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a close spelling or the highlighted choice. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Rarity tiers</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Progress saves in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
+  show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. One in a Mesillion goes to a single answer, sometimes two for broad questions. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a clear match, a close spelling or the highlighted choice. Use the arrow keys to choose between matches. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Rarity tiers</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Finish all five rounds with at least one correct answer to earn a streak day. Missing a UTC day breaks the streak. Daily and Practice bests are separate and save in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
   if(endpoint){
     const info=document.createElement('p')
     info.textContent='Accepted picks help set rarity. A random daily code per question limits repeats. Daily counts set tiers after at least 100 picks. Practice is counted separately. Earlier tiers are estimates.'

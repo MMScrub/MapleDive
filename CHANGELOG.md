@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.4 — Wider questions and daily records
+
+- Revise 32 questions around single themes so every new prompt has at least ten distinct answers.
+- Limit One in a Mesillion to one answer, with a second possible for pools of 40 or more. Keep 1,400 m attainable in each new round, even when earlier answers are unavailable or community scoring leaves the top tier empty.
+- Include 52 reported box contents in Kerning PQ. Accept scroll shorthand and ask players to select a grade when several match.
+- Accept clear partial names on Enter and reduce unrelated short alias matches.
+- Show Daily streaks, separate personal bests and a countdown to midnight UTC.
+- Preserve completed rounds and isolate new prompt frequencies in the Worker catalog.
+
 ## 0.6.3 — Player menu
 
 - Remove Dev mode and its test controls. Keep Daily, Practice and Replay Descent.

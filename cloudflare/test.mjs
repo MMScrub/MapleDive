@@ -56,7 +56,7 @@ console.log('Passed Worker validation, deduplication, Practice separation, UTC s
 // Exercise the client against a local mock even in a release with tracking off.
 const client=readFileSync(new URL('../tracking.js',import.meta.url),'utf8')
   .replace("export const endpoint=''","export const endpoint='https://example.org'")
-  .replace('./engine.js?v=061',new URL('../engine.js',import.meta.url).href)
+  .replace('./engine.js?v=064',new URL('../engine.js',import.meta.url).href)
 const {record,endpoint,toggleTracking,getTiers}=await import('data:text/javascript;base64,'+Buffer.from(client).toString('base64'))
 const storage=new Map(),pending=[]
 globalThis.localStorage={getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}
@@ -84,7 +84,7 @@ const {fileURLToPath}=await import('node:url')
 const generated=execFileSync(process.execPath,[fileURLToPath(new URL('./bundle.mjs',import.meta.url))],{encoding:'utf8'})
 assert.ok(generated===readFileSync(new URL('./dashboard.mjs',import.meta.url),'utf8'),'Regenerate the Cloudflare dashboard module')
 const bundled=await import('data:text/javascript;base64,'+Buffer.from(generated+'\nexport {deck,questions}').toString('base64'))
-assert.deepEqual(bundled.questions,questions.map(({id,answers})=>({id,answers})))
+assert.deepEqual(bundled.questions,questions.map(({id,answers,legacy})=>legacy?{id,answers,legacy:{id:legacy.id}}:{id,answers}))
 for(let i=0;i<368;i++){
   const date=new Date(Date.UTC(2026,11,29+i)).toISOString().slice(0,10)
   assert.deepEqual(bundled.deck(date).map(q=>q.id),deck(date).map(q=>q.id))

@@ -121,7 +121,7 @@ ask('weapon30','Name a level 30 weapon from any class.', moreWeapons, warriorWea
 
 const stock = group('use','1Apple|2Egg|3Pet Food|2Orange|1Red Potion~Red Pot|2Meat|2Lemon|1Orange Potion~Orange Pot|1Blue Potion~Blue Pot|1White Potion~White Pot|2Return Scroll - Nearest Town~Nearest Town Scroll|3Return Scroll to Lith Harbor~Lith Harbor Scroll|3Speed Potion|3Subi Throwing Stars~Subi|2Warrior Potion|5Sky-blue Wooden Chair|3Arrows for Bows~Bow Arrows~Arrow for Bow|4Arrows for Crossbows~Crossbow Arrows~Arrow for Crossbow')
 ask('mina',"Name an item Mina sells in Lith Harbor at launch.",stock)
-group('use','5Lemona|5Shoes Speed Scroll: Intermediate~Scroll for Shoes for Speed 60%~Shoes Speed 60%~Shoes Speed Scroll 60%~Shoe Speed Scroll~Shoes Speed Scroll~Scroll for Shoes Speed~Shoes for Speed 60%')
+group('use','5Lemona|5Shoes Speed Scroll: Intermediate~Scroll for Shoes for Speed 60%~Shoes Speed 60%~Shoes Speed Scroll 60%~Shoes for Speed 60%')
 group('weapon','4Fork on a Stick|3Sword')
 group('armor','4White Undershirt')
 group('etc',"4Diamond Ore|4Amethyst Ore|5Omok Table|5Very Dry Branch|2Orange Mushroom Cap|3Bronze Ore|1Snail Shell|4Garnet Ore|2Tree Branch|4Emerald Ore|1Squishy Liquid|2Slime Bubble|4Orihalcon Ore|4Sapphire Ore|5Omok Piece: Slime~Slime Omok Piece|2Pig's Head|3Stiff Feather|2Leather|4Animal Fur Bundle|3Gold Ore|4Topaz Ore|2Pig's Ribbon|4Mithril Ore")
@@ -138,10 +138,10 @@ ask('drops-pig','Name a reported drop from Pig or Ribbon Pig.',drops.Pig,drops['
 // Classic community-confirmed upgrade scrolls only. Keep grades distinct.
 group('use',[
  '3Topwear HP Scroll: Intermediate~Topwear HP 60%~Topwear HP Scroll~Scroll for Topwear for HP 60%',
- '4Overall Armor DEF Scroll: Intermediate~Overall DEF 60%~Overall Armor DEF Scroll~Scroll for Overall Armor for DEF 60%',
+ '4Overall Armor DEF Scroll: Intermediate~Overall DEF 60%~Overall Armor DEF 60%~Scroll for Overall Armor for DEF 60%',
  '2Gloves Magic Attack Scroll: Intermediate~Gloves Magic Attack 60%~Scroll for Gloves for Magic Attack 60%~Gloves MA 60%~GMA 60%~Gloves for Magic Attack 60%~Gloves Magic Attack Scroll 60%',
  '5Gloves Magic Attack Scroll: Greater~Gloves Magic Attack 10%~Scroll for Gloves for Magic Attack 10%~Gloves MA 10%~GMA 10%~Gloves for Magic Attack 10%~Gloves Magic Attack Scroll 10%',
- '4Claw Attack Scroll: Greater~Claw Attack 10%~Claw ATT 10%~Claw Attack Scroll~Scroll for Claw for ATT 10%',
+ '4Claw Attack Scroll: Greater~Claw Attack 10%~Claw ATT 10%~Claw Attack Scroll 10%~Scroll for Claw for ATT 10%',
  '5Pet Equip Speed Scroll: Intermediate~Pet Speed 60%~Pet Equip Speed Scroll~Scroll for Pet Equip for Speed 60%'
 ].join('|'))
 group('etc','2Iron Ore|1Blue Snail Shell|1Red Snail Shell|3Silver Ore|4Opal Ore')
@@ -494,5 +494,115 @@ for(const [id,name] of Object.entries({
 })){
   const q=questions.find(q=>q.id===id)
   if(!q.answers.includes(name))throw new Error('Invalid deep pick: '+id)
+  q.deepPick=name
+}
+
+// Broader prompts reuse reviewed Classic lists. Read the original facts even
+// when a related question has already been widened. Keep deck slots stable,
+// but separate votes for questions with different eligibility rules.
+const facts=new Map(questions.map(q=>[q.id,q]))
+const names=id=>facts.get(id).answers
+// For a narrow topic without enough verified answers, replace the entire
+// slot. Keep the previous prompt for review of already played Daily rounds.
+function replaceSlot(id,newId,prompt,list,deepPick){
+  const legacy=facts.get(id)
+  const answers=[...new Set(list)]
+  if(answers.length<10||answers.some(n=>!byName.has(n))||(deepPick&&!answers.includes(deepPick)))
+    throw new Error('Invalid answers in '+newId)
+  questions[questions.indexOf(legacy)]={id:newId,prompt,answers,legacy,deepPick}
+}
+function widen(id,prompt,...extra){
+  replaceSlot(id,id+'-wide',prompt,[...names(id),...extra.flat()],facts.get(id).deepPick)
+}
+const matching=(type,pattern)=>select(e=>e.kind===type&&pattern.test(e.name))
+widen('weak-Ice','You’re an Ice/Lightning Wizard. Name a monster weak to Ice or Lightning.',names('weak-Lightning'))
+widen('weak-Lightning','Name a monster weak to Fire or Lightning.',names('weak-Fire'))
+widen('field-fire','Name a monster that resists Fire or Ice.',encounters.ice)
+widen('field-lightning','Name a monster that resists Lightning or Ice.',encounters.ice)
+widen('field-projectile','Name a monster with a ranged attack. Magic and projectiles count.',encounters.magic)
+replaceSlot('hunt-ranged','hunt-name-s','Name a monster whose name starts with S.',matching('monster',/^S/))
+replaceSlot('field-magic','field-elemental','Name a monster with an elemental weakness.',Object.values(weak).flat())
+replaceSlot('boss-jump','hunt-resistant','Name a monster that resists at least one element. Immunity counts.',
+  [...encounters.ice,...encounters.fire,...encounters.lightning,...encounters.poison])
+replaceSlot('field-test','field-before-30','Before your second job, name a field monster below level 30.',[...early,...middle])
+replaceSlot('field-hollow','field-30-up','Name a level 30 or higher monster.',[...advanced,...names('danger')])
+replaceSlot('route-subway','hunt-one-word','Name a monster with a one-word name.',matching('monster',/^[A-Za-z]+$/))
+widen('route','Name a stop on the walk from Sleepywood to Ant Tunnel Park. Both ends count.',route,'Sleepywood')
+replaceSlot('route-florina','route-tunnels','Name a map with “Tunnel” in its name.',matching('map',/Tunnel/))
+widen('route-passage','Name a map in the Passage region. Both Shallow and Deep Passage count. Exclude PQ instances.',names('route-shallow'))
+const inTown=town=>[...services[town],...select(e=>e.town===town)]
+replaceSlot('npc-passages','npc-sleepywood','Name an NPC in Sleepywood. The hotel and sauna count.',inTown('Sleepywood'))
+replaceSlot('npc-sleepy','npc-lith','You just stepped off the ship. Name an NPC in Lith Harbor, including shops.',inTown('Lith Harbor'))
+replaceSlot('npc-services','npc-mister','Name an NPC whose name starts with “Mr.”',matching('npc',/^Mr\./),'Mr. Pickall')
+replaceSlot('npc-instructors','route-second','Name a map ending in the Roman numeral II. Typing 2 works too.',matching('map',/ II$/))
+replaceSlot('npc-park','npc-four','Name an NPC with a four-letter name.',matching('npc',/^[A-Za-z]{4}$/))
+replaceSlot('npc-makeover','npc-traders','Name a shopkeeper in one of Victoria’s six main towns.',
+  names('merchant').filter(n=>['npc-Henesys','npc-Kerning','npc-Ellinia','npc-Perion','npc-sleepy'].some(id=>names(id).includes(n))))
+for(const path of ['Ice-Lightning','Fire-Poison']){
+  widen('skills-job-'+path,'Name a first or second job skill '+(path==='Ice-Lightning'?'an Ice/Lightning':'a Fire/Poison')+' Wizard can use.',
+    select(e=>e.branch==='Magician'&&e.job===1))
+}
+widen('skills-job-Cleric','Name a second job skill from the Magician branch.',select(e=>e.branch==='Magician'&&e.job===2))
+widen('skills-job-Assassin','Name a second job skill from the Thief branch.',secondJobs.Bandit)
+replaceSlot('skills-job-Bandit','skills-bowman-second','Name a second job skill from the Bowman branch.',
+  select(e=>e.branch==='Bowman'&&e.job===2))
+widen('materials-ore','Name an ore dropped by Snail, Blue Snail, Red Snail, Slime, Stump, Pig or Ribbon Pig.',
+  [...names('drops-early'),...names('drops-pig')].filter(n=>n.endsWith(' Ore')))
+// Classic Companion's Magic Box. Reuse canonical items across shops and drops.
+group('material','4Black Crystal Ore|3Adamantium Ore|4Aquamarine Ore')
+group('use','2Elixir|4Black Sack|4Black Sack: Mano~Mano Sack|5Black Sack: Stumpy~Stumpy Sack')
+group('gear','3Brown Bamboo Hat|4Green Bamboo Hat|3Blue Bamboo Hat')
+group('reward','5Lakelis Statue')
+byName.get('Blue Potion').aliases.push('Blue Potion (Alt)')
+byName.get("Companion's Magic Box").aliases.push('KPQ Box','Kerning PQ Box','Companion Magic Box')
+const boxScrolls=[]
+function boxScroll(slot,stat,grade='Greater'){
+  const pct=grade==='Greater'?'10%':'60%'
+  const base=slot+' '+stat
+  const name=base+' Scroll: '+grade
+  const aliases=[base+' '+pct,base+' Scroll '+pct,grade+' '+base+' Scroll','Scroll for '+slot+' for '+stat+' '+pct]
+  // Only attach ungraded shorthand where it identifies a single scroll.
+  if(!byName.has(base+' Scroll: Lesser')&&!byName.has(base+' Scroll: Intermediate')){
+    aliases.push(base,base+' Scroll','Scroll for '+slot+' for '+stat)
+    if(slot==='Overall Armor')aliases.push('Overall '+stat,'Overall '+stat+' Scroll','Overall '+stat+' '+pct,'OA '+stat,'OA '+stat+' '+pct)
+  }
+  if(slot==='Overall Armor'&&stat==='DEF')aliases.push('Overall DEF 10%')
+  group('use',(stat==='INT'&&slot==='Overall Armor'?'2':'4')+name+'~'+aliases.join('~'))
+  boxScrolls.push(name)
+}
+for(const stat of ['INT','DEX','LUK','STR','DEF'])boxScroll('Overall Armor',stat)
+for(const slot of ['Bottomwear','Topwear'])boxScroll(slot,'DEF')
+boxScroll('Hat','Accuracy')
+boxScroll('Shoes','Speed')
+boxScroll('Cape','DEX')
+for(const stat of ['INT','DEX','LUK','STR'])boxScroll('Earring',stat,'Intermediate')
+kpq.boxContents=[
+  ...['Black Crystal','Iron','Garnet','Gold','Topaz','Adamantium','Aquamarine','Bronze','Sapphire',
+    'Mithril','Orihalcon','Diamond','Amethyst','Silver','Emerald','Opal'].map(n=>n+' Ore'),
+  'Screw','Red Potion','Pure Water','Unagi','White Potion','Elixir','Blue Potion','Orange Potion','Speed Potion',
+  'Black Sack','Black Sack: Mano','Black Sack: Stumpy','Emerald Earrings','Brown Bamboo Hat','Sapphire Earrings',
+  'Green Bamboo Hat','Red Cross Earrings','Gold Earrings','Yellow Square','Blue Bamboo Hat','Star Earrings',
+  'Lakelis Statue',...boxScrolls
+]
+widen('kpq','Name a Kerning PQ NPC, monster or reward. Entrance NPCs and Companion’s Magic Box contents count.',kpq.boxContents)
+widen('drops-scroll','Name an upgrade scroll in Classic. Include the grade or rate if there are several.',
+  names('stock-tulcus'),names('stock-moth'),boxScrolls)
+if(!byName.has('Return Scroll to Sleepywood'))group('use','4Return Scroll to Sleepywood')
+widen('stock-shared','What can you buy at the 24 Hr Mobile Store in Ant Tunnel Park?',mobile)
+replaceSlot('stock-snacks','stock-sauna','What can you buy at the Sleepywood sauna?',sauna)
+widen('stock-silver','Name a piece of equipment you can buy in Lith Harbor. Silver and Natasha both count.',names('stock-natasha'))
+widen('stock-specialty','Name an item sold by at least one of the four grocers — Luna, Len the Fairy, Arturo or Dr. Faymus.',names('stock-staples'))
+
+// A top pick is specific to its prompt. It doesn't promote the same item
+// in every other question, or change the answer lists of archived rounds.
+for(const [id,name] of Object.entries({
+  'kpq-wide':'Lakelis Statue',twenties:'Fairy','npc-Perion':'Silas Irons',town:'Forgotten Hollow',job:'Page',
+  'skills-Magician':'Magic Armor','magic-weapon':'Thorns',
+  'materials-ore-wide':'Opal Ore','skills-job-Ice-Lightning-wide':'Slow',
+  'skills-job-Fire-Poison-wide':'Max MP Increase','skills-job-Cleric-wide':'Invincible',
+  'stock-sauna':'Return Scroll to Sleepywood','stock-shared-wide':'Salad'
+})){
+  const q=questions.find(q=>q.id===id)
+  if(!q?.answers.includes(name))throw new Error('Invalid top answer: '+id)
   q.deepPick=name
 }

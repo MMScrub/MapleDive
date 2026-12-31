@@ -44,6 +44,8 @@ function advance(n){
 for(const reduced of [true,false]){
   globalThis.matchMedia=q=>({matches:reduced&&q.includes('reduced-motion')})
   elements.clear()
+  const storage=new Map()
+  globalThis.localStorage={getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}
   for(const id of ["#logo","#world"])Object.assign(get(id),{getContext:()=>ctx,clientWidth:390,clientHeight:844})
   ready=false
   poses.length=sounds.length=0
@@ -94,6 +96,9 @@ for(const reduced of [true,false]){
     advance(180)
   }
   assert.equal(get('#log').children.length,5)
+  assert.equal(get('#streak').textContent,'1 day')
+  assert.equal(get('#best').textContent,choice.gain.toLocaleString('en-US')+' m')
+  assert.match(get('#untilReset').textContent,/^\d{2}:\d{2}:\d{2}$/)
   let copied
   Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{copied=text}}})
   await get('#copy').onclick()
@@ -131,6 +136,9 @@ for(const reduced of [true,false]){
     assert.equal(get('#results').hidden,false)
     assert.equal(get('#total').textContent,'7,000 m')
     assert.equal(get('#finishZone').textContent,'Cave of Pianus')
+    assert.equal(get('#best').textContent,'7,000 m')
+    assert.equal(get('#streak').textContent,'1 day')
+    assert.deepEqual(JSON.parse(storage.get('mapledive:records:1')),{daily:{[day()]:choice.gain},practice:7000})
   }
   for(const q of practiceDraw('0.001',practiceDraw('0.2',[]).history).batch){
     const result=q.answers.map(name=>judge(q,name,picks)).find(row=>row.tier===5)
