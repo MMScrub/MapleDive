@@ -38,7 +38,7 @@ const weak = {
   Holy: ['Zombie Mushroom','Jr. Wraith','Zombie Lupin','Skeledog','Mummydog','Shade','Wraith','Malady','Zombie Mushmom','Rotten Mushroom','Skeleton Soldier','Dark Stone Golem','Sporewood','Rotten Mushmom','Officer Skeleton','Commander Skeleton','Jr. Balrog'],
   Ice: ['Fire Boar','Copper Drake','Duskmander','Red Drake','Tauromacis','Taurospear']
 }
-ask('victoria','Name a monster on Victoria Island, including party quests.', early, middle, advanced, deep, ['King Slime','Darkwood',"Darkwood's Clone",'Moon Bunny'])
+ask('victoria','Name a Victoria Island monster, including creatures from past party quest events.', early, middle, advanced, deep, ['King Slime','Darkwood',"Darkwood's Clone",'Moon Bunny'])
 ask('starter','Name a field monster below level 20.', early)
 ask('twenties','Name a level 20–29 field monster.', middle)
 ask('training','Name a level 30–49 field monster.', advanced)
@@ -107,6 +107,7 @@ ask('first-skill','Name a first job skill from any class.', select(e => e.job ==
 ask('second-skill','Name a second job skill from any class.', select(e => e.job === 2))
 
 const quests = group('quest', "3Stirge Phobia|4First Greeting with Jake, the Town Resident~First Greeting with Jake|3The Reason Behind the Mushroom Studies|2I Need to Find My Daughter 1~I Need to Find My Daughter|4I Need to Find My Daughter 2|4Make a Match Cards Set|2Mrs. Ming Ming's First Worry|3Mrs. Ming Ming's Second Worry|3Estelle's Request|4Estelle's Special Sauce|2Pia and the Blue Mushroom|2Luke the Security Guy|1The Old Snail|3Hero of the Story|2Snail Hunt|4What I Learned About Snails|3I Need Help on My Homework!|2How to Enjoy Mushrooms|4How to Enjoy Mushrooms Even More|4Axes in the North Forest|5Kindling for the Stewpot|4A Stew With a Kick|4Hot Off the Field|5The Filing Error|4Chief Stan's Signature|3Don Hwang's Request|2Shumi's Request|3Andre's Request|1I'm Bored 1~I'm Bored|3I'm Bored 2|2Alex's Request|3Talking to Stan|2Mother's Gold Watch|2Proof of Companionship|4Dr. Faymus's Request|3The Stump Horror Story|1Fixing Blackbull's House|2Searching for Fossils|4Delivering a Box of Fossils|4Research on Plant Fossils|4Research on Animal Fossils|4Transporting Drake's Skull|5Progress on Fossil Research|3Planting Trees|4The Smell Below")
+quests.push(...group('quest',"2Olaf's First Training|3Olaf's Second Training|4Phil's Call|3Teo's Weird Hobby|5Teo's Even Weirder Hobby"))
 ask('quest','Name a Victoria Island quest with a minimum level under 30.', quests)
 
 const lowMagic = group('weapon', "3Beginner's Wooden Wand|1Wooden Wand|3Hardwood Wand|3Metal Wand|2Ice Wand|1Wooden Staff|3Emerald Staff|3Sapphire Staff|4Old Wooden Staff|2Wizard Staff")
@@ -119,7 +120,7 @@ const moreWeapons = group('weapon','3Ryden|4Eagle Crow|4Lollipop|4Newspaper Swor
 ask('weapon30','Name a level 30 weapon from any class.', moreWeapons, warriorWeapons, ['Cass'], ['Mithril Wand','Reef Claw','Adamantium Guards','Mithril Guards','Steel Guards'])
 
 const stock = group('use','1Apple|2Egg|3Pet Food|2Orange|1Red Potion~Red Pot|2Meat|2Lemon|1Orange Potion~Orange Pot|1Blue Potion~Blue Pot|1White Potion~White Pot|2Return Scroll - Nearest Town~Nearest Town Scroll|3Return Scroll to Lith Harbor~Lith Harbor Scroll|3Speed Potion|3Subi Throwing Stars~Subi|2Warrior Potion|5Sky-blue Wooden Chair|3Arrows for Bows~Bow Arrows~Arrow for Bow|4Arrows for Crossbows~Crossbow Arrows~Arrow for Crossbow')
-ask('mina',"Name a USE item in Mina’s Lith Harbor launch stock.",stock)
+ask('mina',"Name an item Mina sells in Lith Harbor at launch.",stock)
 group('use','5Lemona|5Shoes Speed Scroll: Intermediate~Scroll for Shoes for Speed 60%~Shoes Speed 60%~Shoes Speed Scroll 60%~Shoe Speed Scroll~Shoes Speed Scroll~Scroll for Shoes Speed~Shoes for Speed 60%')
 group('weapon','4Fork on a Stick|3Sword')
 group('armor','4White Undershirt')
@@ -227,3 +228,271 @@ ask('materials-wand','Name a required ingredient used to craft a wand at craftin
 ask('drops-scroll','Name an upgrade scroll dropped by Pig, Blue Snail, Red Snail, Dark Stump, Bubbling or Raffle.',
  [...drops.Pig,...drops['Blue Snail'],...drops['Red Snail']].filter(name=>name.includes(' Scroll:')),
  ['Gloves Magic Attack Scroll: Greater','Gloves Magic Attack Scroll: Intermediate','Claw Attack Scroll: Greater','Pet Equip Speed Scroll: Intermediate'])
+
+// Broad Classic World challenges. Keep the dated deck and old vote indices stable.
+export const previousCount=questions.length
+const numerals=['','I','II','III','IV','V','VI','VII','VIII','IX']
+function challenge(id,prompt,kind,records){
+  const names=records.split('|').map(raw=>{
+    if(!/^[1-5]/.test(raw))return raw
+    const name=raw.slice(1).split('~')[0]
+    // Share the grade and old-style spellings across the two scroll dealers.
+    if(name.endsWith(' Scroll: Lesser')){
+      const base=name.split(' Scroll:')[0]
+      raw+='~'+base+' 100%~Lesser '+base+' Scroll'
+      const weapon=base.match(/^(.+?) (Magic Attack|Attack)$/)
+      if(weapon){
+        const [,type,stat]=weapon
+        raw+='~Scroll for '+type+' for '+stat+' 100%~'+type+' 100%'
+        raw+='~'+type+(stat==='Attack'?' ATT':' MA')+' 100%'
+      }
+    }
+    const suffix=name.split(' ').at(-1)
+    if(kind==='map'&&numerals.includes(suffix)){
+      const stem=name.slice(0,-suffix.length)
+      raw+='~'+stem+numerals.indexOf(suffix)
+    }
+    return group(kind,raw)[0]
+  })
+  ask(id,prompt,names)
+}
+
+challenge('gear-bow',"Name a bow in the Classic equipment list. Crossbows have their own category.",'gear',
+  "3Beginner's War Bow|1War Bow|2Composite Bow|2Hunter's Bow|3Battle Bow|Ryden|4Red Viper|3Vaulter 2000|5Magical Destruction Bow|1Olympus|3Asianic Bow|4Blue Hinkel|4Golden Hinkel|4Red Hinkel")
+
+challenge('gear-crossbow',"You picked Crossbowman. Name a crossbow.",'gear',
+  "1Crossbow|2Battle Crossbow|3Balanche|3Mountain Crossbow|Eagle Crow|4Heckler|5Silver Crow|3Rower|5Golden Crow|4Gross Jaeger")
+
+challenge('gear-stars',"Your Assassin needs a refill. Name a type of throwing star, including unusual projectiles.",'use',
+  "3Hwabi Throwing Stars~Hwabi|2Icicle|1Ilbi Throwing Stars~Ilbi|3Kumbi Throwing Stars~Kumbi|3Mokbi Throwing Stars~Mokbi|2Snowball|1Steely Throwing Knives~Steely|Subi Throwing Stars|2Tobi Throwing Stars~Tobi|4Wolbi Throwing Stars~Wolbi|5Wooden Top")
+
+challenge('gear-dagger',"A Bandit wants an upgrade. Name a dagger, even one that looks like something else.",'gear',
+  "Razor|2Fruit Knife|5Beginner's Triangular Zamadar|2Triangular Zamadar|3Field Dagger|4Triple-Tipped Zamadar|4Coconut Knife|4Stinger|3Iron Dagger|3Forked Dagger|Cass|Reef Claw|Halfmoon Zamadar|Gephart|Korean Fan|Bazlud|Plastic Bottle|Sai|Shinkita|Honorbound|Sworn Brother Dagger|Deadly Fin|Serpent’s Coil|Golden River|Kandine")
+
+challenge('gear-claw',"Name a claw for throwing stars. Include its color or metal when it has one.",'gear',
+  "3Beginner's Garnier|1Garnier|2Gold Titans|3Mithril Titans|5Steel Titans|4Adamantium Igor|4Bronze Igor|3Steel Igor|2Meba|Adamantium Guards|Mithril Guards|Steel Guards|Bronze Guardian|Dark Guardian|Silver Guardian|Adamantium Avarice|Blood Avarice|Dark Avarice|Steel Avarice|Blood Slain|Dark Slain|Sapphire Slain|Steel Slain|Blood Gigantic|Bronze Gigantic|Dark Gigantic|Sapphire Gigantic|Black Scarab|Blue Scarab|Brown Scarab|Green Scarab")
+
+challenge('gear-spear',"What could you use with Spear Mastery? Name a spear.",'gear',
+  "1Spear|Fork on a Stick|2Fish Spear|Forked Spear|3Nakamaki|3Zeco|3Bamboo Spear|5Heavenpiercer|4Serpent’s Tongue|2Holy Spear|4Redemption")
+
+challenge('gear-polearm',"Snowboards and mops count too. Name a level 10–70 polearm.",'gear',
+  "1Pole Arm|2Aqua Snowboard|4Iron Ball|3Studded Polearm|2Silver Snowboard|4Janitor's Mop|Mithril Pole Arm|3Axe Pole Arm|3Crescent Polearm|4Ascetic Path|5Indigo Mop|3White Mop|4Yellow Mop|2The Nine Dragons|5Skylar|4The Gold Dragon")
+
+challenge('gear-axe',"Your Fighter invested in Axe Mastery. Name an axe requiring level 10–70. Both sizes count.",'gear',
+  "2Double Axe|2Battle Axe|3Scythe|3Mithril Axe|Fireman's Axe|5Dankke|4Blue Counter|4Green Paint Brush|4Kaiser|3Buck|5Black Paint Brush|4Hawkhead|5Mikhail|2Metal Axe|2Iron Axe|3Pickaxe|2Two-Handed Axe|Blue Axe|4Niam|4Sabretooth|3Bardiche|5The Rising|4The Shining|3Chrono")
+
+challenge('gear-blunt',"Pages can get creative. Name a level 10–70 blunt weapon, one or two handed.",'gear',
+  "3Steel Pipe|Leather Purse|1Mace|3Red Brick|2Hammer|4Square Shovel|4Hard Briefcase|3Iron Mace|5Pointed Shovel|4Fusion Mace|2Pig Illustrated|2Plunger|Lollipop|War Hammer|4Blue Flowery Tube|3Heavy Hammer|5Jacker|5Purple Tube|4Iron Truncheon|5Red Flowery Tube|4Black Tube|3Knuckle Mace|2Frying Pan|3Emergency Rescue Tube|4Tamus|5Colorful Tube|4The Judgement~The Judgment|3Wooden Mallet|3Heavy Mace|4Square Hammer|4Monkey Wrench|Mithril Maul|4Sledgehammer|5Titan|3Spiked Mace|4Golden Mole|5The Blessing|5Gigantic Sledge")
+
+challenge('gear-one-sword',"Keep one hand free for a shield. Name a level 10–70 one-handed sword.",'gear',
+  "3Beginner's Long Sword|1Long Sword|5Pumpkin Basket|2Sabre|3Saw|2Machete|3Viking Sword|4Eloon|2Sky Blue Umbrella|Gladius|Newspaper Sword|4Cutlus|1Red Whip|3Traus|3Yellow Umbrella|2Bamboo Sword|4Beige Umbrella|2Hero's Gladius|5Jeweled Katar|4Green Umbrella|3Neocora|5Light Purple Umbrella|2Red Katana")
+
+challenge('gear-two-sword',"You put the shield away. Name a two-handed sword.",'gear',
+  "1Wooden Sword|3Wooden Baseball Bat|2Two-Handed Sword|2Broadsword|Aluminum Baseball Bat|Scimitar|3Lionheart|4Zard|3Blade of Harmony|5Lion's Fang|4Sparta|2Doombringer")
+
+challenge('gear-shield',"What goes in the shield slot? Wristguards count.",'gear',
+  "1Stolen Fence|1Pan Lid|2Wooden Buckler|2Steel Shield|3Mithril Buckler|5Jurgen Wristguard|2Mystic Shield|4Nimble Wristguard|4Seclusion Wristguard|3Red Triangular Shield|2Manhole Cover|4Red Cross Shield|3Battle Shield|1Esther Shield|4Adamantium Tower Shield|4Mithril Tower Shield|3Steel Tower Shield|2Skull Shield|5Adamantium Legend Shield|4Silver Legend Shield|5Wooden Legend Shield|4Gold Ancient Shield|4Silver Ancient Shield|4Steel Ancient Shield")
+
+challenge('gear-cape',"Dress up your character. Name a cape, including its color when it has one.",'gear',
+  "1Old Raggedy Cape|2Black Justice Cape|3Blue Justice Cape|2Red Justice Cape|3White Justice Cape|2Blue Icarus Cape|3Green Icarus Cape|3Yellow Icarus Cape|4Black Napoleon|3Blue Napoleon|4Green Napoleon|3Red Napoleon|4White Napoleon|3Black Magic Cape|3Blue Magic Cape|4Red Magic Cape|4White Magic Cape|4Black Gaia Cape|5Blue Gaia Cape|5Red Gaia Cape|5White Gaia Cape")
+
+challenge('gear-earring',"You found an earring scroll. Name a piece of equipment for the earring slot.",'gear',
+  "2Amethyst Earrings|1Single Earring|3Weighted Earrings|4Yellow Square|4Gold Earrings|2Leaf Earrings|4Red Cross Earrings|5Faded Maple Leaf Earrings|3Emerald Earrings|2Lightning Earrings|2Star Earrings|4Cat's Eye|3Sapphire Earrings|1Blue Moon|4Firefly Earrings|5Pansy Earrings|3Red-Hearted Earrings|4Skull Earrings|4Crystal Flower Earrings|5Holy Cross Earrings|4Henesys Earrings|3Kerning City Earrings|4Pink-Flowered Earrings|5Gold Drop Earrings|5Metal Silver Earrings")
+
+challenge('gear-lv10',"Just hit level 10. Name a weapon with that exact level requirement.",'gear',
+  "Beginner's War Bow|War Bow|Crossbow|Beginner's Garnier|Garnier|Beginner's Triangular Zamadar|Triangular Zamadar|Spear|Pole Arm|Wooden Staff|Beginner's Wooden Wand|Wooden Wand|Double Axe|Steel Pipe|Beginner's Long Sword|Long Sword|Pumpkin Basket|Metal Axe|Wooden Mallet|Wooden Sword")
+
+challenge('gear-lv50',"Halfway to 100! Name a weapon that requires exactly level 50.",'gear',
+  "Olympus|Rower|Blood Slain|Dark Slain|Sapphire Slain|Steel Slain|Plastic Bottle|Sai|Shinkita|Serpent’s Tongue|The Nine Dragons|Cromi|Buck|Black Tube|Knuckle Mace|Jeweled Katar|The Rising|Golden Mole|Lion's Fang")
+
+challenge('gear-lv70',"Planning your level 70 build? Name a weapon that requires exactly level 70.",'gear',
+  "Blue Hinkel|Golden Hinkel|Red Hinkel|Gross Jaeger|Black Scarab|Blue Scarab|Brown Scarab|Green Scarab|Golden River|Kandine|Redemption|The Gold Dragon|Angel Wings|Mikhail|Colorful Tube|The Judgement|Red Katana|Chrono|Gigantic Sledge|Doombringer")
+
+challenge('stock-karl',"You forgot your weapon in Henesys. What can you buy from Karl?",'gear',
+  "War Bow|Composite Bow|Hunter's Bow|Battle Bow|Crossbow|Battle Crossbow|Balanche|Mountain Crossbow|Sword|Leather Purse|Red Brick|Hard Briefcase|Plunger")
+
+challenge('stock-flora',"Flora the Fairy sells more than magic gear. Name a weapon she sells in Ellinia.",'gear',
+  "Wooden Wand|Hardwood Wand|Metal Wand|Ice Wand|Sapphire Staff|Wooden Staff|Emerald Staff|Old Wooden Staff|Wizard Staff|Mace|Iron Mace|Fusion Mace|Sky Blue Umbrella")
+
+challenge('stock-river',"You have mesos to spend at River’s counter in Perion. Name a weapon or shield he stocks.",'gear',
+  "Long Sword|Sabre|Viking Sword|Machete|Eloon|Field Dagger|Coconut Knife|Iron Dagger|Battle Axe|Mithril Axe|Mace|Iron Mace|Fusion Mace|Wooden Sword|Two-Handed Sword|Broadsword|Metal Axe|Iron Axe|Two-Handed Axe|Wooden Mallet|Heavy Mace|Square Hammer|Spear|Fork on a Stick|Pole Arm|Iron Ball|Studded Polearm|Wooden Buckler|Mithril Buckler|Steel Shield|Red Triangular Shield")
+
+challenge('stock-manny',"You walk into Kerning’s Self-Defence Item Store. Name a weapon Cutthroat Manny sells.",'gear',
+  "Long Sword|Square Shovel|Triangular Zamadar|Field Dagger|Triple-Tipped Zamadar|Pointed Shovel|Coconut Knife|Stinger|Iron Dagger|Forked Dagger|Wooden Sword|Metal Axe|Wooden Mallet|Spear|Fork on a Stick|Pole Arm|Garnier|Steel Titans|Steel Igor|Meba")
+
+challenge('stock-valen',"You ran out of supplies on Florina Beach. What does Valen sell?",'use',
+  "Red Potion|Orange Potion|White Potion|Blue Potion|Apple|Egg|Fried Chicken|Meat|Hot Dog|Pizza|Hamburger|Hot Dog Supreme|Unagi|2Ice Cream Pop|Orange|Lemon|Salad|Pure Water|2Red Bean Sundae|Cake|5Watermelon|Pet Food|Arrows for Bows|Arrows for Crossbows|Subi Throwing Stars")
+
+challenge('stock-luma',"You made it to the Cave Fairy Store. Name an item Luma sells.",'use',
+  "Red Potion|Orange Potion|White Potion|Blue Potion|Lemon|Unagi|3Orange Juice|4Grape Juice|Return Scroll - Nearest Town|5Return Scroll to Forgotten Hollow~Forgotten Hollow Scroll|Arrows for Bows|Arrows for Crossbows|Subi Throwing Stars")
+
+challenge('stock-tulcus',"You found Tulcus on Warning Street. Which Lesser scroll could you buy?",'use',
+  "1Hat Accuracy Scroll: Lesser|2Hat HP Scroll: Lesser|3Hat MP Scroll: Lesser|3Topwear DEF Scroll: Lesser|3Overall Armor DEF Scroll: Lesser|5Bottomwear DEF Scroll: Lesser|4Shoes Evasion Scroll: Lesser|2Shield DEF Scroll: Lesser|4Cape Weapon Def. Scroll: Lesser|5Cape Magic Def. Scroll: Lesser|4Cape Accuracy Scroll: Lesser")
+
+challenge('stock-moth',"You want to upgrade a weapon. Name a Lesser scroll sold by El Moth.",'use',
+  "1One-Handed Sword Attack Scroll: Lesser|3One-Handed Axe Attack Scroll: Lesser|5One-Handed Blunt Weapon Attack Scroll: Lesser|2Dagger Attack Scroll: Lesser|1Wand Magic Attack Scroll: Lesser|1Staff Magic Attack Scroll: Lesser|3Two-handed Sword Attack Scroll: Lesser|4Two-handed Axe Attack Scroll: Lesser|5Two-handed Blunt Weapon Attack Scroll: Lesser|3Spear Attack Scroll: Lesser|2Polearm Attack Scroll: Lesser|3Bow Attack Scroll: Lesser|3Crossbow Attack Scroll: Lesser|1Claw Attack Scroll: Lesser")
+
+challenge('route-island',"Before boarding the ship to Victoria, name a map on Maple Island. Shops count.",'map',
+  "3A Split Road|4East Entrance to Mushroom Town|Mushroom Town|4Mushroom Town - West Entrance|4Mushroom Town Townstreet|2Snail Hunting Ground I|2Snail Hunting Ground II|2Snail Hunting Ground III|Southperry|5Southperry Armor Store|Amherst|4Amherst Department Store|4Amherst Townstreet|4Amherst Weapon Store|4Dangerous Forest|5Hunting Ground Middle of the Forest I|5Hunting Ground Middle of the Forest II|4In a Small Forest|2Mushroom Garden|4Snail Field of Flowers|4Snail Garden|3The Field East of Amherst|3The Field West of Amherst|5Tomato Field")
+
+challenge('route-warning',"You crossed into Warning Street. Name a map in that region.",'map',
+  "3Dangerous Croko I|4Dangerous Croko II|2Deep Valley I|3Deep Valley II|4Deep Valley III|2Henesys Dungeon Entrance|2Perion Dungeon Entrance|2The Burnt Land I|3The Burnt Land II|3The Burnt Land III|3The Burnt Land IV|4The Burnt Land V|5The Road to the Dungeon|3The Swamp of Despair I|4The Swamp of Despair II|5The Swamp of Despair III")
+
+challenge('route-shallow',"On the way to Forgotten Hollow, name a Shallow Passage map. Towns count, PQ instances don’t.",'map',
+  "3Cave Fairy Sanctuary|3Cave Fairy Store|4Forbidden Entrance|3Forgotten Dungeon Tunnel|2Forgotten Entrance I|3Forgotten Entrance II|4Forgotten Entrance III|Forgotten Hollow|2Primeval Forest I|3Primeval Forest II|4Primeval Forest III|5The End of Fleeting Light|5The Faded Canopy|4The Faded Threshold")
+
+challenge('route-dungeon',"From Sleepywood to the Sanctuary, name a map in the Dungeon region. The hotel counts.",'map',
+  "3Another Entrance|4Another Path|Ant Tunnel I|Ant Tunnel II|Ant Tunnel III|Ant Tunnel IV|Ant Tunnel Park|2Damp Forest|4Damp Tree-Forest|Dangerous Steam|Dark Cave|Deep Ant Tunnel I|Deep Ant Tunnel II|3Deep Forest|1Drake Hunting Ground|2Drake's Meal Table|5Hunting Ground in the Deep Forest I|4Hunting Ground in the Deep Forest II|3Regular Sauna|2Sanctuary Entrance I|3Sanctuary Entrance II|3Sanctuary Entrance III|4Sanctuary Entrance IV|2Sleepy Dungeon I|3Sleepy Dungeon II|3Sleepy Dungeon III|3Sleepy Dungeon IV|3Sleepy Dungeon V|Sleepywood|2Sleepywood Hotel|4Swampy Land in a Deep Forest|2The Cave of Evil Eye I|3The Cave of Evil Eye II|3The Cave of Evil Eye III|2The Cave of Evil Eye IV|1The Cursed Sanctuary|4The Grave of Mushmom|5The Tunnel That Lost Light I|5The Tunnel That Lost Light II|4VIP Sauna|3Wild Kargo's Area")
+
+challenge('route-hene',"You spot “Henesys” on the minimap. Name a Victoria Island map with Henesys in its name.",'map',
+  "4A Hill West of Henesys|4Forest West of Henesys|Henesys|3Henesys Department Store|3Henesys Hair Salon|1Henesys Hunting Ground I~HHG1|2Henesys Hunting Ground II~HHG2|3Henesys Hunting Ground III~HHG3|2Henesys Market|1Henesys Park|4Henesys Plastic Surgery|5Henesys Skin-Care|4Henesys Town Hall|5Henesys Townstreet|3Henesys Weapon Store|4The Forest East of Henesys|3The Hill East of Henesys|5The Rain-Forest East of Henesys|Henesys Dungeon Entrance")
+
+challenge('route-forest',"Lost in the woods! Name a Victoria Road map containing the word “Forest” or “Tree”.",'map',
+  "3Dungeon, Southern Forest I|3Dungeon, Southern Forest II|3Dungeon, Southern Forest III|3Dungeon, Southern Forest IV|Forest West of Henesys|5Kerning City Middle Forest I|5Kerning City Middle Forest II|5Kerning City Middle Forest III|4L Forest I|4L Forest II|4L Forest III|3Monkey Forest II|The Forest East of Henesys|2The Forest North of Ellinia|1The Forest of Wisdom|2The Forest South of Ellinia|The Rain-Forest East of Henesys|3The Tree That Grew I|4The Tree That Grew II|4The Tree That Grew III|5The Tree Tunnel At the Forest Up North|3Tree Dungeon, Forest Up North I|3Tree Dungeon, Forest Up North II|3Tree Dungeon, Forest Up North III|3Tree Dungeon, Forest Up North IV|4Tree Dungeon, Forest Up North IX|3Tree Dungeon, Forest Up North V|3Tree Dungeon, Forest Up North VI|3Tree Dungeon, Forest Up North VII|4Tree Dungeon, Forest Up North VIII|5Tree Dungeon, Monkey Forest I")
+
+challenge('route-indoors',"You duck into a shop. Name a Victoria Road map with Store, Shop or Pharmacy in its name.",'map',
+  "3Ellinia Department Store|2Ellinia Weapon Store|Henesys Department Store|Henesys Weapon Store|3Kerning City Pharmacy|4Kerning City Repair Shop|5Kerning City Self-Defence Item Store~Kerning City Self Defense Item Store|3Lith Harbor Armor Shop|4Lith Harbor Department Store|5Lith Harbor Weapon Shop|3Perion Department Store|2Perion Weapon Store")
+
+challenge('route-rock',"Climbing around Perion? Name a Victoria Road map with Rocky, Excavation or Remains in its name.",'map',
+  "2East Rocky Mountain I|2East Rocky Mountain II|2East Rocky Mountain III|2East Rocky Mountain IV|2East Rocky Mountain V|2East Rocky Mountain VI|2East Rocky Mountain VII|5Excavation Site Camp|3Excavation Site I|3Excavation Site II|3Excavation Site III|5Remains Cliff|4Remains Tomb I|4Remains Tomb II|4Remains Tomb III|4Remains Tomb IV|3Rocky Road I|3Rocky Road II|3Rocky Road III|2West Rocky Mountain I|2West Rocky Mountain II|2West Rocky Mountain III|2West Rocky Mountain IV")
+
+challenge('npc-island',"You’re still a beginner. Name an NPC on Maple Island, including the shops.",'npc',
+  "2Biggs|3Heena|2Lucas|3Nina|4Peter|2Pio|3Rain|1Roger|Sam|2Sen|2Sera|3Todd|4Lucy|4Pan|4Sid|1Shanks|5Bari|3Robin|5Yoona")
+
+challenge('npc-services',"Name a cab or storage NPC in Victoria’s six main towns. Henesys Park counts.",'npc',
+  "Regular Cab|VIP Cab|Mr. Hong|Mr. Kim|Mr. Lee|Mr. Oh|Mr. Park|Mr. Wang")
+
+challenge('npc-instructors',"Time for a job change. Name a first job master or a second job test instructor on Victoria Island.",'npc',
+  "Athena Pierce|Dances with Balrog|Grendel the Really Old|Dark Lord|3Bowman Job Instructor|4Magician Job Instructor|5Thief Job Instructor|3Warrior Job Instructor")
+
+challenge('npc-beach',"You took a day trip to Florina Beach or Lith Harbor. Name an NPC in either town, including shops.",'npc',
+  "2Beth|4KC|4Rael|3Riel|4Roel|5Pison|Valen|VIP Cab|Maple Administrator|Mina|Natasha|Silver|Olaf|Jane|John|Teo|Phil|Pason|Paul|Chef|Kirdan|Mr. Goldstein|Mr. Kim|Mariel|Inky")
+
+challenge('hunt-one-hit',"Your attack deals exactly 250 damage. Name a full-health field monster it can one-shot.",'monster',
+  "Snail|Blue Snail|Shroom|Red Snail|Stump|Slime|Pig|Orange Mushroom|Ribbon Pig|Dark Stump|Octopus|Green Mushroom")
+
+challenge('hunt-tank',"You hit for 5,000. Name a field monster or boss with more base HP than that. Normal forms only.",'monster',
+  "Mano|King Slime|Stumpy|Mushmom|Shade|King Clang|Darkwood|Zombie Mushmom|Stone Golem|Dark Stone Golem|Red Drake|Rotten Mushmom|Wild Kargo|Officer Skeleton|Tauromacis|Commander Skeleton|Taurospear|Jr. Balrog")
+
+challenge('hunt-xp',"Training without bonuses? Name a non-boss field monster worth at least 150 base EXP.",'monster',
+  "Myewood|Malady|Stone Golem|Rotten Mushroom|Skeleton Soldier|Dark Stone Golem|Sporewood|Red Drake|Wild Kargo|Officer Skeleton|Tauromacis|Commander Skeleton|Taurospear")
+
+challenge('hunt-range',"You keep seeing it everywhere. Name a monster whose normal form spawns on at least 15 maps.",'monster',
+  "Snail|Blue Snail|Shroom|Red Snail|Stump|Slime|Pig|Orange Mushroom|Ribbon Pig|Dark Stump|Green Mushroom|Axe Stump|Blue Mushroom|Jr. Necki|Horny Mushroom|Dark Axe Stump|Zombie Mushroom|Curse Eye|Lupin")
+
+challenge('hunt-dodge',"Your attacks keep missing. Name a monster or boss with 35+ Avoidability in its normal form.",'monster',
+  "Shade|King Clang|Zombie Mushmom|Red Drake|Rotten Mushmom|Wild Kargo|Officer Skeleton|Tauromacis|Commander Skeleton|Taurospear|Jr. Balrog")
+
+challenge('hunt-def',"Your sword has its work cut out. Name a non-boss with more physical than magic defense.",'monster',
+  "Stump|Slime|Dark Stump|Bubbling|Axe Stump|Jr. Necki|Horny Mushroom|Dark Axe Stump|Rocky Mask|Wild Boar|Iron Hog|Ligator|Fire Boar|Curse Eye|Jr. Wraith|Glowshroom|Raffle|Aqumander|Tortie|Rafflesia|Wraith|Croco|Myewood|Stone Golem|Rotten Mushroom|Sporewood|Wild Kargo|Tauromacis")
+
+challenge('hunt-magic',"Tough for a mage! Name a non-boss with more magic than physical defense.",'monster',
+  "Red Snail|Octopus|Green Mushroom|Stirge|Wooden Mask|Zombie Mushroom|Evil Eye|Fairy|Lupin|Cold Eye|Zombie Lupin|Echopus|Duskmander|Malady|Dark Stone Golem|Taurospear")
+
+challenge('build-small',"Name a first job skill with a max rank of 15. Ignore prerequisites.",'skill',
+  "Precise Strikes|Improved HP Recovery|Max HP Increase|Improved MP Recovery|Magic Guard|Max MP Increase|Critical Shot|The Eye of Amazon|Power Knockback|Keen Eyes|Nimble Body")
+
+challenge('build-big',"You saved 30 SP. Which second job skill takes all 30 to max from zero?",'skill',
+  "Rage|Final Attack: Sword|Final Attack: Axe|Final Attack: Blunt Weapon|Threaten|Final Attack: Polearm|Iron Will|Final Attack: Spear|Arrow Bomb|Final Attack: Bow|Iron Arrow|Final Attack: Crossbow|Cold Beam|Thunder Bolt|Fire Arrow|Poison Breath|Holy Arrow|Heal|Critical Throw|Drain|Savage Blow|Steal")
+
+challenge('build-shared',"Two different jobs, same skill. Name a skill on at least two second job tabs.",'skill',
+  "Sword Mastery|Rush|Sword Booster|Final Attack: Sword|Amazon's Judgement|Meditation|Teleport|MP Eater|Slow|Haste")
+
+challenge('build-weapons',"Name a second job Mastery or Booster skill. Specify the weapon.",'skill',
+  "Sword Mastery|Axe Mastery|Sword Booster|Axe Booster|Blunt Weapon Mastery|Blunt Weapon Booster|Polearm Mastery|Spear Mastery|Spear Booster|Polearm Booster|Bow Mastery|Bow Booster|Crossbow Mastery|Crossbow Booster|Claw Mastery|Claw Booster|Dagger Mastery|Dagger Booster")
+
+challenge('build-fighter',"You’re a Fighter now. Name a skill on your Warrior or Fighter tab.",'skill',
+  "Power Strike|Slash Blast|Precise Strikes|Improved HP Recovery|Max HP Increase|Iron Body|Sword Mastery|Rage|Rush|Axe Mastery|Sword Booster|Final Attack: Sword|Axe Booster|Final Attack: Axe")
+
+challenge('build-spear',"Name a skill a Spearman can spend SP on, including the first job tab.",'skill',
+  "Power Strike|Slash Blast|Precise Strikes|Improved HP Recovery|Max HP Increase|Iron Body|Polearm Mastery|Final Attack: Polearm|Rush|Iron Will|Spear Mastery|Spear Booster|Polearm Booster|Final Attack: Spear")
+
+challenge('build-hunter',"Your Hunter just leveled up. Name a skill on the Bowman or Hunter tab.",'skill',
+  "Arrow Blow|Critical Shot|The Eye of Amazon|Power Knockback|Focus|Double Shot|Bow Mastery|Arrow Bomb|Final Attack: Bow|Amazon's Judgement|Bow Booster|Soul Arrow: Bow")
+
+
+// Classic field trips and second job builds. Each list keeps canonical IDs.
+
+challenge('gear-30-hat',"Second job makeover! Name a hat that requires exactly level 30.",'gear',
+  "2Black Jester|3Blue Guise|3Blue Hawkeye|2Blue Jester|4Bronze Pride|4Brown Guise|3Brown Hawkeye|4Brown Jester|2Cap of Memories|4Dark Guise|3Dark Hawkeye|5Golden Pride|4Green Guise|4Green Hawkeye|4Green Jester|5Jousting Helmet|3Pink Jester|3Red Guise|3Red Hawkeye|4Steel Pride")
+
+challenge('gear-30-gloves',"You just hit 30. Name a pair of gloves with that exact level requirement.",'gear',
+  "2Black Lutia|2Black Marker|3Blue Lutia|3Bronze Missel|4Brown Marker|3Gold Sylvia|4Green Marker|5Orihalcon Missel|3Red Lutia|3Silver Sylvia|4Steel Missel|4Steel Sylvia")
+
+challenge('gear-30-shoes',"New boots for your second job. Name level 30 footwear from any class.",'gear',
+  "2Black Hunter Boots|2Black Magic Shoes|4Blood Battle Grieves|2Blue Hunter Boots|2Blue Magic Shoes|3Bronze Chain Boots|4Brown Hunter Boots|5Emerald Battle Grieves|3Gold Chain Boots|3Green Hunter Boots|4Iron Chain Boots|3Mithril Battle Grieves|3Red Hunter Boots|2Red Magic Shoes|4Silver Battle Grieves|4Silver Chain Boots|2White Magic Shoes")
+
+challenge('gear-30-overall',"One piece instead of a top and bottom. Name a level 30 overall.",'gear',
+  "2Black Dragon Robe|2Black Wizard Robe|4Blue Engrit|1Blue Sauna Robe|2Blue Wizard Robe|4Dark Engrit|3Green Wizard Robe|4Red Engrit|3Red Sauna Robe|2White Wizard Robe|5Yellow Engrit")
+
+challenge('gear-midnight',"Going for a dark look? Name any level 50 equipment starting with Black or Dark.",'gear',
+  "5Dark Shouldermail Pants|Black Napoleon|Dark Slain|4Dark Penance|4Dark Willow|2Black Maro|5Dark Golden Circlet|Black Tube|3Dark Calaf|3Dark Calas|4Dark Shouldermail")
+
+challenge('gear-starter-hands',"Before second job, what can you wear on your hands? Name gloves requiring level 10–25.",'gear',
+  "2Juno|1Work Gloves|3Basic Archer Gloves|3Black Duo|2Blue Duo|3Brown Duo|Lemona|4Steel Fingerless Gloves|2Black Cat Gloves|3Blue Diros|3Blue Morrican|4Bronze Mischief|5Dark Mischief|3Green Diros|3Green Morrican|4Mithril Mischief|4Purple Morrican|3Red Diros|4Blood Mesana|3Blue Savata|4Bronze Wolfskin|4Dark Mesana|4Dark Savata|3Dark Wolfskin|4Mithril Wolfskin|5Ocean Mesana|4Red Savata|2White Fingerless Gloves")
+
+challenge('stock-pan',"What can you buy from Pan in Southperry?",'gear',
+  "White Undershirt|3Grey T-Shirt~Gray T-Shirt|2Undershirt|4White Tube Top|3Yellow T-Shirt|3Green T-Shirt|3Red Striped Top|4Blue Jean Shorts~Blue Jeans Shorts|5Brown Cotton Shorts|3Red Miniskirt|4Indigo Miniskirt|2Leather Sandals|1Red Rubber Boots")
+
+challenge('stock-natasha',"What can you buy from Natasha in Lith Harbor Armor Shop?",'gear',
+  "3Brown Skullcap|2Red Headband|2Black Headband|3Green Headband|2Yellow Headband|2Blue Headband|3Black Swimming Cap|3Blue Swimming Cap|3Red Swimming Cap|2White Bandana|3Metal Gear|Blue One-lined T-Shirt|4Orange Sporty T-Shirt|3Pink Starry Shirt|5Red-Striped T-Shirt|3Jean Capris|4Grey Thick Sweat Pants~Gray Thick Sweat Pants|Red Rubber Boots|4Yellow Rubber Boots|3Blue Rubber Boots|Leather Sandals|4Bronze Aroa Boots|4Brown Aroa Boots|4Green Aroa Boots|5Blue Ankle-strap Sandals|5Red Ankle-strap Sandals|4Brown Ankle-strap Sandals")
+
+challenge('stock-silver',"What can you buy from Silver in Lith Harbor Weapon Shop?",'gear',
+  "Stolen Fence|Wooden Buckler|Sword|Long Sword|2Hand Axe|Double Axe|5Wooden Club|Steel Pipe|Fruit Knife")
+
+challenge('stock-staples',"Name an item sold by all four grocers — Luna, Len the Fairy, Arturo and Dr. Faymus.",'use',
+  "Red Potion|Orange Potion|White Potion|Blue Potion|Speed Potion|Apple|Meat|Orange|Lemon|Pet Food|4Black Dye|3White Dye|3Red Dye|5Yellow Dye|4Blue Dye|Return Scroll - Nearest Town|Arrows for Bows|Arrows for Crossbows|Subi Throwing Stars|Egg")
+
+challenge('stock-specialty',"Name a potion or scroll sold by some, but not all, of Luna, Len the Fairy, Arturo and Dr. Faymus.",'use',
+  "3Sniper Potion|2Dexterity Potion|4Return Scroll to Henesys~Henesys Scroll|2Magic Potion|5Return Scroll to Ellinia~Ellinia Scroll|Warrior Potion|4Return Scroll to Perion~Perion Scroll|4Return Scroll to Kerning City~Kerning City Scroll")
+
+challenge('stock-beach',"You missed the Ant Tunnel mobile store. What does Valen sell on Florina Beach that the mobile store doesn’t?",'use',
+  "Red Potion|Orange Potion|White Potion|Blue Potion|Apple|Egg|Meat|Ice Cream Pop|Orange|Lemon|Red Bean Sundae|Watermelon|Pet Food")
+
+challenge('npc-park',"Taking a break in Henesys Park or Market? Name an NPC or crafting station in either map.",'npc',
+  "Casey|Cloy|Jenny|Pia|Vicious|Mr. Lee|Leatherworking Station|Woodcrafting Station|Doofus")
+
+challenge('npc-passages',"Name an NPC or interactive object in Shallow Passage or Deep Passage, outside the PQ.",'npc',
+  "4Daniel the Scholar~Daniel|4Jaime the Explorer~Jaime|2Moss Firefly|3Myen|4Myra|2Zelya|Luma|Torin|5Cave Fairy's Storage~Cave Fairy Storage|4Bluebell Bud|5Fully Bloomed Bluebell|Nyroth|Sylka")
+
+challenge('npc-makeover',"Name someone at a Henesys or Kerning beauty shop, or inside Niora Hospital.",'npc',
+  "Dr. Feeble|Jane Doe|Natalie|Andre|Brittany|Denma the Owner|Don Giovanni|Ms. Tan")
+
+challenge('npc-counter',"Name an NPC inside a Victoria Road map with Store or Shop in its name.",'npc',
+  "Sophia|Arturo|Chris|Cutthroat Manny|Don Hwang|Flora the Fairy|Harry|Karl|Len the Fairy|Luna|Mina|Natasha|River|Sam|Serabi the Fairy|Silver")
+
+challenge('build-path-page',"Name a first or second job skill available to a Page.",'skill',
+  "Power Strike|Slash Blast|Precise Strikes|Improved HP Recovery|Max HP Increase|Iron Body|Blunt Weapon Mastery|Final Attack: Blunt Weapon|Rush|Threaten|Blunt Weapon Booster|Sword Mastery|Final Attack: Sword|Sword Booster")
+
+challenge('build-path-crossbowman',"Name a first or second job skill available to a Crossbowman.",'skill',
+  "Arrow Blow|Critical Shot|The Eye of Amazon|Power Knockback|Focus|Double Shot|Crossbow Mastery|Iron Arrow|Final Attack: Crossbow|Crossbow Booster|Soul Arrow: Crossbow|Amazon's Judgement")
+
+challenge('build-path-cleric',"Name a first or second job skill available to a Cleric.",'skill',
+  "Magic Claw|Improved MP Recovery|Magic Guard|Magic Armor|Max MP Increase|Energy Bolt|Holy Arrow|Teleport|Heal|Bless|Invincible|MP Eater")
+
+challenge('build-path-bandit',"Name a first or second job skill available to a Bandit.",'skill',
+  "Lucky Seven|Keen Eyes|Nimble Body|Disorder|Dark Sight|Double Stab|Dagger Mastery|Savage Blow|Haste|Steal|Nimble Recovery|Dagger Booster")
+
+challenge('build-path-assassin',"Name a first or second job skill available to an Assassin.",'skill',
+  "Lucky Seven|Keen Eyes|Nimble Body|Disorder|Dark Sight|Double Stab|Claw Mastery|Critical Throw|Haste|Critical Recovery|Claw Booster|Drain")
+
+challenge('build-path-wizard',"Name a first or second job skill available to a Wizard of either element path.",'skill',
+  "Magic Claw|Improved MP Recovery|Magic Guard|Magic Armor|Max MP Increase|Energy Bolt|Cold Beam|Meditation|Teleport|Thunder Bolt|MP Eater|Slow|Fire Arrow|Poison Breath")
+
+challenge('hunt-mixed',"Name a monster weak to one element and resistant to another. Immunity alone doesn’t count.",'monster',
+  "Fairy|Ligator|Fire Boar|Stumpy|Cold Eye|Raffle|Aqumander|Copper Drake|Rafflesia|Shade|Duskmander|Darkwood|Croco|Myewood|Malady|Rotten Mushroom|Dark Stone Golem|Sporewood|Red Drake|Rotten Mushmom|Tauromacis|Commander Skeleton|Taurospear")
+
+challenge('hunt-ranged',"Watch out from a distance! Name a monster with a Magic or Projectile attack tag.",'monster',
+  "Stumpy|Lupin|Zombie Lupin|Tortie|Myewood|Sporewood|Red Drake|Rotten Mushmom|Tauromacis|Taurospear|Jr. Balrog")
+// Provisional editorial picks for new lists without an existing top-tier answer.
+// Community scoring takes precedence as soon as the sample is large enough.
+for(const [id,name] of Object.entries({
+  'npc-park':'Leatherworking Station','build-path-cleric':'Invincible',
+  'build-path-wizard':'Slow','stock-flora':'Fusion Mace','stock-river':'Square Hammer',
+  'npc-services':'Mr. Lee','hunt-one-hit':'Shroom',
+  'hunt-range':'Dark Axe Stump','build-weapons':'Blunt Weapon Booster'
+})){
+  const q=questions.find(q=>q.id===id)
+  if(!q.answers.includes(name))throw new Error('Invalid deep pick: '+id)
+  q.deepPick=name
+}

@@ -4,6 +4,8 @@
 
 How far can you descend in five answers? Play the same **Daily** challenge as friends each UTC day or start a fresh **Practice** run. Type at least two characters to search the whole catalog. Tab fills the first suggestion. Enter submits the highlighted answer or corrects close spellings. Suggestions can include answers that do not fit the current prompt. Use a different name each round. A skip uses one round and earns no depth.
 
+The expanded pool has 132 prompts. Each new run opens with a monster and mixes four more topics in a different order — places and people, skills and jobs, equipment, and supplies or quests. Daily cycles through each topic before repeating its prompts. Practice remembers drawn question IDs in this browser and exhausts each topic before refilling it, even across reloads when storage is available.
+
 | Provisional tier | Beginner | Islander | Adventurer | Hidden Street | One in a Mesillion |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Depth gained | 350 m | 595 m | 840 m | 1,120 m | 1,400 m |

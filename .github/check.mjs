@@ -1,8 +1,48 @@
 import assert from 'node:assert/strict'
-import {questions} from '../data.js'
-import {deck, judge, shareText, search, rounds, zoneAt, zones} from '../engine.js'
+import {questions,previousCount} from '../data.js'
+import {deck, practiceDraw, judge, shareText, search, rounds, zoneAt, zones} from '../engine.js'
 
-assert.ok(questions.length >= 20)
+assert.ok(questions.length >= 132)
+assert.equal(new Set(questions.map(q=>q.prompt)).size,questions.length)
+for(const q of questions.slice(previousCount)){
+  assert.ok(q.answers.length>=8,q.id)
+  assert.ok(q.answers.some(a=>judge(q,a,[]).tier===5),q.id)
+}
+assert.deepEqual(deck('2026-12-30').map(q=>q.id),
+  ['danger','npc-Kerning','skills-job-Assassin','materials-ore','magic-weapon'])
+const lastSeen=new Map()
+let priorPractice=[]
+for(let i=0;i<365;i++){
+  const seed=new Date(Date.UTC(2026,11,31+i)).toISOString().slice(0,10)
+  const batch=deck(seed)
+  assert.equal(batch.length,5)
+  assert.deepEqual(batch,deck(seed,priorPractice))
+  assert.ok(batch.filter(q=>q.id.startsWith('stock-')).length<=1)
+  for(const {id} of batch){
+    assert.ok(!lastSeen.has(id)||i-lastSeen.get(id)>=25,id)
+    lastSeen.set(id,i)
+  }
+  const practice=deck(String(i),priorPractice)
+  assert.equal(practice.length,5)
+  assert.ok(practice.every(q=>!priorPractice.includes(q)))
+  priorPractice=practice
+}
+assert.equal(lastSeen.size,questions.length)
+let history=[],lastBatch=[]
+const practiced=new Set()
+for(let i=0;i<365;i++){
+  const next=practiceDraw(String(i),JSON.parse(JSON.stringify(history)))
+  assert.equal(next.batch.length,5)
+  for(const q of next.batch){
+    assert.ok(!lastBatch.includes(q))
+    if(i<25)assert.ok(!practiced.has(q.id))
+    practiced.add(q.id)
+  }
+  if(i===29)assert.equal(practiced.size,questions.length)
+  lastBatch=next.batch
+  history=next.history
+}
+console.log('Daily coverage and back-to-back Practice variety passed')
 assert.ok(questions.every(q=>!/niadb/i.test(q.prompt)))
 const scrolls=questions.find(q=>q.id==='drops-scroll')
 const suggestions=search('scroll').map(h=>h.entry.name)
@@ -37,6 +77,31 @@ for(let i=0;i<1000;i++){
 }
 assert.equal(seen.size,questions.length)
 for(const [id,yes,no] of [
+  ['stock-pan','Blue Jeans Shorts','Work Gloves'],
+  ['gear-midnight','Dark Slain','Blood Slain'],
+  ['stock-beach','Watermelon','Subi'],
+  ['stock-specialty','Magic Potion','Red Potion'],
+  ['build-path-page','Rush','Rage'],
+  ['hunt-mixed','Fire Boar','Jr. Balrog'],
+  ['gear-stars','Ilbi','Meba'],
+  ['gear-dagger','Reef Claw','Steel Guards'],
+  ['gear-lv50','Cromi','Evil Wings'],
+  ['gear-lv70','Doombringer','Cromi'],
+  ['route-hene','HHG1','Ellinia'],
+  ['route-forest','Tree Dungeon Forest Up North 9','The Burnt Land I'],
+  ['stock-tulcus','Hat HP 100%','Wand Magic Attack 100%'],
+  ['stock-moth','Claw 100%','Claw ATT 10%'],
+  ['stock-moth','Scroll for Wand for Magic Attack 100%','GMA 60%'],
+  ['stock-moth','Claw Attack 100%','Claw Attack 10%'],
+  ['npc-island','Shanks','Mina'],
+  ['quest',"Phil's Call",'Jake'],
+  ['hunt-one-hit','Dark Stump','Bubbling'],
+  ['hunt-tank','Wild Kargo','Sporewood'],
+  ['hunt-xp','Myewood','Croco'],
+  ['hunt-magic','Cold Eye','Fire Boar'],
+  ['build-big','Heal','Teleport'],
+  ['build-shared','Rush','Savage Blow'],
+  ['build-small','Magic Guard','Magic Claw'],
   ['drops-early','Topwear HP 60%','GMA 60%'],
   ['drops-early','Overall DEF 60%','Return Scroll - Nearest Town'],
   ['drops-pig','Shoes Speed Scroll 60%','Claw Attack 10%'],

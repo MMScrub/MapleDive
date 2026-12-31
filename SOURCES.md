@@ -57,3 +57,23 @@ The automated checks exercise all 57 prompts and 971 listed answer relationships
 Compared field levels, elemental tags, undead and attack tags with the Classic monster index above. Checked the level 30 and 30+ weapon lists against the item index, the five dedicated second-job lists against class pages and the wand materials against recipe pages. All seven scroll answers appear in the named monsters’ Classic summaries. For two drops outside those summaries, the Classic reports for [Stump](https://ms-classic.com/monsters/stump) and [Slime](https://ms-classic.com/monsters/slime) support Wooden Wand and Omok Piece: Slime respectively.
 
 Cross-checked quest names using the [quest tracker](https://meowdb.com/msclassic/quest-tracker/all), individual stages and NPC pages. Some names denote stages within a longer chain. Indexed excerpts do not establish every stage's minimum level or prerequisites. Keep the original town sources above for those requirements. This review does not certify every quest gate or every drop.
+
+## 0.6.0 Classic question expansion · December 30, 2026
+
+A second reviewer independently compared all 51 new answer sets with NiaDB's Classic World records. We use selected facts, original questions and editorial tiers. The browser does not request database pages at runtime.
+
+- **17 equipment prompts.** [Item index](https://meowdb.com/msclassic/item-db/all). Slot, weapon family and required level refer to Classic catalog entries. A listing is not a claim that a player can currently obtain or craft that item. Throwing stars include unconventional projectiles. Exact-level weapons exclude ammunition and count identical names once.
+- **8 shop prompts.** [NPC shop inventory](https://meowdb.com/msclassic/npc-shops) for Karl, Flora, River, Cutthroat Manny, Valen, Luma, Tulcus and El Moth. [Lesser scroll record](https://meowdb.com/msclassic/item-db/130) supports Lesser grade aliases. Mina’s older prompt now allows her Setup chair.
+- **8 map prompts and 4 NPC prompts.** [Map regions](https://meowdb.com/msclassic/maps/all) and [NPC listings](https://meowdb.com/msclassic/npcs/all). Distinguish Victoria Road from all of Victoria Island. Map titles accept Arabic numerals for Roman numerals. Shallow Passage excludes the numbered PQ instance. The first island includes shop interiors. The older Victoria question explicitly includes historical party events for [Moon Bunny](https://meowdb.com/msclassic/guides/moon-bunny-party-quest-guide).
+- **7 hunting prompts.** [Monster index](https://meowdb.com/msclassic/monsters). Use the standard damageable form for base HP, EXP, map count, Avoidability and defenses. Exclude tutorials, invincible clones, test and party quest variants. For King Clang use the main form. Equal defenses qualify for neither strict comparison.
+- **7 skill prompts.** [Class guide directory](https://meowdb.com/msclassic/skills) and the 14 first and second job class pages. Caps are the skill's own maximum rank. A skill shared by multiple second jobs must be on their second job tabs, not inherited.
+- **Legacy quest supplement.** [Quest tracker](https://meowdb.com/msclassic/quest-tracker/all) lists five level-eight quests for Olaf, Phil and Teo. Appended these without reordering any previous answers. Some older quest prerequisites and live drop reports still depend on the sources above.
+
+### Further 24 prompts
+
+An independent comparison with NiaDB Classic matched 345 additional answer relationships.
+
+- [Equipment](https://meowdb.com/msclassic/item-db/all) covers level 30 hats, gloves, shoes and overalls, early gloves, and level 50 Black or Dark gear.
+- [Shops](https://meowdb.com/msclassic/npc-shops) cover Pan, Natasha and Silver, supplies shared by four town grocers, potions and scrolls stocked by only some of them, and Valen’s stock minus the mobile store. The item index and shop spell Blue Jean Shorts differently. Both spellings work.
+- [NPCs](https://meowdb.com/msclassic/npcs/all) and [maps](https://meowdb.com/msclassic/maps/all) identify the park and market, the two Passages, cosmetic shops and hospital, and store interiors.
+- [Class guides](https://meowdb.com/msclassic/skills) supply six first and second job paths. [Monster attributes](https://meowdb.com/msclassic/monsters) supply the two combat prompts. The mixed element question excludes immunity alone.

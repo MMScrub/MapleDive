@@ -1,4 +1,5 @@
-export const endpoint='https://mapledive-counts.jacobxfoss.workers.dev'
+import {provisionalTier} from './engine.js?v=060'
+export const endpoint='https://mapledive-counts.mmscrub.workers.dev'
 const preference='mapledive:contribute'
 export function enabled(){
   try{return localStorage.getItem(preference)!=='off'}catch{return false}
@@ -21,7 +22,7 @@ export function hasStats(tiers,q){
   return Array.isArray(row)&&row.length===q.answers.length&&row.every(n=>Number.isInteger(n)&&n>=1&&n<=5)
 }
 export function rate(tiers,q,entry){
-  return hasStats(tiers,q)?tiers[q.id][q.answers.indexOf(entry.name)]:entry.tier
+  return hasStats(tiers,q)?tiers[q.id][q.answers.indexOf(entry.name)]:provisionalTier(q,entry)
 }
 export function record(mode,day,q,name){
   if(!endpoint||!enabled()||!name)return

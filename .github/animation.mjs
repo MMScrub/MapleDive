@@ -1,7 +1,7 @@
 // Drive the real answer form and canvas loop with deterministic frame times.
 // No browser dependencies or exposed debug state in the game.
 import assert from 'node:assert/strict'
-import {deck,day,judge} from '../engine.js'
+import {deck,day,judge,practiceDraw} from '../engine.js'
 const elements=new Map()
 let frame,ready=false,clock=0
 const poses=[],sounds=[],clouds=[]
@@ -57,7 +57,9 @@ for(const reduced of [true,false]){
     assert.equal(new Set(clouds).size>1,moving,label+' reduced='+reduced)
   }
   checkSky('Daily',true)
-  get('#practice').onclick()
+  const random=Math.random
+  Math.random=()=>.2
+  try{get('#practice').onclick()}finally{Math.random=random}
   checkSky('Practice',true)
   get('dialog').showModal=()=>{}
   get('#help').onclick()
@@ -122,8 +124,7 @@ for(const reduced of [true,false]){
 
   // This practice deck has five distinct top-tier answers. Exercise actual
   // submissions and replay so a working preview cannot hide a broken finish.
-  const random=Math.random
-  Math.random=()=>.018
+  Math.random=()=>.001
   try{get('#practice').onclick()}finally{Math.random=random}
   const picks=[]
   function finishPortal(){
@@ -137,7 +138,7 @@ for(const reduced of [true,false]){
     assert.equal(get('#results').hidden,false)
     assert.equal(get('#total').textContent,'7,000 m deep · Deep Sea Dungeon')
   }
-  for(const q of deck('0.018')){
+  for(const q of practiceDraw('0.001',practiceDraw('0.2',[]).history).batch){
     const result=q.answers.map(name=>judge(q,name,picks)).find(row=>row.tier===5)
     picks.push(result)
     get('#answer').value=result.name

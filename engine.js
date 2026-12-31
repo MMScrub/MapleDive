@@ -1,4 +1,4 @@
-import {entries, questions, originalCount} from './data.js?v=056'
+import {entries, questions, originalCount, previousCount} from './data.js?v=060'
 export const zones=['Orbis','Orbis Tower','El Nath','Aqua Road','Deep Sea Dungeon']
 export const floors=[0,200,1040,3000,6000]
 export const zoneAt=m=>floors.findLastIndex(start=>m>=start)
@@ -6,17 +6,62 @@ export const ranks=['Pass','Beginner','Islander','Adventurer','Hidden Street','O
 export const meters=[0,350,595,840,1120,1400]
 export const rounds=5
 export const day=()=>new Date().toISOString().slice(0,10)
-export function deck(seed){
+export function deck(seed,previous=[],refill=()=>{}){
   let h=1779033703
   for(const c of seed) h=Math.imul(h^c.charCodeAt(0),3432918353)
-  const legacy=/^\d{4}-\d{2}-\d{2}$/.test(seed)&&seed<='2026-12-29'
-  const pool=legacy?questions.slice(0,originalCount):questions.slice()
+  const dated=/^\d{4}-\d{2}-\d{2}$/.test(seed)
+  if(!dated||seed>'2026-12-30'){
+    // The Worker bundles this function verbatim. Keep its helpers local.
+    const families=[
+      /^(victoria|starter|twenties|training|danger|boss|field-|hunt-|weak-|route-subway)/,
+      /^(npc-|merchant|town|route)/,
+      /^(job|skills-|first-skill|second-skill|build-)/,
+      /^(magic-weapon|weapon|gear-)/
+    ]
+    const buckets=Array.from({length:5},()=>[])
+    for(const q of questions){
+      const i=families.findIndex(rx=>rx.test(q.id))
+      buckets[i<0?4:i].push(q)
+    }
+    function shuffle(list,state){
+      for(let i=list.length-1;i>0;i--){
+        state=(Math.imul(state,1664525)+1013904223)>>>0
+        const j=Math.floor(state/4294967296*(i+1))
+        const temp=list[i]
+        list[i]=list[j]
+        list[j]=temp
+      }
+      return list
+    }
+    // Walk each fixed shuffled list once before repeating any of its prompts.
+    const dayIndex=dated?(Date.parse(seed)-Date.UTC(2026,11,31))/86400000:0
+    const seen=new Set(previous.map(q=>q.id))
+    const picks=buckets.map((list,i)=>{
+      if(dated)return shuffle(list,71983+i*177)[dayIndex%list.length]
+      h=(Math.imul(h,1664525)+1013904223)>>>0
+      const fresh=list.filter(q=>!seen.has(q.id))
+      // A topic refills only after every prompt in it has appeared.
+      if(!fresh.length)refill(list)
+      const choices=fresh.length?fresh:list.filter(q=>!previous.slice(-5).some(old=>old.id===q.id))
+      return choices[Math.floor(h/4294967296*choices.length)]
+    })
+    // A monster opens the dive. Mix up the other four topics each time.
+    return [picks[0],...shuffle(picks.slice(1),h)]
+  }
+  const pool=questions.slice(0,seed<='2026-12-29'?originalCount:previousCount)
   const groups=[/^(victoria|starter|twenties|training|danger|boss|field-|weak-)/,/^(npc-|merchant|town|route)/,/^(job|skills-|first-skill|second-skill)/,/^(magic-weapon|weapon|mina|drops-|etc|materials|stock-|kpq)/,/./]
   return groups.map(group=>{
     h=(Math.imul(h,1664525)+1013904223)>>>0
     const options=pool.filter(q=>group.test(q.id))
     return pool.splice(pool.indexOf(options[h%options.length]),1)[0]
   })
+}
+export function practiceDraw(seed,history){
+  const seen=history.map(id=>({id}))
+  const expired=new Set()
+  const batch=deck(seed,seen,list=>list.forEach(q=>expired.add(q.id)))
+  const ids=history.filter(id=>!expired.has(id))
+  return {batch,history:[...ids,...batch.map(q=>q.id)].slice(-questions.length)}
 }
 export const normalize=s=>s.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'')
 const index=entries.map(e=>({...e,keys:[e.name,...(e.aliases||[])].map(normalize)}))
@@ -55,10 +100,19 @@ export function search(value){
     }
     if(isFinite(cost))hits.push({entry,cost,prefix:entry.keys.some(k=>k.startsWith(key))})
   }
-  return hits.sort((a,b)=>a.cost-b.cost||Number(b.prefix)-Number(a.prefix)||a.entry.name.localeCompare(b.entry.name,'en')).slice(0,key.startsWith('scro')?12:4)
+  // Keep all drop scrolls discoverable when new vendor aliases also start
+  // with 'Scroll for'. This order is independent of the active question.
+  const generic=key.length>=4&&'scrollfor'.startsWith(key)
+  const lesser=hit=>Number(hit.entry.name.endsWith(' Scroll: Lesser'))
+  return hits.sort((a,b)=>a.cost-b.cost||Number(b.prefix)-Number(a.prefix)||
+    (generic?lesser(a)-lesser(b):0)||a.entry.name.localeCompare(b.entry.name,'en')
+  ).slice(0,key.startsWith('scro')?12:4)
 }
 // Future frequency models can resolve a versioned tier per (prompt, entry).
-export function judge(q,value,log,rate=(_q,e)=>e.tier){
+export function provisionalTier(q,entry){
+  return q.deepPick&&q.deepPick===entry.name?5:entry.tier
+}
+export function judge(q,value,log,rate=provisionalTier){
   const [hit,other]=search(value)
   if(!hit||hit.cost>3)return {error:'No match in this edition. Try another name.'}
   if(other?.cost===hit.cost&&other.prefix===hit.prefix)return {error:'Several matches. Press Tab to choose the first or use the arrow keys.'}

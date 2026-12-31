@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 — Classic question expansion
+
+- Add 75 prompts, 608 new searchable names and five more eligible low-level quests. Clarify Mina's inventory and historical event creatures.
+- Rotate five topics in Daily from December 31, 2026 UTC. Preserve the first two Daily decks. Remember Practice draws across sessions and refill each topic only after it runs out.
+- Add numeric map aliases, throwing star shorthand, and Lesser scroll search. Keep drop scrolls visible in generic search.
+- Move tracking to the project owner’s GitHub handle and update the Worker catalog.
+
 ## 0.5.10 — Rarity breakdown and portal celebration
 
 - Copy a numbered Daily or Practice result with depth, biome and rarity counts. Skip empty tiers and keep answers private.

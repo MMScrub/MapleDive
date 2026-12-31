@@ -41,6 +41,10 @@ assert.ok(hasStats(tiers,q))
 assert.equal(rate(tiers,q,{name:q.answers[0]}),1)
 assert.equal(rate(tiers,q,{name:q.answers[2]}),5)
 assert.equal(rate({},q,{tier:4}),4)
+const shop=questions.find(q=>q.id==='stock-flora')
+const deep={name:shop.deepPick,tier:4}
+assert.equal(rate({},shop,deep),5)
+assert.equal(rate({[shop.id]:shop.answers.map(()=>2)},shop,deep),2)
 assert.equal(ranks[3],'Adventurer')
 db.exec("UPDATE votes SET day=date('now','-1 day')")
 await worker.scheduled(null,{DB})
@@ -69,3 +73,16 @@ assert.equal(pending.length,3)
 assert.deepEqual((await Promise.all(pending)).map(r=>r.status),[200,204,204])
 assert.equal(db.prepare('SELECT count(*) AS n FROM votes').get().n,1)
 console.log('Passed client submission, repeat, opt-out and snapshot integration')
+
+// Check the exact single-module file used by the dashboard, not only source imports.
+const {execFileSync}=await import('node:child_process')
+const {fileURLToPath}=await import('node:url')
+const generated=execFileSync(process.execPath,[fileURLToPath(new URL('./bundle.mjs',import.meta.url))],{encoding:'utf8'})
+assert.ok(generated===readFileSync(new URL('./dashboard.mjs',import.meta.url),'utf8'),'Regenerate the Cloudflare dashboard module')
+const bundled=await import('data:text/javascript;base64,'+Buffer.from(generated+'\nexport {deck,questions}').toString('base64'))
+assert.deepEqual(bundled.questions,questions.map(({id,answers})=>({id,answers})))
+for(let i=0;i<368;i++){
+  const date=new Date(Date.UTC(2026,11,29+i)).toISOString().slice(0,10)
+  assert.deepEqual(bundled.deck(date).map(q=>q.id),deck(date).map(q=>q.id))
+}
+console.log('Verified dashboard catalog and 368 daily decks')

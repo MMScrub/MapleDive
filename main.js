@@ -1,5 +1,5 @@
-import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=056'
-import {deck,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=0510'
+import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=060'
+import {deck,practiceDraw,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=060'
 import {mountWorld,routeAt,atTime,journeyTime,victoryDuration} from './world.js?v=0510'
 import {paintLogo} from './sprites.js?v=054'
 
@@ -32,11 +32,23 @@ function save(){
   cache=run
   try{localStorage.setItem(storeKey,JSON.stringify({date:run.seed,log:run.log,tiers:run.tiers}))}catch{}
 }
+const practiceKey='mapledive:practice-pool'
+let historyIds=[]
+try{
+  const saved=JSON.parse(localStorage.getItem(practiceKey))
+  if(Array.isArray(saved))historyIds=saved.filter(id=>typeof id==='string').slice(-200)
+}catch{}
+function drawPractice(seed){
+  const next=practiceDraw(seed,historyIds)
+  historyIds=next.history
+  try{localStorage.setItem(practiceKey,JSON.stringify(historyIds))}catch{}
+  return next.batch
+}
 function start(mode){
   if(busy)return
   const isDaily=mode==='daily', seed=isDaily?day():String(Math.random())
   if(run?.mode===mode&&run.seed===seed)return
-  const questions=deck(seed)
+  const questions=isDaily?deck(seed):drawPractice(seed)
   const frozen=Object.fromEntries(questions.filter(q=>snapshotDay===day()&&hasStats(tiers,q)).map(q=>[q.id,tiers[q.id]]))
   run={seed,mode,questions,tiers:frozen,log:[]}
   if(isDaily){
