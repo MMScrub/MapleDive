@@ -117,7 +117,9 @@ for(const reduced of [true,false]){
   assert.equal(get('#ownGain').textContent,'0 m')
   get('#prevPick').onclick()
   assert.equal(get('#reviewBest').textContent,'You got the best score!')
+  get('#dialogScroll').scrollTop=240
   get('#nextPick').onclick()
+  assert.equal(get('#dialogScroll').scrollTop,0)
   assert.equal(get('#reviewRound').textContent,'Round 2 of 5')
 
   // This practice deck has five distinct top-tier answers. Exercise actual
@@ -134,6 +136,7 @@ for(const reduced of [true,false]){
     if(!reduced)assert.equal(get('#results').hidden,true)
     advance(40)
     assert.equal(get('#results').hidden,false)
+    assert.equal(get('#resultsScroll').scrollTop,0)
     assert.equal(get('#total').textContent,'7,000 m')
     assert.equal(get('#finishZone').textContent,'Cave of Pianus')
     assert.equal(get('#best').textContent,'7,000 m')
@@ -148,6 +151,7 @@ for(const reduced of [true,false]){
     if(picks.length<5)advance(900)
     else finishPortal()
   }
+  get('#resultsScroll').scrollTop=160
   get('#replay').onclick()
   finishPortal()
 }

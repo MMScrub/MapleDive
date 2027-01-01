@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.6 — Results and cursor
+
+- Scroll answers inside the frame and match the scrollbar to the wood trim.
+- Use the supplied Maple glove and pressed pose on mouse devices.
+
 ## 0.6.5 — Aqua Road
 
 - Use a pre-rendered water layer behind swimming fish in Daily, Practice and results. Keep the painted fish visible until the layer loads.

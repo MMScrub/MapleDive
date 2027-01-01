@@ -448,7 +448,7 @@ function reviewRound(i){
   $('#moreTitle').textContent='Other answers by rarity ('+count+')'
   $('#reviewNote').textContent=(hasStats(run.tiers,q)?'Community':'Provisional')+' scoring'+
     (available.size<q.answers.length?' · Earlier picks excluded':'')
-  modal.scrollTop=0
+  $('#dialogScroll').scrollTop=0
 }
 modal.onkeydown=e=>{
   if(reviewing<0||!['ArrowLeft','ArrowRight'].includes(e.key))return
@@ -466,7 +466,7 @@ function results(){
   const depth=sum(),zone=zoneAt(depth)
   const panel=$('#results')
   panel.dataset.zone=zone
-  panel.scrollTop=0
+  $('#resultsScroll').scrollTop=0
   $('#summary').textContent=depth===7000?'Portal reached!':run.mode==='daily'?'Daily dive complete':'Practice complete'
   $('#total').textContent=distanceLabel(depth)
   $('#finishZone').textContent=depth===7000?'Cave of Pianus':zones[zone]
@@ -501,6 +501,7 @@ $('#copy').onclick=async()=>{
 function show(html){
   $('article').innerHTML=html
   modal.showModal()
+  $('#dialogScroll').scrollTop=0
 }
 const references=[
   ['Monster traits and test variants','monsters'],['Town NPCs','npcs/all'],['Map regions','maps/all'],
