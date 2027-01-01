@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.9 — Blended scoring
+
+- Blend completed Daily picks with editorial tiers. Limit early changes to one tier and exclude Practice from rarity.
+- Explain answer sharing and scoring in Help.
+
 ## 0.6.8 — Results frame
 
 - Clip scrolling content at the inner orange trim on the scorecard and answer review.

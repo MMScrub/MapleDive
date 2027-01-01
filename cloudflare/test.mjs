@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
 import {readFileSync} from 'node:fs'
 import worker from './worker.mjs'
+import {baselines,blendTiers} from './baselines.mjs'
 import {day,deck,ranks} from '../engine.js'
 import {questions} from '../data.js'
 import {rate,hasStats} from '../tracking.js'
@@ -29,17 +30,28 @@ const rows=db.prepare('SELECT * FROM counts').all()
 assert.equal(rows.length,2)
 assert.ok(rows.every(r=>r.n===1&&r.answer===q.answers[0]))
 const snapshot=async()=> (await (await request('tiers')).json()).tiers
+assert.equal((await (await request('tiers')).json()).model,'blended-v1')
 assert.deepEqual(await snapshot(),{})
 const seed=db.prepare("INSERT INTO counts VALUES(date('now','-1 day'),?,?,?,?)")
 seed.run('practice',q.id,q.answers[1],1000)
-const threshold=Math.max(100,5*q.answers.length)
-seed.run('daily',q.id,q.answers[0],threshold-1)
+assert.equal(blendTiers([5,4],[9,0]),null)
+const base=[3,4,5,...Array(15).fill(2)]
+assert.deepEqual(blendTiers(base,[5,3,1,...Array(6).fill(1),...Array(9).fill(0)]),
+  [2,3,5,...Array(15).fill(2)])
+assert.equal(blendTiers([5,...base],[15,...base.map(()=>0)])[0],4)
+assert.equal(blendTiers([5,...base],[1000,...base.map(()=>0)])[0],2)
+assert.equal(blendTiers([1,...base],[0,1000,...base.slice(1).map(()=>0)])[0],4)
+for(const offset of ['0 days','-91 days']){
+  db.prepare("INSERT INTO counts VALUES(date('now',?),?,?,?,?)").run(offset,'daily',q.id,q.answers[2],500)
+}
+seed.run('daily',q.id,q.answers[0],9)
 assert.deepEqual(await snapshot(),{})
-seed.run('daily',q.id,q.answers[1],1)
+seed.run('daily',q.id,q.answers[1],6)
 const tiers=await snapshot()
 assert.ok(hasStats(tiers,q))
-assert.equal(rate(tiers,q,{name:q.answers[0]}),1)
-assert.equal(rate(tiers,q,{name:q.answers[2]}),5)
+const expected=blendTiers(baselines[q.id],q.answers.map((_,i)=>[9,6][i]||0))
+assert.deepEqual(tiers[q.id],expected)
+assert.equal(rate(tiers,q,{name:q.answers[2]}),baselines[q.id][2])
 assert.equal(rate({},q,{tier:4}),4)
 const shop=questions.find(q=>q.id==='stock-flora')
 const deep={name:shop.deepPick,tier:4}
@@ -84,6 +96,7 @@ const {fileURLToPath}=await import('node:url')
 const generated=execFileSync(process.execPath,[fileURLToPath(new URL('./bundle.mjs',import.meta.url))],{encoding:'utf8'})
 assert.ok(generated===readFileSync(new URL('./dashboard.mjs',import.meta.url),'utf8'),'Regenerate the Cloudflare dashboard module')
 const bundled=await import('data:text/javascript;base64,'+Buffer.from(generated+'\nexport {deck,questions}').toString('base64'))
+assert.deepEqual((await (await bundled.default.fetch(new Request('https://example.org/v1/tiers'),{DB})).json()).tiers,tiers)
 assert.deepEqual(bundled.questions,questions.map(({id,answers,legacy})=>legacy?{id,answers,legacy:{id:legacy.id}}:{id,answers}))
 for(let i=0;i<368;i++){
   const date=new Date(Date.UTC(2026,11,29+i)).toISOString().slice(0,10)

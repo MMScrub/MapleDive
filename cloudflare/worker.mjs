@@ -1,3 +1,4 @@
+import {baselines,blendTiers} from './baselines.mjs'
 import {questions} from '../data.js'
 import {deck} from '../engine.js'
 
@@ -22,15 +23,10 @@ async function snapshot(db,today){
   }
   const tiers={}
   for(const [id,counts] of totals){
-    const n=counts.reduce((sum,v)=>sum+v,0)
-    if(n<Math.max(100,5*counts.length))continue
-    // Popularity relative to an even split so small and broad pools are comparable.
-    tiers[id]=counts.map(count=>{
-      const ratio=(count+1)*counts.length/(n+counts.length)
-      return ratio>=2?1:ratio>=1?2:ratio>=.5?3:ratio>=.25?4:5
-    })
+    const blended=blendTiers(baselines[id],counts)
+    if(blended)tiers[id]=blended
   }
-  return Response.json({day:today,tiers},{headers:{...cors,'Cache-Control':'public, max-age=300'}})
+  return Response.json({day:today,model:'blended-v1',tiers},{headers:{...cors,'Cache-Control':'public, max-age=300'}})
 }
 export default {
   async fetch(request,env,ctx){
@@ -39,7 +35,7 @@ export default {
     const url=new URL(request.url),today=utc()
     if(request.method==='OPTIONS')return reply(204)
     if(request.method==='GET'&&url.pathname==='/v1/tiers'){
-      const key=new Request(url.origin+'/v1/tiers/'+today)
+      const key=new Request(url.origin+'/v1/tiers/blend1/'+today)
       const cache=Reflect.get(globalThis,'caches')?.default
       const hit=await cache?.match(key)
       if(hit)return hit

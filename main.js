@@ -25,7 +25,7 @@ let tiers=await getTiers(snapshotDay)
 const score=(q,e)=>rate(run.tiers,q,e)
 function scoringLabel(){
   const n=run.questions.filter(q=>hasStats(run.tiers,q)).length
-  return !n?'Provisional scoring':n===rounds?'Community scoring':'Mixed scoring'
+  return !n?'Provisional scoring':n===rounds?'Blended scoring':'Mixed scoring'
 }
 const storeKey='mapledive:01'
 const statsKey='mapledive:records:1'
@@ -244,7 +244,7 @@ function reward(a,p,progress){
   }
 }
 function note(error){
-  $('#note').textContent=error||'Rarer answers take you deeper · '+(hasStats(run.tiers,run.questions[run.log.length]||{})?'Community scoring':'Provisional scoring')
+  $('#note').textContent=error||'Rarer answers take you deeper · '+(hasStats(run.tiers,run.questions[run.log.length]||{})?'Blended scoring':'Provisional scoring')
   $('#note').classList.toggle('bad',!!error)
 }
 function refresh(){
@@ -448,7 +448,7 @@ function reviewRound(i){
   $('#allPicks').open=false
   $('#allPicks').hidden=!count
   $('#moreTitle').textContent='Other answers by rarity ('+count+')'
-  $('#reviewNote').textContent=(hasStats(run.tiers,q)?'Community':'Provisional')+' scoring'+
+  $('#reviewNote').textContent=(hasStats(run.tiers,q)?'Blended':'Provisional')+' scoring'+
     (available.size<q.answers.length?' · Earlier picks excluded':'')
   $('#dialogScroll').scrollTop=0
 }
@@ -519,13 +519,15 @@ $('#help').onclick=()=>{
   show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. One in a Mesillion goes to a single answer, sometimes two for broad questions. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a clear match, a close spelling or the highlighted choice. Use the arrow keys to choose between matches. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Rarity tiers</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Finish all five rounds with at least one correct answer to earn a streak day. Missing a UTC day breaks the streak. Daily and Practice bests are separate and save in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
   if(endpoint){
     const info=document.createElement('p')
-    info.textContent='Accepted picks help set rarity. A random daily code per question limits repeats. Daily counts set tiers after at least 100 picks. Practice is counted separately. Earlier tiers are estimates.'
+    info.textContent='Accepted picks help set rarity. A random daily code per question limits repeats. After 10 Daily picks on a question, previous days’ answers gradually influence its starting tiers. Small samples can only lower repeatedly popular picks by one tier. Practice never changes rarity.'
+    const privacy=document.createElement('p')
+    privacy.textContent='Sharing sends the matched answer ID, question, mode, date and a random daily ticket for that question. We count Daily and Practice separately. Typed guesses stay in your browser. You can turn off future sharing below.'
     const sharing=document.createElement('button')
     sharing.className='primary'
     function update(){sharing.textContent=enabled()?'Stop sharing answers':'Share accepted answers'}
     sharing.onclick=()=>{toggleTracking();update()}
     update()
-    $('article').append(info,sharing)
+    $('article').append(info,privacy,sharing)
   }
   const toggle=$('#scenery')
   function label(){
