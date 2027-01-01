@@ -1,3 +1,4 @@
+import {watchUpdates} from './updates.js?v=067'
 import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=064'
 import {records,withFinish,countdown,deck,practiceDraw,roundTiers,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=064'
 import {mountWorld,routeAt,atTime,victoryDuration} from './world.js?v=065'
@@ -104,6 +105,7 @@ function start(mode){
   if(busy)return
   const isDaily=mode==='daily', seed=isDaily?day():String(Math.random())
   if(run?.mode===mode&&run.seed===seed)return
+  if(run&&applyUpdate(mode))return
   const questions=isDaily?deck(seed):drawPractice(seed)
   const frozen=Object.fromEntries(questions.filter(q=>snapshotDay===day()&&hasStats(tiers,q)).map(q=>[q.id,tiers[q.id]]))
   run={seed,mode,questions,tiers:frozen,log:[]}
@@ -583,7 +585,15 @@ function cue(event,tier){
 }
 $('#sound').onclick=()=>{sound=!sound;icon();cue('accept',1)}
 icon()
-start('daily')
+const applyUpdate=watchUpdates(()=>run?.mode==='daily'&&!run.log.length&&!busy&&!modal.open&&
+  !input.value&&document.activeElement!==input)
+const resume=typeof location!=='undefined'&&new URL(location.href).searchParams.get('resume')==='practice'
+if(resume){
+  const url=new URL(location.href)
+  url.searchParams.delete('resume')
+  history.replaceState(history.state,'',url)
+}
+start(resume?'practice':'daily')
 requestAnimationFrame(tick)
 new ResizeObserver(([e])=>{
   if(e.target.offsetHeight)document.body.style.setProperty('--panel',e.target.offsetHeight+'px')

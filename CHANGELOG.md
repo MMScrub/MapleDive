@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.7 — Automatic updates
+
+- Check for new builds on return and every five minutes while visible. Keep active dives and results open until the player starts another dive.
+- Version scripts and styles on deployment and reuse unchanged images.
+
 ## 0.6.6 — Results and cursor
 
 - Scroll answers inside the frame and match the scrollbar to the wood trim.
