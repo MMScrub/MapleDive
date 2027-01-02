@@ -176,19 +176,34 @@ const questions=[
   ]
  },
  {
-  "id": "boss",
+  "id": "boss-hp",
   "answers": [
-   "King Slime",
    "Mano",
-   "Mushmom",
-   "Darkwood",
+   "King Slime",
    "Stumpy",
-   "King Clang",
+   "Mushmom",
    "Shade",
-   "Rotten Mushmom",
+   "King Clang",
+   "Darkwood",
    "Zombie Mushmom",
-   "Jr. Balrog"
-  ]
+   "Stone Golem",
+   "Dark Stone Golem",
+   "Red Drake",
+   "Rotten Mushmom",
+   "Wild Kargo",
+   "Officer Skeleton",
+   "Tauromacis",
+   "Commander Skeleton",
+   "Taurospear",
+   "Jr. Balrog",
+   "Myewood",
+   "Rotten Mushroom",
+   "Skeleton Soldier",
+   "Sporewood"
+  ],
+  "legacy": {
+   "id": "boss"
+  }
  },
  {
   "id": "weak-Lightning-wide",
@@ -292,7 +307,7 @@ const questions=[
   }
  },
  {
-  "id": "npc-Henesys",
+  "id": "npc-Henesys-classic",
   "answers": [
    "Rina",
    "Chief Stan",
@@ -333,11 +348,16 @@ const questions=[
    "Doorbell",
    "Mailbox",
    "Woodcrafting Station",
-   "Leatherworking Station"
-  ]
+   "Leatherworking Station",
+   "Anne",
+   "Utah"
+  ],
+  "legacy": {
+   "id": "npc-Henesys"
+  }
  },
  {
-  "id": "npc-Ellinia",
+  "id": "npc-Ellinia-classic",
   "answers": [
    "Francois",
    "Arwen the Fairy",
@@ -359,8 +379,13 @@ const questions=[
    "VIP Cab",
    "Arcane Station",
    "Woodcrafting Station",
-   "Sewing Machine"
-  ]
+   "Sewing Machine",
+   "Jon the Justicar",
+   "Sabrina the Scribe"
+  ],
+  "legacy": {
+   "id": "npc-Ellinia"
+  }
  },
  {
   "id": "npc-Perion",
@@ -460,10 +485,9 @@ const questions=[
   ]
  },
  {
-  "id": "npc-lith",
+  "id": "npc-lith-classic",
   "answers": [
    "VIP Cab",
-   "Maple Administrator",
    "Mina",
    "Natasha",
    "Silver",
@@ -486,7 +510,7 @@ const questions=[
   }
  },
  {
-  "id": "town",
+  "id": "town-shopping",
   "answers": [
    "Henesys",
    "Ellinia",
@@ -498,11 +522,30 @@ const questions=[
    "Amherst",
    "Southperry",
    "Mushroom Town",
-   "Forgotten Hollow"
-  ]
+   "Forgotten Hollow",
+   "Ellinia Department Store",
+   "Ellinia Weapon Store",
+   "Henesys Department Store",
+   "Henesys Weapon Store",
+   "Kerning City Pharmacy",
+   "Kerning City Repair Shop",
+   "Kerning City Self-Defence Item Store",
+   "Lith Harbor Armor Shop",
+   "Lith Harbor Department Store",
+   "Lith Harbor Weapon Shop",
+   "Perion Department Store",
+   "Perion Weapon Store",
+   "Southperry Armor Store",
+   "Amherst Department Store",
+   "Amherst Weapon Store",
+   "Cave Fairy Store"
+  ],
+  "legacy": {
+   "id": "town"
+  }
  },
  {
-  "id": "route-wide",
+  "id": "route-balrog",
   "answers": [
    "Ant Tunnel I",
    "Ant Tunnel II",
@@ -513,14 +556,28 @@ const questions=[
    "Deep Ant Tunnel I",
    "Deep Ant Tunnel II",
    "Ant Tunnel Park",
-   "Sleepywood"
+   "Sleepywood",
+   "Another Entrance",
+   "Another Path",
+   "Drake Hunting Ground",
+   "Sanctuary Entrance I",
+   "Sanctuary Entrance II",
+   "Sanctuary Entrance III",
+   "Sanctuary Entrance IV",
+   "The Cave of Evil Eye I",
+   "The Cave of Evil Eye II",
+   "The Cave of Evil Eye III",
+   "The Cave of Evil Eye IV",
+   "The Cursed Sanctuary",
+   "The Tunnel That Lost Light I",
+   "The Tunnel That Lost Light II"
   ],
   "legacy": {
    "id": "route"
   }
  },
  {
-  "id": "job",
+  "id": "job-advancement",
   "answers": [
    "Fighter",
    "Page",
@@ -531,8 +588,23 @@ const questions=[
    "Bandit",
    "Cleric",
    "Wizard (Ice/Lightning)",
-   "Wizard (Fire/Poison)"
-  ]
+   "Wizard (Fire/Poison)",
+   "Warrior",
+   "Magician",
+   "Bowman",
+   "Thief",
+   "Athena Pierce",
+   "Dances with Balrog",
+   "Grendel the Really Old",
+   "Dark Lord",
+   "Bowman Job Instructor",
+   "Magician Job Instructor",
+   "Thief Job Instructor",
+   "Warrior Job Instructor"
+  ],
+  "legacy": {
+   "id": "job"
+  }
  },
  {
   "id": "skills-Warrior",
@@ -896,10 +968,8 @@ const questions=[
   ]
  },
  {
-  "id": "drops-pig",
+  "id": "drops-pig-classic",
   "answers": [
-   "Arrows for Bows",
-   "Arrows for Crossbows",
    "Shoes Speed Scroll: Intermediate",
    "Pig's Head",
    "Stiff Feather",
@@ -912,10 +982,13 @@ const questions=[
    "Lemon",
    "Pig's Ribbon",
    "Mithril Ore"
-  ]
+  ],
+  "legacy": {
+   "id": "drops-pig"
+  }
  },
  {
-  "id": "drops-early",
+  "id": "drops-early-classic",
   "answers": [
    "Arrows for Bows",
    "Arrows for Crossbows",
@@ -925,8 +998,6 @@ const questions=[
    "Red Potion",
    "Orihalcon Ore",
    "Sapphire Ore",
-   "Lemona",
-   "Omok Piece: Slime",
    "White Undershirt",
    "Sword",
    "Snail Shell",
@@ -937,7 +1008,6 @@ const questions=[
    "Very Dry Branch",
    "Tree Branch",
    "Emerald Ore",
-   "Wooden Wand",
    "Iron Ore",
    "Blue Snail Shell",
    "Amethyst Ore",
@@ -948,11 +1018,14 @@ const questions=[
    "Silver Ore",
    "Opal Ore",
    "Overall Armor DEF Scroll: Intermediate",
-   "Leather Purse"
-  ]
+   "Leather Sandals"
+  ],
+  "legacy": {
+   "id": "drops-early"
+  }
  },
  {
-  "id": "etc",
+  "id": "etc-classic",
   "answers": [
    "Snail Shell",
    "Bronze Ore",
@@ -967,7 +1040,6 @@ const questions=[
    "Slime Bubble",
    "Orihalcon Ore",
    "Sapphire Ore",
-   "Omok Piece: Slime",
    "Pig's Head",
    "Stiff Feather",
    "Leather",
@@ -977,7 +1049,10 @@ const questions=[
    "Amethyst Ore",
    "Pig's Ribbon",
    "Mithril Ore"
-  ]
+  ],
+  "legacy": {
+   "id": "etc"
+  }
  },
  {
   "id": "materials-ore-wide",
@@ -1089,19 +1164,41 @@ const questions=[
   ]
  },
  {
-  "id": "field-ice",
+  "id": "field-temperature",
   "answers": [
+   "Darkwood",
+   "Stump",
+   "Dark Stump",
+   "Axe Stump",
+   "Ghost Stump",
+   "Dark Axe Stump",
    "Ligator",
-   "King Slime",
+   "Jr. Wraith",
+   "Stumpy",
    "Cold Eye",
+   "Mushmom",
    "Raffle",
-   "Aqumander",
    "Rafflesia",
-   "Drake",
    "Croco",
+   "Myewood",
+   "Sporewood",
+   "Rotten Mushmom",
+   "Fire Boar",
+   "Copper Drake",
+   "Duskmander",
+   "Red Drake",
+   "Tauromacis",
+   "Taurospear",
+   "King Slime",
+   "Aqumander",
+   "Drake",
    "Malady",
-   "Commander Skeleton"
-  ]
+   "Commander Skeleton",
+   "Dark Stone Golem"
+  ],
+  "legacy": {
+   "id": "field-ice"
+  }
  },
  {
   "id": "field-fire-wide",
@@ -1168,26 +1265,38 @@ const questions=[
   ]
  },
  {
-  "id": "field-projectile-wide",
+  "id": "field-mana",
   "answers": [
+   "Fairy",
+   "King Slime",
+   "Jr. Boogie",
    "Stumpy",
    "Lupin",
-   "Zombie Lupin",
+   "Mushmom",
+   "Copper Drake",
    "Tortie",
+   "Shade",
+   "Drake",
+   "King Clang",
+   "Darkwood",
    "Myewood",
+   "Zombie Mushmom",
+   "Stone Golem",
+   "Dark Stone Golem",
    "Sporewood",
    "Red Drake",
-   "Jr. Balrog",
    "Rotten Mushmom",
+   "Wild Kargo",
    "Tauromacis",
-   "Taurospear"
+   "Taurospear",
+   "Jr. Balrog"
   ],
   "legacy": {
    "id": "field-projectile"
   }
  },
  {
-  "id": "field-elemental",
+  "id": "field-elemental-classic",
   "answers": [
    "Slime",
    "Octopus",
@@ -1234,7 +1343,8 @@ const questions=[
    "Duskmander",
    "Red Drake",
    "Tauromacis",
-   "Taurospear"
+   "Taurospear",
+   "Fairy"
   ],
   "legacy": {
    "id": "field-magic"
@@ -1315,7 +1425,7 @@ const questions=[
   }
  },
  {
-  "id": "field-30-up",
+  "id": "field-level-30",
   "answers": [
    "Ligator",
    "Fire Boar",
@@ -1362,7 +1472,7 @@ const questions=[
    "Taurospear",
    "Jr. Balrog",
    "Darkwood",
-   "Darkwood's Clone"
+   "King Slime"
   ],
   "legacy": {
    "id": "field-hollow"
@@ -1529,7 +1639,7 @@ const questions=[
   }
  },
  {
-  "id": "skills-job-Assassin-wide",
+  "id": "skills-thief-bowman",
   "answers": [
    "Claw Mastery",
    "Critical Throw",
@@ -1541,15 +1651,7 @@ const questions=[
    "Dagger Booster",
    "Nimble Recovery",
    "Steal",
-   "Savage Blow"
-  ],
-  "legacy": {
-   "id": "skills-job-Assassin"
-  }
- },
- {
-  "id": "skills-bowman-second",
-  "answers": [
+   "Savage Blow",
    "Bow Mastery",
    "Amazon's Judgement",
    "Final Attack: Bow",
@@ -1561,6 +1663,44 @@ const questions=[
    "Crossbow Booster",
    "Soul Arrow: Crossbow",
    "Iron Arrow"
+  ],
+  "legacy": {
+   "id": "skills-job-Assassin"
+  }
+ },
+ {
+  "id": "skills-final-attack",
+  "answers": [
+   "Bow Mastery",
+   "Amazon's Judgement",
+   "Final Attack: Bow",
+   "Bow Booster",
+   "Soul Arrow: Bow",
+   "Arrow Bomb",
+   "Crossbow Mastery",
+   "Final Attack: Crossbow",
+   "Crossbow Booster",
+   "Soul Arrow: Crossbow",
+   "Iron Arrow",
+   "Sword Mastery",
+   "Axe Mastery",
+   "Final Attack: Sword",
+   "Final Attack: Axe",
+   "Sword Booster",
+   "Axe Booster",
+   "Rage",
+   "Rush",
+   "Blunt Weapon Mastery",
+   "Final Attack: Blunt Weapon",
+   "Blunt Weapon Booster",
+   "Threaten",
+   "Spear Mastery",
+   "Polearm Mastery",
+   "Final Attack: Spear",
+   "Final Attack: Polearm",
+   "Spear Booster",
+   "Polearm Booster",
+   "Iron Will"
   ],
   "legacy": {
    "id": "skills-job-Bandit"
@@ -1702,8 +1842,22 @@ const questions=[
   ]
  },
  {
-  "id": "gear-crossbow",
+  "id": "gear-archery",
   "answers": [
+   "Beginner's War Bow",
+   "War Bow",
+   "Composite Bow",
+   "Hunter's Bow",
+   "Battle Bow",
+   "Ryden",
+   "Red Viper",
+   "Vaulter 2000",
+   "Magical Destruction Bow",
+   "Olympus",
+   "Asianic Bow",
+   "Blue Hinkel",
+   "Golden Hinkel",
+   "Red Hinkel",
    "Crossbow",
    "Battle Crossbow",
    "Balanche",
@@ -1714,10 +1868,13 @@ const questions=[
    "Rower",
    "Golden Crow",
    "Gross Jaeger"
-  ]
+  ],
+  "legacy": {
+   "id": "gear-crossbow"
+  }
  },
  {
-  "id": "gear-stars",
+  "id": "gear-assassin-kit",
   "answers": [
    "Hwabi Throwing Stars",
    "Icicle",
@@ -1729,8 +1886,23 @@ const questions=[
    "Subi Throwing Stars",
    "Tobi Throwing Stars",
    "Wolbi Throwing Stars",
-   "Wooden Top"
-  ]
+   "Wooden Top",
+   "Beginner's Garnier",
+   "Garnier",
+   "Gold Titans",
+   "Mithril Titans",
+   "Steel Titans",
+   "Adamantium Igor",
+   "Bronze Igor",
+   "Steel Igor",
+   "Meba",
+   "Adamantium Guards",
+   "Mithril Guards",
+   "Steel Guards"
+  ],
+  "legacy": {
+   "id": "gear-stars"
+  }
  },
  {
   "id": "gear-dagger",
@@ -1799,7 +1971,7 @@ const questions=[
   ]
  },
  {
-  "id": "gear-spear",
+  "id": "gear-spearman",
   "answers": [
    "Spear",
    "Fork on a Stick",
@@ -1811,8 +1983,27 @@ const questions=[
    "Heavenpiercer",
    "Serpent’s Tongue",
    "Holy Spear",
-   "Redemption"
-  ]
+   "Redemption",
+   "Pole Arm",
+   "Aqua Snowboard",
+   "Iron Ball",
+   "Studded Polearm",
+   "Silver Snowboard",
+   "Janitor's Mop",
+   "Mithril Pole Arm",
+   "Axe Pole Arm",
+   "Crescent Polearm",
+   "Ascetic Path",
+   "Indigo Mop",
+   "White Mop",
+   "Yellow Mop",
+   "The Nine Dragons",
+   "Skylar",
+   "The Gold Dragon"
+  ],
+  "legacy": {
+   "id": "gear-spear"
+  }
  },
  {
   "id": "gear-polearm",
@@ -2257,7 +2448,7 @@ const questions=[
   ]
  },
  {
-  "id": "stock-tulcus",
+  "id": "stock-lesser",
   "answers": [
    "Hat Accuracy Scroll: Lesser",
    "Hat HP Scroll: Lesser",
@@ -2269,8 +2460,25 @@ const questions=[
    "Shield DEF Scroll: Lesser",
    "Cape Weapon Def. Scroll: Lesser",
    "Cape Magic Def. Scroll: Lesser",
-   "Cape Accuracy Scroll: Lesser"
-  ]
+   "Cape Accuracy Scroll: Lesser",
+   "One-Handed Sword Attack Scroll: Lesser",
+   "One-Handed Axe Attack Scroll: Lesser",
+   "One-Handed Blunt Weapon Attack Scroll: Lesser",
+   "Dagger Attack Scroll: Lesser",
+   "Wand Magic Attack Scroll: Lesser",
+   "Staff Magic Attack Scroll: Lesser",
+   "Two-handed Sword Attack Scroll: Lesser",
+   "Two-handed Axe Attack Scroll: Lesser",
+   "Two-handed Blunt Weapon Attack Scroll: Lesser",
+   "Spear Attack Scroll: Lesser",
+   "Polearm Attack Scroll: Lesser",
+   "Bow Attack Scroll: Lesser",
+   "Crossbow Attack Scroll: Lesser",
+   "Claw Attack Scroll: Lesser"
+  ],
+  "legacy": {
+   "id": "stock-tulcus"
+  }
  },
  {
   "id": "stock-moth",
@@ -2512,7 +2720,7 @@ const questions=[
   ]
  },
  {
-  "id": "npc-island",
+  "id": "npc-island-classic",
   "answers": [
    "Biggs",
    "Heena",
@@ -2532,11 +2740,16 @@ const questions=[
    "Shanks",
    "Bari",
    "Robin",
-   "Yoona"
-  ]
+   "Yoona",
+   "Mai",
+   "Maria"
+  ],
+  "legacy": {
+   "id": "npc-island"
+  }
  },
  {
-  "id": "npc-mister",
+  "id": "npc-letter-m",
   "answers": [
    "Mr. Lee",
    "Mr. Park",
@@ -2548,14 +2761,33 @@ const questions=[
    "Mr. Sweatbottom",
    "Mr. Wetbottom",
    "Mr. Goldstein",
-   "Mr. Kim"
+   "Mr. Kim",
+   "Magician Job Instructor",
+   "Mai",
+   "Manji",
+   "Maple Administrator",
+   "Mar the Fairy",
+   "Maria",
+   "Mariel",
+   "Maya",
+   "Mong from Kong",
+   "Moss Firefly",
+   "Mrs. Ming Ming",
+   "Myen",
+   "Myra",
+   "Mina",
+   "Mailbox",
+   "Mysterious Statue",
+   "Max",
+   "Mike",
+   "Ms. Tan"
   ],
   "legacy": {
    "id": "npc-services"
   }
  },
  {
-  "id": "route-second",
+  "id": "route-second-classic",
   "answers": [
    "Ant Tunnel II",
    "Deep Ant Tunnel II",
@@ -2586,14 +2818,23 @@ const questions=[
    "Excavation Site II",
    "Remains Tomb II",
    "Rocky Road II",
-   "West Rocky Mountain II"
+   "West Rocky Mountain II",
+   "Dangerous Valley II",
+   "Monkey Swamp II",
+   "Pig Park II",
+   "The Forest of Evil II",
+   "The Land of Wild Boar II",
+   "The Murky Swamp II",
+   "Tree Dungeon, Monkey Forest II",
+   "Golem's Temple II",
+   "Thicket Around the Beach II"
   ],
   "legacy": {
    "id": "npc-instructors"
   }
  },
  {
-  "id": "npc-beach",
+  "id": "npc-beach-classic",
   "answers": [
    "Beth",
    "KC",
@@ -2603,7 +2844,6 @@ const questions=[
    "Pison",
    "Valen",
    "VIP Cab",
-   "Maple Administrator",
    "Mina",
    "Natasha",
    "Silver",
@@ -2620,7 +2860,10 @@ const questions=[
    "Mr. Kim",
    "Mariel",
    "Inky"
-  ]
+  ],
+  "legacy": {
+   "id": "npc-beach"
+  }
  },
  {
   "id": "hunt-one-hit",
@@ -2705,7 +2948,7 @@ const questions=[
   ]
  },
  {
-  "id": "hunt-dodge",
+  "id": "hunt-miss",
   "answers": [
    "Shade",
    "King Clang",
@@ -2717,8 +2960,21 @@ const questions=[
    "Tauromacis",
    "Commander Skeleton",
    "Taurospear",
-   "Jr. Balrog"
-  ]
+   "Jr. Balrog",
+   "Wraith",
+   "Clang",
+   "Duskmander",
+   "Croco",
+   "Malady",
+   "Stone Golem",
+   "Rotten Mushroom",
+   "Skeleton Soldier",
+   "Dark Stone Golem",
+   "Sporewood"
+  ],
+  "legacy": {
+   "id": "hunt-dodge"
+  }
  },
  {
   "id": "hunt-def",
@@ -2775,20 +3031,35 @@ const questions=[
   ]
  },
  {
-  "id": "build-small",
+  "id": "build-passive",
   "answers": [
    "Precise Strikes",
    "Improved HP Recovery",
    "Max HP Increase",
    "Improved MP Recovery",
-   "Magic Guard",
    "Max MP Increase",
    "Critical Shot",
    "The Eye of Amazon",
-   "Power Knockback",
    "Keen Eyes",
-   "Nimble Body"
-  ]
+   "Nimble Body",
+   "Sword Mastery",
+   "Axe Mastery",
+   "Blunt Weapon Mastery",
+   "Polearm Mastery",
+   "Spear Mastery",
+   "Bow Mastery",
+   "Crossbow Mastery",
+   "Claw Mastery",
+   "Dagger Mastery",
+   "MP Eater",
+   "Amazon's Judgement",
+   "Critical Throw",
+   "Critical Recovery",
+   "Nimble Recovery"
+  ],
+  "legacy": {
+   "id": "build-small"
+  }
  },
  {
   "id": "build-big",
@@ -2818,19 +3089,39 @@ const questions=[
   ]
  },
  {
-  "id": "build-shared",
+  "id": "build-weapon-type",
   "answers": [
    "Sword Mastery",
-   "Rush",
+   "Axe Mastery",
    "Sword Booster",
+   "Axe Booster",
+   "Blunt Weapon Mastery",
+   "Blunt Weapon Booster",
+   "Polearm Mastery",
+   "Spear Mastery",
+   "Spear Booster",
+   "Polearm Booster",
+   "Bow Mastery",
+   "Bow Booster",
+   "Crossbow Mastery",
+   "Crossbow Booster",
+   "Claw Mastery",
+   "Claw Booster",
+   "Dagger Mastery",
+   "Dagger Booster",
    "Final Attack: Sword",
-   "Amazon's Judgement",
-   "Meditation",
-   "Teleport",
-   "MP Eater",
-   "Slow",
-   "Haste"
-  ]
+   "Final Attack: Axe",
+   "Final Attack: Blunt Weapon",
+   "Final Attack: Spear",
+   "Final Attack: Polearm",
+   "Final Attack: Bow",
+   "Soul Arrow: Bow",
+   "Final Attack: Crossbow",
+   "Soul Arrow: Crossbow"
+  ],
+  "legacy": {
+   "id": "build-shared"
+  }
  },
  {
   "id": "build-weapons",
@@ -2975,7 +3266,7 @@ const questions=[
   ]
  },
  {
-  "id": "gear-30-overall",
+  "id": "gear-early-overall",
   "answers": [
    "Black Dragon Robe",
    "Black Wizard Robe",
@@ -2987,11 +3278,28 @@ const questions=[
    "Red Engrit",
    "Red Sauna Robe",
    "White Wizard Robe",
-   "Yellow Engrit"
-  ]
+   "Yellow Engrit",
+   "Beige Plain Robe",
+   "Blue Plain Robe",
+   "Green Plain Robe",
+   "Steel Fitted Mail",
+   "Blue Kendo Robe",
+   "Red Kendo Robe",
+   "White Kendo Robe",
+   "Blue Doros Robe",
+   "Brown Doroness Robe",
+   "Brown Doros Robe",
+   "Purple Doroness Robe",
+   "Red Doroness Robe",
+   "White Doros Robe",
+   "Yellow Doros Robe"
+  ],
+  "legacy": {
+   "id": "gear-30-overall"
+  }
  },
  {
-  "id": "gear-midnight",
+  "id": "gear-midnight-look",
   "answers": [
    "Dark Shouldermail Pants",
    "Black Napoleon",
@@ -3003,8 +3311,27 @@ const questions=[
    "Black Tube",
    "Dark Calaf",
    "Dark Calas",
-   "Dark Shouldermail"
-  ]
+   "Dark Shouldermail",
+   "Dark Orientican Pants",
+   "Dark Scorpio Pants",
+   "Dark Clench",
+   "Dark Garner",
+   "Dark Manute",
+   "Black Polyfeather Hat",
+   "Dark Identity",
+   "Dark Seraphis",
+   "Dark Anakamoon",
+   "Dark Anakarune",
+   "Dark Moss Boots",
+   "Dark Orientican",
+   "Dark Scorpio",
+   "Black Magic Cape",
+   "Black Paint Brush",
+   "Dark Gigantic"
+  ],
+  "legacy": {
+   "id": "gear-midnight"
+  }
  },
  {
   "id": "gear-starter-hands",
@@ -3213,7 +3540,7 @@ const questions=[
   ]
  },
  {
-  "id": "npc-four",
+  "id": "npc-four-classic",
   "answers": [
    "Rina",
    "Maya",
@@ -3249,17 +3576,18 @@ const questions=[
    "Riel",
    "Roel",
    "Myen",
-   "Myra"
+   "Myra",
+   "Anne",
+   "Utah"
   ],
   "legacy": {
    "id": "npc-park"
   }
  },
  {
-  "id": "npc-sleepywood",
+  "id": "npc-underground",
   "answers": [
    "Regular Cab",
-   "VIP Cab",
    "Arcane Station",
    "Chrishrama",
    "Sabitrama",
@@ -3268,7 +3596,18 @@ const questions=[
    "Hotel Receptionist",
    "Mysterious Statue",
    "Mr. Sweatbottom",
-   "Mr. Wetbottom"
+   "Mr. Wetbottom",
+   "Mobile Store",
+   "Worn Notice Board",
+   "Bluebell Bud",
+   "Fully Bloomed Bluebell",
+   "Myen",
+   "Cave Fairy's Storage",
+   "Woodcrafting Station",
+   "Zelya",
+   "Nyroth",
+   "Luma",
+   "Torin"
   ],
   "legacy": {
    "id": "npc-passages"
@@ -3463,27 +3802,382 @@ const questions=[
   ]
  },
  {
-  "id": "hunt-name-s",
+  "id": "hunt-s-word",
   "answers": [
    "Snail",
+   "Blue Snail",
    "Shroom",
+   "Red Snail",
    "Stump",
    "Slime",
+   "Dark Stump",
+   "Axe Stump",
+   "Ghost Stump",
    "Stirge",
+   "Dark Axe Stump",
    "Stumpy",
+   "Golden Stirge",
    "Skeledog",
    "Shade",
    "Stone Golem",
    "Skeleton Soldier",
-   "Sporewood"
+   "Dark Stone Golem",
+   "Sporewood",
+   "Officer Skeleton",
+   "Commander Skeleton",
+   "King Slime"
   ],
   "legacy": {
    "id": "hunt-ranged"
   }
+ },
+ {
+  "id": "hunt-families",
+  "answers": [
+   "Snail",
+   "Blue Snail",
+   "Shroom",
+   "Red Snail",
+   "Stump",
+   "Slime",
+   "Orange Mushroom",
+   "Dark Stump",
+   "Green Mushroom",
+   "Axe Stump",
+   "Blue Mushroom",
+   "Ghost Stump",
+   "Mano",
+   "Horny Mushroom",
+   "Dark Axe Stump",
+   "Zombie Mushroom",
+   "Stumpy",
+   "Glowshroom",
+   "Mushmom",
+   "Zombie Mushmom",
+   "Rotten Mushroom",
+   "Rotten Mushmom",
+   "King Slime"
+  ]
+ },
+ {
+  "id": "hunt-damage",
+  "answers": [
+   "Curse Eye",
+   "Jr. Boogie",
+   "Lupin",
+   "Lorang",
+   "Glowshroom",
+   "Cold Eye",
+   "Raffle",
+   "Zombie Lupin",
+   "Golden Stirge",
+   "Aqumander",
+   "Skeledog",
+   "Copper Drake",
+   "Echopus",
+   "Tortie",
+   "Rafflesia",
+   "Mummydog",
+   "Wraith",
+   "Clang",
+   "Drake",
+   "Duskmander",
+   "Malady"
+  ]
+ },
+ {
+  "id": "route-third",
+  "answers": [
+   "Ant Tunnel III",
+   "Decayed Tunnel III",
+   "Perilous Descent III",
+   "Snail Hunting Ground III",
+   "Deep Valley III",
+   "The Burnt Land III",
+   "The Swamp of Despair III",
+   "Forgotten Entrance III",
+   "Primeval Forest III",
+   "Sanctuary Entrance III",
+   "Sleepy Dungeon III",
+   "The Cave of Evil Eye III",
+   "Henesys Hunting Ground III",
+   "Dungeon, Southern Forest III",
+   "Kerning City Middle Forest III",
+   "L Forest III",
+   "The Tree That Grew III",
+   "Tree Dungeon, Forest Up North III",
+   "East Rocky Mountain III",
+   "Excavation Site III",
+   "Remains Tomb III",
+   "Rocky Road III",
+   "West Rocky Mountain III",
+   "Monkey Swamp III",
+   "Golem's Temple III",
+   "Thicket Around the Beach III"
+  ]
+ },
+ {
+  "id": "route-safari",
+  "answers": [
+   "East Entrance to Mushroom Town",
+   "Mushroom Town",
+   "Mushroom Town - West Entrance",
+   "Mushroom Town Townstreet",
+   "Snail Hunting Ground I",
+   "Snail Hunting Ground II",
+   "Snail Hunting Ground III",
+   "Mushroom Garden",
+   "Snail Field of Flowers",
+   "Snail Garden",
+   "Land of Wild Boar",
+   "Monkey Forest I",
+   "Monkey Swamp I",
+   "Monkey Swamp II",
+   "Monkey Swamp III",
+   "Pig Park",
+   "Pig Park II",
+   "The Blue Mushroom Forest",
+   "The Land of Wild Boar II",
+   "The Pig Beach",
+   "The Resting Spot, Pig Park",
+   "Tree Dungeon, Monkey Forest II",
+   "Utah's Pig Farm",
+   "Monkey Forest II",
+   "Tree Dungeon, Monkey Forest I",
+   "Yellow Mushroom House"
+  ]
+ },
+ {
+  "id": "build-buff",
+  "answers": [
+   "Sword Booster",
+   "Axe Booster",
+   "Blunt Weapon Booster",
+   "Spear Booster",
+   "Polearm Booster",
+   "Bow Booster",
+   "Crossbow Booster",
+   "Claw Booster",
+   "Dagger Booster",
+   "Iron Body",
+   "Rage",
+   "Iron Will",
+   "Magic Guard",
+   "Magic Armor",
+   "Meditation",
+   "Invincible",
+   "Bless",
+   "Focus",
+   "Soul Arrow: Bow",
+   "Soul Arrow: Crossbow",
+   "Dark Sight",
+   "Haste"
+  ]
+ },
+ {
+  "id": "build-hit",
+  "answers": [
+   "Power Strike",
+   "Slash Blast",
+   "Rush",
+   "Energy Bolt",
+   "Magic Claw",
+   "Cold Beam",
+   "Thunder Bolt",
+   "Fire Arrow",
+   "Poison Breath",
+   "Holy Arrow",
+   "Arrow Blow",
+   "Double Shot",
+   "Power Knockback",
+   "Arrow Bomb",
+   "Iron Arrow",
+   "Double Stab",
+   "Disorder",
+   "Lucky Seven",
+   "Drain",
+   "Steal",
+   "Savage Blow",
+   "Final Attack: Sword",
+   "Final Attack: Axe",
+   "Final Attack: Blunt Weapon",
+   "Final Attack: Spear",
+   "Final Attack: Polearm",
+   "Final Attack: Bow",
+   "Final Attack: Crossbow"
+  ]
+ },
+ {
+  "id": "gear-sword-rack",
+  "answers": [
+   "Beginner's Long Sword",
+   "Long Sword",
+   "Pumpkin Basket",
+   "Sabre",
+   "Saw",
+   "Machete",
+   "Viking Sword",
+   "Eloon",
+   "Sky Blue Umbrella",
+   "Gladius",
+   "Newspaper Sword",
+   "Cutlus",
+   "Red Whip",
+   "Wooden Sword",
+   "Wooden Baseball Bat",
+   "Two-Handed Sword",
+   "Broadsword",
+   "Aluminum Baseball Bat",
+   "Scimitar",
+   "Lionheart"
+  ]
+ },
+ {
+  "id": "gear-accessories",
+  "answers": [
+   "Old Raggedy Cape",
+   "Black Justice Cape",
+   "Blue Justice Cape",
+   "Red Justice Cape",
+   "White Justice Cape",
+   "Amethyst Earrings",
+   "Single Earring",
+   "Weighted Earrings",
+   "Yellow Square",
+   "Gold Earrings",
+   "Leaf Earrings",
+   "Red Cross Earrings",
+   "Faded Maple Leaf Earrings",
+   "Emerald Earrings",
+   "Lightning Earrings",
+   "Star Earrings",
+   "Cat's Eye",
+   "Sapphire Earrings",
+   "Blue Moon",
+   "Firefly Earrings",
+   "Pansy Earrings"
+  ]
+ },
+ {
+  "id": "gear-paint",
+  "answers": [
+   "Red Viper",
+   "Blue Hinkel",
+   "Red Hinkel",
+   "Black Scarab",
+   "Blue Scarab",
+   "Green Scarab",
+   "White Mop",
+   "Yellow Mop",
+   "Blue Counter",
+   "Green Paint Brush",
+   "Black Paint Brush",
+   "Blue Axe",
+   "Red Brick",
+   "Blue Flowery Tube",
+   "Red Flowery Tube",
+   "Black Tube",
+   "Red Whip",
+   "Yellow Umbrella",
+   "Green Umbrella",
+   "Red Katana"
+  ]
+ },
+ {
+  "id": "stock-budget",
+  "answers": [
+   "White Undershirt",
+   "Grey T-Shirt",
+   "Undershirt",
+   "White Tube Top",
+   "Yellow T-Shirt",
+   "Green T-Shirt",
+   "Red Striped Top",
+   "Blue Jean Shorts",
+   "Brown Cotton Shorts",
+   "Red Miniskirt",
+   "Indigo Miniskirt",
+   "Leather Sandals",
+   "Red Rubber Boots",
+   "Red Potion",
+   "Apple",
+   "Egg",
+   "Orange",
+   "Pet Food",
+   "Sword",
+   "Hand Axe",
+   "Wooden Club",
+   "Meat",
+   "Arrows for Bows",
+   "Arrows for Crossbows",
+   "Yellow Rubber Boots",
+   "Blue Rubber Boots",
+   "Bronze Arrows for Bows",
+   "Bronze Arrows for Crossbows",
+   "Fried Chicken"
+  ]
+ },
+ {
+  "id": "stock-island",
+  "answers": [
+   "White Undershirt",
+   "Grey T-Shirt",
+   "Undershirt",
+   "White Tube Top",
+   "Yellow T-Shirt",
+   "Green T-Shirt",
+   "Red Striped Top",
+   "Blue Jean Shorts",
+   "Brown Cotton Shorts",
+   "Red Miniskirt",
+   "Indigo Miniskirt",
+   "Leather Sandals",
+   "Red Rubber Boots",
+   "Red Potion",
+   "Orange Potion",
+   "Apple",
+   "Egg",
+   "Orange",
+   "Pet Food",
+   "Sword",
+   "Hand Axe",
+   "Wooden Club",
+   "Razor"
+  ]
+ },
+ {
+  "id": "stock-furniture",
+  "answers": [
+   "Worn Wooden Chest",
+   "Oak Window",
+   "Cherry Lattice Window",
+   "Cherry Bookshelf",
+   "Oak Bench",
+   "Potted Sunflower",
+   "Steel Milk Can",
+   "Wooden Scrub Brush",
+   "Rope-Wrapped Jug",
+   "Corked Storage Jar",
+   "Assorted Pottery Set",
+   "Oak Barrel",
+   "Wheat Sheaves",
+   "Tomato Tree",
+   "Strawberry Patch",
+   "Tall Sunflower",
+   "Little Sunflower",
+   "Small Garden Plot",
+   "Cherry Bench",
+   "Yellow Butterfly",
+   "Straw Training Dummy",
+   "Henesys Table",
+   "Henesys Resident's Chair",
+   "Henesys Flag",
+   "Portrait of Helena"
+  ]
  }
 ];
 const previousCount=57;
-const baselines={"victoria":[1,1,3,2,2,1,1,1,2,3,3,2,3,3,2,5,2,3,3,2,4,3,4,2,2,2,3,4,3,2,3,3,4,3,3,4,4,3,1,5,3,5,5,4,2,5,4,4,5,4,2,4,2,5,4,3,4,4,3,4,2,4,3,5,3,5,4,5,4,5,4,2,1,3,5,3],"starter":[1,1,3,2,2,1,1,1,2,3,3,2,3,3,2,5],"twenties":[2,3,3,2,4,3,4,2,2,2,3,5],"training":[3,2,3,3,4,3,3,4,4,3,1,5,3,5,5,4,2,5,4,4,5,4,2,4],"danger":[2,5,4,3,4,4,3,4,2,4,3,5,3,5,4,5,4,5,4,2,3,5],"boss":[1,2,1,3,3,4,4,5,3,2],"weak-Lightning-wide":[1,3,3,3,4,5,5,4,4,3,2,3,3,5,4,3,3,3,3,1,5,5,3,4,5,5],"weak-Fire":[3,2,3,3,5,4,3,3,3,3,1,5,5,3,4,5,5],"weak-Holy":[2,3,3,4,4,4,2,4,3,4,4,3,5,5,5,5,2],"weak-Ice-wide":[2,2,5,3,4,4,1,3,3,3,4,5,5,4,4],"npc-Henesys":[2,1,2,2,2,2,1,3,3,4,3,3,5,4,4,5,5,2,4,4,3,3,4,4,5,4,4,4,3,2,1,4,3,2,3,4,4,5,4,4],"npc-Ellinia":[3,2,2,3,4,2,2,4,5,4,4,4,4,3,1,3,2,3,4,4,4],"npc-Perion":[2,1,3,5,4,2,3,3,4,3,4,1,2,3,4],"npc-Kerning":[2,2,1,4,4,2,1,4,3,4,5,3,4,3,3,2,4,4,4,4,4,3,4,5,1,4,4,3,1,2,3,4,4,5,4,4],"merchant":[4,3,4,5,5,4,3,3,3,3,4,4,3,4,4,3,3,4,4,5,4,3,3,3,4,3,4,4,3,4,4],"npc-lith":[3,3,3,3,3,1,2,2,2,2,4,4,3,4,4,3,4,5],"town":[1,1,1,1,2,2,3,2,2,3,5],"route-wide":[1,2,3,3,4,5,4,4,3,2],"job":[2,5,2,2,4,1,2,1,1,3],"skills-Warrior":[4,3,5,2,1,1,2,3,4,4,2,3,1,2,4,5,4,3,2,3,4,4,3,3,3],"skills-Magician":[4,3,1,5,2,1,3,2,1,4,2,4,2,1,1,4,2,3],"skills-Bowman":[2,4,2,4,2,1,2,5,3,2,2,1,3,4,3,4,3],"skills-Thief":[3,3,4,1,2,1,2,2,5,2,1,3,3,5,3,3,2],"first-skill":[4,3,5,2,1,1,4,3,1,3,2,1,2,4,2,4,2,1,3,3,4,1,2,1],"second-skill":[2,3,4,4,2,3,1,2,4,5,4,3,2,3,4,4,3,3,3,3,2,1,4,2,4,2,1,1,4,2,3,2,5,3,2,2,1,3,4,3,4,3,2,2,5,2,1,3,3,5,3,3,2],"quest":[3,4,3,2,4,4,2,3,3,4,2,2,1,3,2,4,3,2,4,4,5,4,4,5,4,3,2,3,1,3,2,3,2,2,4,3,1,2,4,4,4,4,5,3,4,2,3,4,3,5],"magic-weapon":[3,1,3,3,2,1,3,3,4,2,2,2,2,1,4,4,3,5,3],"weapon":[2,2,2,1,4,4,3,4,3,2,4,3,2,5,3,3,5,4,3,3,3,3,3,4,4,3,4,4,3,4,4,4,5,4,5,3,4,4,4,4,3,5,4,5,4,3],"weapon30":[3,4,4,4,5,2,3,3,3,4,3,3,4,4,2,2,4,3,3],"mina":[1,2,3,2,1,2,2,1,1,1,2,3,3,3,2,5,3,4],"drops-pig":[3,4,5,2,3,2,1,4,3,4,4,2,2,4],"drops-early":[3,4,4,1,2,1,4,4,5,5,4,3,1,3,4,5,1,5,2,4,1,2,1,4,3,5,4,1,3,4,4,5],"etc":[1,3,4,5,5,2,4,4,2,1,2,4,4,5,2,3,2,4,3,4,4,2,4],"materials-ore-wide":[3,4,4,4,3,4,4,2,4,3,5,4],"kpq-wide":[1,2,2,3,3,3,1,1,3,2,4,2,4,3,4,3,4,3,4,4,4,4,4,3,4,4,2,1,2,3,1,2,1,1,3,4,4,5,3,3,3,4,4,4,4,3,2,5,2,4,4,4,4,4,4,4,4,4,4,4,4,4],"field-undead":[2,3,3,4,4,2,4,3,4,4,5,5,5,5],"field-ice":[3,1,3,5,5,5,2,3,4,5],"field-fire-wide":[2,1,2,2,4,3,3,3,3,5,5,5,3,5],"field-lightning-wide":[4,1,3,3,4,4,4,3,3,5,5,5,2,3,4,5],"field-poison":[3,4,5,4,5,2,4,3,5,5,2,5,2],"field-projectile-wide":[3,3,3,4,4,5,3,2,5,4,4],"field-elemental":[1,3,3,3,4,5,5,4,4,3,2,3,3,5,4,3,3,3,3,1,5,5,3,4,5,5,2,3,4,4,4,2,4,3,4,4,3,5,5,2,2,2,5,3,4,4],"hunt-resistant":[3,1,3,5,5,5,2,3,4,5,2,2,3,3,4,3,3,4,4,4,3,4,4,5,2,4,5,5,2,2],"field-before-30":[1,1,3,2,2,1,1,1,2,3,3,2,3,3,2,5,2,3,3,2,4,3,4,2,2,2,3,4],"field-30-up":[3,2,3,3,4,3,3,4,4,3,1,5,3,5,5,4,2,5,4,4,5,4,2,4,2,5,4,3,4,4,3,4,2,4,3,5,3,5,4,5,4,5,4,2,3,5],"hunt-one-word":[1,3,2,1,1,3,3,2,3,4,3,3,3,4,4,1,5,5,4,5,4,4,5,4,2,4,2,5,3,4,4,5,4,4,3],"route-tunnels":[1,2,3,3,4,4,3,2,3,4,3,5,5,5],"route-passage-wide":[3,2,2,3,4,4,5,2,3,4,5,3,4,3,3,4,3,2,3,4,4,2,3,4,5,5,4],"skills-job-Ice-Lightning-wide":[1,3,5,2,2,1,4,3,1,3,2,1],"skills-job-Fire-Poison-wide":[1,3,4,2,2,4,4,5,1,3,2,1],"skills-job-Cleric-wide":[1,3,1,5,2,3,2,4,2,4,2,1],"skills-job-Assassin-wide":[2,2,2,5,3,1,3,3,5,3,2],"skills-bowman-second":[2,5,3,2,2,1,3,4,3,4,3],"stock-sauna":[3,4,3,2,3,2,1,1,1,1,1,2,2,2,2,5],"stock-shared-wide":[3,2,3,4,3,2,1,2,1,2,4,5,4],"materials-wand":[1,2,2,3,2,3,4,4,2,3,3,5],"drops-scroll-wide":[5,3,4,5,2,4,5,1,2,3,3,3,5,4,2,4,5,4,1,3,5,2,1,1,3,4,5,3,2,3,3,1,2,4,4,4,4,4,4,4,4,4,4,4,4,4],"gear-bow":[3,1,2,2,3,3,4,3,5,1,3,4,4,4],"gear-crossbow":[1,2,3,3,4,4,5,3,5,4],"gear-stars":[3,2,1,3,3,2,1,3,2,4,5],"gear-dagger":[5,2,5,2,3,4,4,4,3,3,4,2,4,3,2,5,3,3,3,5,5,4,5,4,3],"gear-claw":[3,1,2,3,5,4,4,3,2,4,3,3,3,3,3,4,4,3,4,4,3,4,4,4,5,4,5,3,4,4,4],"gear-spear":[1,4,2,3,3,3,3,5,4,2,4],"gear-polearm":[1,2,4,3,2,4,4,3,3,4,5,3,4,2,5,4],"gear-axe":[2,2,3,3,3,5,4,4,4,3,5,4,5,2,2,3,2,3,4,4,3,5,4,3],"gear-blunt":[3,5,1,3,2,4,4,3,5,4,2,2,4,3,4,3,5,5,4,5,4,3,2,3,4,5,4,3,3,4,4,4,4,5,3,4,5,5],"gear-one-sword":[3,1,5,2,3,2,3,4,2,2,4,4,1,3,3,2,4,2,5,4,3,5,2],"gear-two-sword":[1,3,2,2,5,3,3,4,3,5,4,2],"gear-shield":[1,1,2,2,3,5,2,4,4,3,2,4,3,1,4,4,3,2,5,4,5,4,4,4],"gear-cape":[1,2,3,2,3,2,3,3,4,3,4,3,4,3,3,4,4,4,5,5,5],"gear-earring":[2,1,3,4,4,2,4,5,3,2,2,4,3,1,4,5,3,4,4,5,4,3,4,5,5],"gear-lv10":[3,1,1,3,1,5,2,1,1,1,3,1,2,3,3,1,5,2,3,1],"gear-lv50":[1,3,4,3,4,4,3,3,3,4,2,1,3,4,3,5,5,4,5],"gear-lv70":[4,4,4,4,3,4,4,4,4,3,4,4,4,5,5,4,2,3,5,2],"stock-karl":[1,2,2,3,1,2,3,3,3,5,3,4,2],"stock-flora":[1,3,3,2,3,1,3,4,2,1,3,5,2],"stock-river":[1,2,3,2,4,3,4,3,2,3,1,3,4,1,2,2,2,2,2,3,3,5,1,4,1,4,3,2,3,2,3],"stock-manny":[1,4,2,3,4,5,4,4,3,3,1,2,3,1,4,1,1,5,3,2],"stock-valen":[1,1,1,1,1,2,1,2,2,1,2,4,3,2,2,2,3,2,2,4,5,3,3,4,3],"stock-luma":[1,1,1,1,2,3,3,4,2,5,3,4,3],"stock-tulcus":[1,2,3,3,3,5,4,2,4,5,4],"stock-moth":[1,3,5,2,1,1,3,4,5,3,2,3,3,1],"route-island":[3,4,3,4,4,2,2,2,2,5,2,4,4,4,4,5,5,4,2,4,4,3,3,5],"route-warning":[3,4,2,3,4,2,2,2,3,3,3,4,5,3,4,5],"route-shallow":[3,3,4,3,2,3,4,4,2,3,4,5,5,4],"route-dungeon":[3,4,1,2,3,3,3,2,4,5,4,4,4,3,1,2,5,4,3,2,3,3,4,2,3,3,3,3,2,2,4,2,3,3,2,1,4,5,5,4,3],"route-hene":[4,4,1,3,3,1,2,3,2,1,4,5,4,5,3,4,3,5,2],"route-forest":[3,3,3,3,4,5,5,5,4,4,4,3,4,2,1,2,5,3,4,4,5,3,3,3,3,4,3,3,3,4,5],"route-indoors":[3,2,3,3,3,4,5,3,4,5,3,2],"route-rock":[2,2,2,2,2,2,2,5,3,3,3,5,4,4,4,4,3,3,3,2,2,2,2],"npc-island":[2,3,2,3,4,2,3,1,3,2,2,3,4,4,4,1,5,3,5],"npc-mister":[4,4,3,4,4,5,4,4,3,4,3],"route-second":[2,4,3,3,4,2,5,4,3,3,4,3,3,4,3,3,3,5,2,3,5,4,3,4,3,2,3,4,3,2],"npc-beach":[2,4,4,3,4,5,4,3,3,3,3,3,1,2,2,2,2,4,4,3,4,4,3,4,5],"hunt-one-hit":[1,1,5,2,2,1,1,1,2,3,3,2],"hunt-tank":[2,1,3,1,4,4,3,3,2,3,3,5,4,5,4,5,4,2],"hunt-xp":[4,4,2,4,4,3,5,3,4,5,4,5,4],"hunt-range":[1,1,3,2,2,1,1,1,2,3,2,3,2,3,2,5,2,3,3],"hunt-dodge":[4,4,3,3,5,4,5,4,5,4,2],"hunt-def":[2,1,3,3,3,3,2,4,4,2,3,3,2,3,3,4,5,5,4,5,2,3,4,2,4,5,4,4],"hunt-magic":[2,3,2,3,3,2,2,4,3,3,3,5,5,4,3,4],"build-small":[5,4,3,4,1,3,2,4,4,3,3],"build-big":[1,4,4,5,3,4,3,4,1,3,3,4,2,1,2,4,3,1,2,3,2,3],"build-shared":[2,2,2,4,5,2,1,3,4,1],"build-weapons":[2,3,2,3,4,5,3,2,3,3,2,2,3,3,2,2,3,3],"build-fighter":[1,1,5,4,3,2,2,1,2,3,2,4,3,4],"build-spear":[1,1,5,4,3,2,3,4,2,3,2,3,3,4],"build-hunter":[2,2,4,4,2,1,2,1,3,5,2,2],"gear-30-hat":[2,3,3,2,4,4,3,4,2,4,3,5,4,4,4,5,3,3,3,4],"gear-30-gloves":[2,2,3,3,4,3,4,5,3,3,4,4],"gear-30-shoes":[2,2,4,2,2,3,4,5,3,3,4,3,3,2,4,4,2],"gear-30-overall":[2,2,4,1,2,4,3,4,3,2,5],"gear-midnight":[5,4,3,4,4,2,5,4,3,3,4],"gear-starter-hands":[2,1,3,3,2,3,5,4,2,3,3,4,5,3,3,4,4,3,4,3,4,4,4,3,4,5,4,2],"stock-pan":[4,3,2,4,3,3,3,4,5,3,4,2,1],"stock-natasha":[3,2,2,3,2,2,3,3,3,2,3,4,4,3,5,3,4,1,4,3,2,4,4,4,5,5,4],"stock-silver-wide":[1,2,3,1,2,2,5,3,2,3,2,2,3,2,2,3,3,3,2,3,4,4,3,5,3,4,1,4,3,2,4,4,4,5,5,4],"stock-staples":[1,1,1,1,3,1,2,2,2,3,4,3,3,5,4,2,3,4,3,2],"stock-specialty-wide":[3,2,4,2,5,2,4,4,1,1,1,1,3,1,2,2,2,3,4,3,3,5,4,2,3,4,3,2],"stock-beach":[1,1,1,1,1,2,2,2,2,2,2,5,3],"npc-four":[2,1,4,3,4,3,2,4,2,4,2,3,3,2,3,1,2,2,2,4,3,5,4,3,3,2,3,4,5,2,4,3,4,3,4],"npc-sleepywood":[2,3,4,3,3,4,4,4,5,4,3],"npc-traders":[3,3,3,3,4,4,3,4,4,3,3,4,4,5,4,3,3,3,4,3,4,4,3,4,4],"npc-counter":[3,4,4,4,3,4,3,4,4,3,3,3,3,3,5,3],"build-path-page":[1,1,5,4,3,2,4,5,2,3,4,2,4,2],"build-path-crossbowman":[2,2,4,4,2,1,3,3,4,3,4,5],"build-path-cleric":[1,4,1,3,3,2,3,1,1,2,5,3],"build-path-bandit":[1,3,3,4,1,2,3,2,1,3,5,3],"build-path-assassin":[1,3,3,4,1,2,2,2,1,5,2,3],"build-path-wizard":[1,4,1,3,3,2,2,2,1,1,3,5,2,4],"hunt-mixed":[4,3,2,3,3,5,5,2,5,4,5,3,3,4,4,4,3,5,3,5,4,5,4],"hunt-name-s":[1,3,2,1,3,3,4,4,2,4,5]};
+const baselines={"victoria":[1,1,3,2,2,1,1,1,2,3,3,2,3,3,2,5,2,3,3,2,4,3,4,2,2,2,3,4,3,2,3,3,4,3,3,4,4,3,1,5,3,5,5,4,2,5,4,4,5,4,2,4,2,5,4,3,4,4,3,4,2,4,3,5,3,5,4,5,4,5,4,2,1,3,5,3],"starter":[1,1,3,2,2,1,1,1,2,3,3,2,3,3,2,5],"twenties":[2,3,3,2,4,3,4,2,2,2,3,5],"training":[3,2,3,3,4,3,3,4,4,3,1,5,3,5,5,4,2,5,4,4,5,4,2,4],"danger":[2,5,4,3,4,4,3,4,2,4,3,5,3,5,4,5,4,5,4,2,3,5],"boss-hp":[2,1,3,1,4,4,3,3,2,3,3,5,4,5,4,5,4,2,4,4,4,5],"weak-Lightning-wide":[1,3,3,3,4,5,5,4,4,3,2,3,3,5,4,3,3,3,3,1,5,5,3,4,5,5],"weak-Fire":[3,2,3,3,5,4,3,3,3,3,1,5,5,3,4,5,5],"weak-Holy":[2,3,3,4,4,4,2,4,3,4,4,3,5,5,5,5,2],"weak-Ice-wide":[2,2,5,3,4,4,1,3,3,3,4,5,5,4,4],"npc-Henesys-classic":[2,1,2,2,2,2,1,3,3,4,3,3,5,4,4,5,5,2,4,4,3,3,4,4,5,4,4,4,3,2,1,4,3,2,3,4,4,5,4,4,3,3],"npc-Ellinia-classic":[3,2,2,3,4,2,2,4,5,4,4,4,4,3,1,3,2,3,4,4,4,4,4],"npc-Perion":[2,1,3,5,4,2,3,3,4,3,4,1,2,3,4],"npc-Kerning":[2,2,1,4,4,2,1,4,3,4,5,3,4,3,3,2,4,4,4,4,4,3,4,5,1,4,4,3,1,2,3,4,4,5,4,4],"merchant":[4,3,4,5,5,4,3,3,3,3,4,4,3,4,4,3,3,4,4,5,4,3,3,3,4,3,4,4,3,4,4],"npc-lith-classic":[3,3,3,3,1,2,2,2,2,4,4,3,4,4,3,4,5],"town-shopping":[1,1,1,1,2,2,3,2,2,3,4,3,2,3,3,3,4,5,3,4,5,3,2,5,4,4,3],"route-balrog":[1,2,3,3,4,5,4,4,3,2,3,4,1,2,3,3,4,2,3,3,2,1,5,5],"job-advancement":[2,4,2,2,4,1,2,1,1,3,1,1,1,1,1,1,1,1,3,4,5,3],"skills-Warrior":[4,3,5,2,1,1,2,3,4,4,2,3,1,2,4,5,4,3,2,3,4,4,3,3,3],"skills-Magician":[4,3,1,5,2,1,3,2,1,4,2,4,2,1,1,4,2,3],"skills-Bowman":[2,4,2,4,2,1,2,5,3,2,2,1,3,4,3,4,3],"skills-Thief":[3,3,4,1,2,1,2,2,5,2,1,3,3,5,3,3,2],"first-skill":[4,3,5,2,1,1,4,3,1,3,2,1,2,4,2,4,2,1,3,3,4,1,2,1],"second-skill":[2,3,4,4,2,3,1,2,4,5,4,3,2,3,4,4,3,3,3,3,2,1,4,2,4,2,1,1,4,2,3,2,5,3,2,2,1,3,4,3,4,3,2,2,5,2,1,3,3,5,3,3,2],"quest":[3,4,3,2,4,4,2,3,3,4,2,2,1,3,2,4,3,2,4,4,5,4,4,5,4,3,2,3,1,3,2,3,2,2,4,3,1,2,4,4,4,4,5,3,4,2,3,4,3,5],"magic-weapon":[3,1,3,3,2,1,3,3,4,2,2,2,2,1,4,4,3,5,3],"weapon":[2,2,2,1,4,4,3,4,3,2,4,3,2,5,3,3,5,4,3,3,3,3,3,4,4,3,4,4,3,4,4,4,5,4,5,3,4,4,4,4,3,5,4,5,4,3],"weapon30":[3,4,4,4,5,2,3,3,3,4,3,3,4,4,2,2,4,3,3],"mina":[1,2,3,2,1,2,2,1,1,1,2,3,3,3,2,5,3,4],"drops-pig-classic":[5,2,3,2,1,4,3,4,4,2,2,4],"drops-early-classic":[3,4,4,1,2,1,4,4,4,3,1,3,4,5,1,5,2,4,2,1,4,3,5,4,1,3,4,4,2],"etc-classic":[1,3,4,5,5,2,4,4,2,1,2,4,4,2,3,2,4,3,4,4,2,4],"materials-ore-wide":[3,4,4,4,3,4,4,2,4,3,5,4],"kpq-wide":[1,2,2,3,3,3,1,1,3,2,4,2,4,3,4,3,4,3,4,4,4,4,4,3,4,4,2,1,2,3,1,2,1,1,3,4,4,5,3,3,3,4,4,4,4,3,2,5,2,4,4,4,4,4,4,4,4,4,4,4,4,4],"field-undead":[2,3,3,4,4,2,4,3,4,4,5,5,5,5],"field-temperature":[3,2,3,3,5,4,3,3,3,3,1,5,5,3,4,5,5,2,2,5,3,4,4,1,5,2,4,5,3],"field-fire-wide":[2,1,2,2,4,3,3,3,3,5,5,5,3,5],"field-lightning-wide":[4,1,3,3,4,4,4,3,3,5,5,5,2,3,4,5],"field-poison":[3,4,5,4,5,2,4,3,5,5,2,5,2],"field-mana":[4,1,4,3,3,1,2,4,4,2,4,3,4,3,2,3,5,3,5,4,4,4,2],"field-elemental-classic":[1,3,3,3,4,5,5,4,4,3,2,3,3,5,4,3,3,3,3,1,5,5,3,4,5,5,2,3,4,4,4,2,4,3,4,4,3,5,5,2,2,2,5,3,4,4,4],"hunt-resistant":[3,1,3,5,5,5,2,3,4,5,2,2,3,3,4,3,3,4,4,4,3,4,4,5,2,4,5,5,2,2],"field-before-30":[1,1,3,2,2,1,1,1,2,3,3,2,3,3,2,5,2,3,3,2,4,3,4,2,2,2,3,4],"field-level-30":[3,2,3,3,4,3,3,4,4,3,1,5,3,5,5,4,2,5,4,4,5,4,2,4,2,5,4,3,4,4,3,4,2,4,3,5,3,5,4,5,4,5,4,2,3,1],"hunt-one-word":[1,3,2,1,1,3,3,2,3,4,3,3,3,4,4,1,5,5,4,5,4,4,5,4,2,4,2,5,3,4,4,5,4,4,3],"route-tunnels":[1,2,3,3,4,4,3,2,3,4,3,5,5,5],"route-passage-wide":[3,2,2,3,4,4,5,2,3,4,5,3,4,3,3,4,3,2,3,4,4,2,3,4,5,5,4],"skills-job-Ice-Lightning-wide":[1,3,5,2,2,1,4,3,1,3,2,1],"skills-job-Fire-Poison-wide":[1,3,4,2,2,4,4,5,1,3,2,1],"skills-job-Cleric-wide":[1,3,1,5,2,3,2,4,2,4,2,1],"skills-thief-bowman":[2,2,2,5,3,1,3,3,5,3,2,2,5,3,2,2,1,3,4,3,4,3],"skills-final-attack":[2,5,3,2,2,1,3,4,3,4,3,2,3,4,4,2,3,1,2,4,5,4,3,2,3,4,4,3,3,3],"stock-sauna":[3,4,3,2,3,2,1,1,1,1,1,2,2,2,2,5],"stock-shared-wide":[3,2,3,4,3,2,1,2,1,2,4,5,4],"materials-wand":[1,2,2,3,2,3,4,4,2,3,3,5],"drops-scroll-wide":[5,3,4,5,2,4,5,1,2,3,3,3,5,4,2,4,5,4,1,3,5,2,1,1,3,4,5,3,2,3,3,1,2,4,4,4,4,4,4,4,4,4,4,4,4,4],"gear-bow":[3,1,2,2,3,3,4,3,5,1,3,4,4,4],"gear-archery":[3,1,2,2,3,3,4,3,5,1,3,4,4,4,1,2,3,3,4,4,5,3,5,4],"gear-assassin-kit":[3,2,1,3,3,2,1,3,2,4,5,3,1,2,3,5,4,4,3,2,4,3,3],"gear-dagger":[5,2,5,2,3,4,4,4,3,3,4,2,4,3,2,5,3,3,3,5,5,4,5,4,3],"gear-claw":[3,1,2,3,5,4,4,3,2,4,3,3,3,3,3,4,4,3,4,4,3,4,4,4,5,4,5,3,4,4,4],"gear-spearman":[1,4,2,3,3,3,3,5,4,2,4,1,2,4,3,2,4,4,3,3,4,5,3,4,2,5,4],"gear-polearm":[1,2,4,3,2,4,4,3,3,4,5,3,4,2,5,4],"gear-axe":[2,2,3,3,3,5,4,4,4,3,5,4,5,2,2,3,2,3,4,4,3,5,4,3],"gear-blunt":[3,5,1,3,2,4,4,3,5,4,2,2,4,3,4,3,5,5,4,5,4,3,2,3,4,5,4,3,3,4,4,4,4,5,3,4,5,5],"gear-one-sword":[3,1,5,2,3,2,3,4,2,2,4,4,1,3,3,2,4,2,5,4,3,5,2],"gear-two-sword":[1,3,2,2,5,3,3,4,3,5,4,2],"gear-shield":[1,1,2,2,3,5,2,4,4,3,2,4,3,1,4,4,3,2,5,4,5,4,4,4],"gear-cape":[1,2,3,2,3,2,3,3,4,3,4,3,4,3,3,4,4,4,5,5,5],"gear-earring":[2,1,3,4,4,2,4,5,3,2,2,4,3,1,4,5,3,4,4,5,4,3,4,5,5],"gear-lv10":[3,1,1,3,1,5,2,1,1,1,3,1,2,3,3,1,5,2,3,1],"gear-lv50":[1,3,4,3,4,4,3,3,3,4,2,1,3,4,3,5,5,4,5],"gear-lv70":[4,4,4,4,3,4,4,4,4,3,4,4,4,5,5,4,2,3,5,2],"stock-karl":[1,2,2,3,1,2,3,3,3,5,3,4,2],"stock-flora":[1,3,3,2,3,1,3,4,2,1,3,5,2],"stock-river":[1,2,3,2,4,3,4,3,2,3,1,3,4,1,2,2,2,2,2,3,3,5,1,4,1,4,3,2,3,2,3],"stock-manny":[1,4,2,3,4,5,4,4,3,3,1,2,3,1,4,1,1,5,3,2],"stock-valen":[1,1,1,1,1,2,1,2,2,1,2,4,3,2,2,2,3,2,2,4,5,3,3,4,3],"stock-luma":[1,1,1,1,2,3,3,4,2,5,3,4,3],"stock-lesser":[1,2,3,3,3,5,4,2,4,5,4,1,3,5,2,1,1,3,4,5,3,2,3,3,1],"stock-moth":[1,3,5,2,1,1,3,4,5,3,2,3,3,1],"route-island":[3,4,3,4,4,2,2,2,2,5,2,4,4,4,4,5,5,4,2,4,4,3,3,5],"route-warning":[3,4,2,3,4,2,2,2,3,3,3,4,5,3,4,5],"route-shallow":[3,3,4,3,2,3,4,4,2,3,4,5,5,4],"route-dungeon":[3,4,1,2,3,3,3,2,4,5,4,4,4,3,1,2,5,4,3,2,3,3,4,2,3,3,3,3,2,2,4,2,3,3,2,1,4,5,5,4,3],"route-hene":[4,4,1,3,3,1,2,3,2,1,4,5,4,5,3,4,3,5,2],"route-forest":[3,3,3,3,4,5,5,5,4,4,4,3,4,2,1,2,5,3,4,4,5,3,3,3,3,4,3,3,3,4,5],"route-indoors":[3,2,3,3,3,4,5,3,4,5,3,2],"route-rock":[2,2,2,2,2,2,2,5,3,3,3,5,4,4,4,4,3,3,3,2,2,2,2],"npc-island-classic":[2,3,2,3,4,2,3,1,3,2,2,3,4,4,4,1,5,3,5,3,3],"npc-letter-m":[4,4,3,4,4,4,4,4,3,4,3,4,3,1,3,4,3,4,1,4,2,2,3,4,3,5,5,4,4,5],"route-second-classic":[2,4,3,3,4,2,5,4,3,3,4,3,3,4,3,3,3,5,2,3,5,4,3,4,3,2,3,4,3,2,3,3,3,3,3,3,3,3,3],"npc-beach-classic":[2,4,4,3,4,5,4,3,3,3,3,1,2,2,2,2,4,4,3,4,4,3,4,5],"hunt-one-hit":[1,1,5,2,2,1,1,1,2,3,3,2],"hunt-tank":[2,1,3,1,4,4,3,3,2,3,3,5,4,5,4,5,4,2],"hunt-xp":[4,4,2,4,4,3,5,3,4,5,4,5,4],"hunt-range":[1,1,3,2,2,1,1,1,2,3,2,3,2,3,2,5,2,3,3],"hunt-miss":[4,4,3,3,5,4,5,4,5,4,2,2,4,5,3,4,2,4,4,3,5],"hunt-def":[2,1,3,3,3,3,2,4,4,2,3,3,2,3,3,4,5,5,4,5,2,3,4,2,4,5,4,4],"hunt-magic":[2,3,2,3,3,2,2,4,3,3,3,5,5,4,3,4],"build-passive":[5,4,3,4,3,2,4,3,3,2,3,4,3,2,2,3,2,3,3,5,2,5,5],"build-big":[1,4,4,5,3,4,3,4,1,3,3,4,2,1,2,4,3,1,2,3,2,3],"build-weapon-type":[2,3,2,3,4,4,3,2,3,3,2,2,3,3,2,2,3,3,4,4,5,4,4,3,2,4,4],"build-weapons":[2,3,2,3,4,5,3,2,3,3,2,2,3,3,2,2,3,3],"build-fighter":[1,1,5,4,3,2,2,1,2,3,2,4,3,4],"build-spear":[1,1,5,4,3,2,3,4,2,3,2,3,3,4],"build-hunter":[2,2,4,4,2,1,2,1,3,5,2,2],"gear-30-hat":[2,3,3,2,4,4,3,4,2,4,3,5,4,4,4,5,3,3,3,4],"gear-30-gloves":[2,2,3,3,4,3,4,5,3,3,4,4],"gear-30-shoes":[2,2,4,2,2,3,4,5,3,3,4,3,3,2,4,4,2],"gear-early-overall":[2,2,4,1,2,4,3,4,3,2,5,3,2,3,4,2,3,4,3,4,4,4,5,3,4],"gear-midnight-look":[5,4,3,4,4,2,5,4,3,3,4,4,4,3,3,2,4,3,4,4,5,3,4,3,3,5,4],"gear-starter-hands":[2,1,3,3,2,3,5,4,2,3,3,4,5,3,3,4,4,3,4,3,4,4,4,3,4,5,4,2],"stock-pan":[4,3,2,4,3,3,3,4,5,3,4,2,1],"stock-natasha":[3,2,2,3,2,2,3,3,3,2,3,4,4,3,5,3,4,1,4,3,2,4,4,4,5,5,4],"stock-silver-wide":[1,2,3,1,2,2,5,3,2,3,2,2,3,2,2,3,3,3,2,3,4,4,3,5,3,4,1,4,3,2,4,4,4,5,5,4],"stock-staples":[1,1,1,1,3,1,2,2,2,3,4,3,3,5,4,2,3,4,3,2],"stock-specialty-wide":[3,2,4,2,5,2,4,4,1,1,1,1,3,1,2,2,2,3,4,3,3,5,4,2,3,4,3,2],"stock-beach":[1,1,1,1,1,2,2,2,2,2,2,5,3],"npc-four-classic":[2,1,4,3,4,3,2,4,2,4,2,3,3,2,3,1,2,2,2,4,3,5,4,3,3,2,3,4,5,2,4,3,4,3,4,3,3],"npc-underground":[2,4,3,3,4,4,4,5,4,3,3,4,4,5,3,5,4,2,5,4,4],"npc-traders":[3,3,3,3,4,4,3,4,4,3,3,4,4,5,4,3,3,3,4,3,4,4,3,4,4],"npc-counter":[3,4,4,4,3,4,3,4,4,3,3,3,3,3,5,3],"build-path-page":[1,1,5,4,3,2,4,5,2,3,4,2,4,2],"build-path-crossbowman":[2,2,4,4,2,1,3,3,4,3,4,5],"build-path-cleric":[1,4,1,3,3,2,3,1,1,2,5,3],"build-path-bandit":[1,3,3,4,1,2,3,2,1,3,5,3],"build-path-assassin":[1,3,3,4,1,2,2,2,1,5,2,3],"build-path-wizard":[1,4,1,3,3,2,2,2,1,1,3,5,2,4],"hunt-mixed":[4,3,2,3,3,5,5,2,5,4,5,3,3,4,4,4,3,5,3,5,4,5,4],"hunt-s-word":[1,1,3,2,2,1,3,3,5,3,4,3,5,4,4,2,4,3,5,5,5,1],"hunt-families":[1,1,3,2,2,1,1,3,2,3,2,5,2,2,4,2,3,4,1,3,4,5,1],"hunt-damage":[3,4,3,4,4,3,5,3,5,5,4,2,5,4,5,4,2,4,2,5,4],"route-third":[3,4,4,2,4,3,5,4,4,3,3,3,3,3,5,4,4,3,2,3,4,3,2,3,4,3],"route-safari":[4,3,4,4,2,2,2,2,4,4,3,3,3,3,3,3,3,3,3,3,3,3,3,3,5,3],"build-buff":[2,3,4,3,3,2,3,2,3,2,1,3,1,3,2,4,2,2,2,4,1,1],"build-hit":[1,1,2,2,1,2,1,2,4,3,2,1,4,1,3,2,4,1,3,3,2,4,4,5,4,4,3,4],"gear-sword-rack":[3,1,5,2,3,2,3,4,2,2,4,4,1,1,3,2,2,5,3,3],"gear-accessories":[1,2,3,2,3,2,1,3,4,4,2,4,5,3,2,2,4,3,1,4,5],"gear-paint":[4,4,4,3,4,4,3,4,4,4,5,3,3,4,5,4,1,3,4,2],"stock-budget":[4,3,2,4,3,3,3,4,5,3,4,2,1,1,1,2,2,3,3,2,5,2,3,4,4,3,4,5,1],"stock-island":[4,3,2,4,3,3,3,4,5,3,4,2,1,1,1,1,2,2,3,3,2,5,5],"stock-furniture":[1,2,3,2,1,2,4,5,4,4,4,2,4,3,3,3,3,3,3,2,4,2,4,3,5]};
 function deck(seed,previous=[],refill=(_list)=>{}){
   let h=1779033703
   for(const c of seed) h=Math.imul(h^c.charCodeAt(0),3432918353)

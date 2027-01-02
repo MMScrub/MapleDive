@@ -56,9 +56,21 @@ export function deck(seed,previous=[],refill=(_list)=>{}){
     return pool.splice(pool.indexOf(options[h%options.length]),1)[0]
   })
 }
+// An update can shuffle today's deck. Resolve already played answers by
+// saved ID, without changing the current deck sent to new players.
+const knownRounds=new Map()
+const currentID=new Map()
+for(const q of questions){
+  for(const version of [q,q.previous,q.legacy]){
+    if(!version)continue
+    knownRounds.set(version.id,version)
+    currentID.set(version.id,q.id)
+  }
+}
+export const savedQuestion=id=>knownRounds.get(id)
 export function practiceDraw(seed,history){
   // Preserve the practice rotation when a prompt gains more answers.
-  history=history.map(id=>questions.find(q=>q.legacy?.id===id)?.id||id)
+  history=history.map(id=>currentID.get(id)||id)
   const seen=history.map(id=>({id}))
   const expired=new Set()
   const batch=deck(seed,seen,list=>list.forEach(q=>expired.add(q.id)))
@@ -145,7 +157,7 @@ export function provisionalTier(q,entry){
   return q.deepPick&&q.deepPick===entry.name?5:entry.tier
 }
 const byAnswer=new Map(entries.map(e=>[e.name,e]))
-const activeQuestions=new Set(questions.map(q=>q.id))
+const activeQuestions=new Set(questions.flatMap(q=>q.previous?[q.id,q.previous.id]:[q.id]))
 // Score only unused answers. Community tier wins, then a prompt-specific
 // pick, editorial rarity and stable catalog order. Never use suggestion order.
 export function roundTiers(q,log,rate=provisionalTier){

@@ -6,7 +6,7 @@ How far can you descend in five answers? Play the same **Daily** challenge as fr
 
 Finish five rounds with at least one correct answer to earn a Daily streak day. The countdown resets at midnight UTC. Replay and Practice cannot add streak days. Daily and Practice personal bests save separately on this browser. Clearing site data removes these records.
 
-The expanded pool has 132 prompts with at least 10 distinct answers each. Each new run opens with a monster and mixes four more topics in a different order — places and people, skills and jobs, equipment, and supplies or quests. Daily cycles through each topic before repeating its prompts. Practice remembers drawn question IDs in this browser and exhausts each topic before refilling it, even across reloads when storage is available.
+The expanded pool has 144 prompts with at least 12 distinct answers each. Each new run opens with a monster and mixes four more topics in a different order — places and people, skills and jobs, equipment, and supplies or quests. Daily cycles through each topic before repeating its prompts. Practice remembers drawn question IDs in this browser and exhausts each topic before refilling it, even across reloads when storage is available.
 
 | Provisional tier | Beginner | Islander | Adventurer | Hidden Street | One in a Mesillion |
 | --- | ---: | ---: | ---: | ---: | ---: |

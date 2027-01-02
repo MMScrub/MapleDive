@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.11 — More questions, shorter prompts
+
+- Broaden 20 questions and add 12 new ones covering hunts, trips, builds, equipment and shops.
+- Correct Classic World answers and preserve prior rounds when reading saved dives.
+
 ## 0.6.10 — Daily dive results
 
 - Mark your depth on a biome-colored Daily curve after 20 shared finishes. Show a compact score banner in Practice and while waiting for data.

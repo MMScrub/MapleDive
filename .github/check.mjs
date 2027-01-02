@@ -1,11 +1,38 @@
 import assert from 'node:assert/strict'
 import {questions} from '../data.js'
-import {countdown,records,withFinish,deck, practiceDraw, roundTiers, judge, shareText, search, rounds, zoneAt, zones} from '../engine.js'
+import {savedQuestion,countdown,records,withFinish,deck, practiceDraw, roundTiers, judge, shareText, search, rounds, zoneAt, zones} from '../engine.js'
 
-assert.ok(questions.length >= 132)
+assert.ok(questions.length >= 144)
+const widened=questions.filter(q=>q.previous?.answers.length<=11)
+assert.equal(widened.length,20)
+for(const q of [...widened,...questions.slice(132,144)])
+  assert.ok(q.answers.length>=20&&q.answers.length<=30,q.id)
+for(const q of questions.filter(q=>q.previous)){
+  assert.notEqual(q.id,q.previous.id)
+  assert.deepEqual(savedQuestion(q.previous.id),q.previous)
+}
+const ceilings={polearm:'The Gold Dragon',axe:'Chrono',blunt:'Gigantic Sledge',
+  'one-sword':'Red Katana',lv70:'Redemption',paint:'Red Hinkel',spearman:'Redemption'}
+for(const [key,name] of Object.entries(ceilings)){
+  const q=questions.find(q=>q.id==='gear-'+key)
+  assert.ok(q.prompt.includes('70')&&q.answers.includes(name),q.id)
+}
+for(const [id,yes,no] of [
+  ['gear-midnight-look','Dark Manute','Blood Slain'],
+  ['town-shopping','Cave Fairy Store','Henesys Hunting Ground I'],
+  ['stock-budget','Fried Chicken','Orange Potion'],
+  ['route-balrog','Sanctuary Entrance 4',"Drake's Meal Table"],
+  ['build-buff','Magic Guard','Steal'],
+  ['gear-assassin-kit','Meba','Black Scarab'],
+  ['drops-early-classic','Leather Sandals','Leather Purse']
+]){
+  const q=questions.find(q=>q.id===id)
+  assert.ok(judge(q,yes,[]).gain,yes)
+  assert.ok(judge(q,no,[]).error,no)
+}
 assert.equal(new Set(questions.map(q=>q.prompt)).size,questions.length)
 for(const q of questions){
-  assert.ok(q.answers.length>=10,q.id)
+  assert.ok(q.answers.length>=12,q.id)
   const prior=[]
   for(let i=0;i<rounds;i++){
     const tiers=roundTiers(q,prior)
@@ -50,7 +77,7 @@ for(let i=0;i<365;i++){
     if(i<25)assert.ok(!practiced.has(q.id))
     practiced.add(q.id)
   }
-  if(i===29)assert.equal(practiced.size,questions.length)
+  if(i===31)assert.equal(practiced.size,questions.length)
   lastBatch=next.batch
   history=next.history
 }
@@ -162,9 +189,9 @@ assert.match(judge(earrings,'holy cross',[{name:'Holy Cross Earrings'}]).error,/
 assert.ok(judge(earrings,'blue',[]).error)
 assert.ok(!search('sign').some(h=>h.entry.name==='Assassin'))
 const broad=(id,name)=>assert.ok(judge(questions.find(q=>q.id===id+'-wide'),name,[]).gain,id)
-const active=id=>questions.find(q=>q.id===id)
+const active=id=>questions.find(q=>q.id===id||q.previous?.id===id)
 assert.ok(judge(active('npc-sleepywood'),'Sabitrama',[]).gain)
-const ranged=active('field-projectile-wide')
+const ranged=savedQuestion('field-projectile-wide')
 assert.ok(judge(ranged,'Red Drake',[]).gain)
 assert.ok(judge(ranged,'Mushmom',[]).error)
 assert.ok(judge(ranged,'King Slime',[]).error)
@@ -175,7 +202,7 @@ assert.equal(new Set(questions.map(q=>q.answers.slice().sort().join('|'))).size,
 assert.ok(questions.every(q=>!q.deepPick||q.answers.includes(q.deepPick)))
 broad('skills-job-Ice-Lightning','Magic Claw')
 broad('stock-shared','Pizza')
-broad('route','Sleepywood')
+assert.ok(judge(active('route-balrog'),'Sleepywood',[]).gain)
 broad('stock-silver','Wooden Club')
 broad('field-fire','Red Drake')
 const finish=(stats,seed,gain,mode='daily',length=5)=>withFinish(stats,{mode,seed,log:Array.from({length},()=>({gain}))})
@@ -197,7 +224,7 @@ console.log('Autocomplete, expanded questions, bests and UTC streak checks passe
 const kerning=questions.find(q=>q.id==='npc-Kerning')
 for(const spelling of ['Jake','Jkae','Jak','Jke'])assert.equal(judge(kerning,spelling,[]).name,'Jake')
 assert.ok(judge(kerning,'Jkae',[{name:'Jake'}]).error)
-assert.ok(judge(questions.find(q=>q.id==='npc-Henesys'),'Jake',[]).error)
+assert.ok(judge(active('npc-Henesys'),'Jake',[]).error)
 assert.equal(judge(questions[0],'Greeen Mushrom',[]).name,'Green Mushroom')
 assert.deepEqual(daily.map(q=>q.legacy?.id||q.id),['victoria','npc-Kerning','skills-Magician','kpq','drops-early'])
 const {entries}=await import('../data.js')

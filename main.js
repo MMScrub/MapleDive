@@ -1,7 +1,7 @@
 import {mountChart} from './chart.js'
 import {watchUpdates} from './updates.js?v=067'
 import {endpoint,enabled,toggleTracking,getTiers,getShares,dailyDepths,matchShare,hasStats,rate,record} from './tracking.js?v=064'
-import {records,withFinish,countdown,deck,practiceDraw,roundTiers,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=064'
+import {savedQuestion,records,withFinish,countdown,deck,practiceDraw,roundTiers,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=064'
 import {mountWorld,routeAt,atTime,victoryDuration} from './world.js?v=065'
 import {paintLogo} from './sprites.js?v=054'
 
@@ -120,7 +120,7 @@ function start(mode){
         const i=run.log.length
         const q=run.questions[i]
         // Preserve the exact question and scoring of already answered rounds.
-        if(q.legacy&&(!saved.ids||saved.ids[i]===q.legacy.id))run.questions[i]=q.legacy
+        run.questions[i]=saved.ids?(savedQuestion(saved.ids[i])??q):(q.legacy??q)
         if(!saved.ids||saved.archived?.[i])run.questions[i]={...run.questions[i],archived:true}
         const result=r.name?judge(run.questions[i],r.name,run.log,score):pass()
         if(result.error)break

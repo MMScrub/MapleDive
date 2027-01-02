@@ -81,3 +81,14 @@ An independent comparison with NiaDB Classic matched 345 additional answer relat
 ## Broader prompts in 0.6.4
 
 The 32 revised prompts draw on existing Classic World lists for monsters, skills, maps, NPCs, shops and drops. The original lists remain available for reviewing already answered Daily rounds. The box contents above supplement the previous research. The sauna's Return Scroll to Sleepywood is now searchable. Widened prompts use a -wide suffix. Replacement prompts get new IDs so unrelated votes stay separate. Update the Worker catalog alongside the client when publishing.
+
+## 0.6.11 · Classic World review, January 2, 2027
+
+Three independent reviews covered the full catalog. The twenty smallest prompts now have 21–30 names apiece. The twelve new prompts have 20–29. Changed pools have new identifiers so older votes cannot affect them.
+
+- [Monsters](https://meowdb.com/msclassic/monsters), [maps](https://meowdb.com/msclassic/maps/all) and [NPCs](https://meowdb.com/msclassic/npcs/all) informed the stat ranges, routes and placements. Exclude clones, unattached records and test variants from regular hunts. Shopping includes the 11 towns and 16 named interiors. The shortest Jr. Balrog walk includes both endpoints.
+- [Skills](https://meowdb.com/msclassic/skills) cover first and second jobs. Count hit skills with secondary effects as attacks. Include toggles in buffs. Accept weapon-specific variants by full name.
+- [Equipment](https://meowdb.com/msclassic/item-db/all) uses required level. All seven prompts mentioning 70 include level-70 gear. The paint set starts at 15 and the Black or Dark set ends at 60 with Dark Manute. Indexed items need not have a known live source.
+- [Shops](https://meowdb.com/msclassic/npc-shops) include all citizenship ranks where specified. Count arrows by unit. The 100-meso list has 29 items, Maple Island stores have 23 and Oak has 25.
+- Cross-checked [Kerning rewards](https://meowdb.com/msclassic/guides/kerning-city-party-quest-kpq-guide) against item records. There are 45 sampled prizes plus seven other reported rewards. These remain community reports.
+- Visible confirmed loot lists were limited to eight drops per enemy. Hold six prior associations out of active play pending further evidence. These are Lemona and Omok Piece Slime from Slime, Wooden Wand from Stump, Leather Purse from Red Snail and both arrow types from pigs. This does not establish that they cannot drop. Add Leather Sandals from [Red Snail](https://meowdb.com/msclassic/monsters/5).
