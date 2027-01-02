@@ -15,6 +15,7 @@ function get(key){
   return elements.get(key)
 }
 const ctx=new Proxy({
+  measureText:()=>({width:80}),
   createImageData:(w,h)=>({data:new Uint8ClampedArray(4*w*h)}),
   getImageData:(x,y,w,h)=>ctx.createImageData(w,h),
   createRadialGradient:()=>({addColorStop(){}}),
@@ -46,7 +47,7 @@ for(const reduced of [true,false]){
   elements.clear()
   const storage=new Map()
   globalThis.localStorage={getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)}
-  for(const id of ["#logo","#world"])Object.assign(get(id),{getContext:()=>ctx,clientWidth:390,clientHeight:844})
+  for(const id of ["#logo","#world","#depthChart"])Object.assign(get(id),{getContext:()=>ctx,clientWidth:390,clientHeight:844})
   ready=false
   poses.length=sounds.length=0
   await import('../main.js?reduced='+reduced)
@@ -72,6 +73,10 @@ for(const reduced of [true,false]){
   get('#daily').onclick()
   ready=false
   const choice=question.answers.map(a=>judge(question,a,[])).sort((a,b)=>b.gain-a.gain)[0]
+  const counts=question.answers.map(name=>name===choice.name?1:0)
+  counts[counts.indexOf(0)]=19
+  globalThis.fetch=async url=>url.endsWith('/v1/shares')&&reduced?
+    {ok:true,json:async()=>({day:day(),shares:{[question.id]:counts}})}:{ok:false}
   get('#answer').value=choice.name
   get('form').onsubmit({preventDefault(){}})
   advance(90)
@@ -95,6 +100,9 @@ for(const reduced of [true,false]){
     get('#skip').onclick()
     advance(180)
   }
+  await new Promise(resolve=>setImmediate(resolve))
+  advance(3)
+  assert.equal(get('#depthChart').dataset.painted,'true')
   assert.equal(get('#log').children.length,5)
   assert.equal(get('#streak').textContent,'1 day')
   assert.equal(get('#best').textContent,choice.gain.toLocaleString('en-US')+' m')
@@ -111,9 +119,15 @@ for(const reduced of [true,false]){
   assert.equal(get('textarea').hidden,false)
   get('#log').children[0].onclick()
   assert.equal(get('#reviewPrompt').textContent,question.prompt)
+  assert.equal(get('#pickComparison').hidden,!reduced)
+  if(reduced){
+    assert.equal(get('#log').children[0].children[2].children[1].textContent,'Top 5%')
+    assert.equal(get('#pickComparison').children[2].textContent,'1 of 20 Daily picks · Last 90 days')
+  }
   assert.ok(get('#reviewList').children.some(li=>li.textContent===choice.name+' ✓'))
   get('#log').children[1].onclick()
   assert.equal(get('#reviewPick').textContent,'Skipped')
+  assert.equal(get('#pickComparison').hidden,true)
   assert.equal(get('#ownGain').textContent,'0 m')
   get('#prevPick').onclick()
   assert.equal(get('#reviewBest').textContent,'You got the best score!')
@@ -139,6 +153,7 @@ for(const reduced of [true,false]){
     assert.equal(get('#resultsScroll').scrollTop,0)
     assert.equal(get('#total').textContent,'7,000 m')
     assert.equal(get('#finishZone').textContent,'Cave of Pianus')
+    assert.equal(get('#depthChart').height,180)
     assert.equal(get('#best').textContent,'7,000 m')
     assert.equal(get('#streak').textContent,'1 day')
     assert.deepEqual(JSON.parse(storage.get('mapledive:records:1')),{daily:{[day()]:choice.gain},practice:7000})

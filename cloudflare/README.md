@@ -4,7 +4,7 @@ GitHub Pages serves only the game. Keep this folder out of the Pages artifact. T
 
 For a fresh deployment only, from this directory, using an authenticated Wrangler session, create mapledive-counts with `npx wrangler d1 create mapledive-counts` and put the returned database_id into wrangler.toml. Apply schema.sql once via `npx wrangler d1 execute mapledive-counts --remote --file=schema.sql`. Deploy using `npx wrangler deploy`. Verify GET /v1/tiers with Origin https://mmscrub.github.io, then set endpoint in ../tracking.js to the Worker HTTPS origin without a trailing slash. Deploy the game separately. Keep the answer order in sync between the Worker and client and bump the API version when changing it.
 
-Each accepted pick sends an indexed answer, question ID, UTC date, mode and rotating random per-question ticket. Each browser counts once per question, mode and day. No raw guesses or player accounts. Users can disable contributions in Help. Tickets are cleared daily at 00:05 UTC, aggregates after 90 days. Only tiers are public. Browser storage and origin checks limit accidental repeats, but cannot guarantee unique humans. Add abuse controls if needed. Do not enable paid upgrades. Requests may fail if Free quotas are exceeded. Play continues locally.
+Each accepted pick sends an indexed answer, question ID, UTC date, mode and rotating random per-question ticket. Each browser counts once per question, mode and day. No raw guesses or player accounts. Users can disable contributions in Help. Tickets are cleared daily at 00:05 UTC, aggregates after 90 days. The public API returns tiers and thresholded aggregate counts. Browser storage and origin checks limit accidental repeats, but cannot guarantee unique humans. Add abuse controls if needed. Do not enable paid upgrades. Requests may fail if Free quotas are exceeded. Play continues locally.
 
 ## Blended scoring
 
@@ -17,3 +17,16 @@ Use the last 90 completed UTC days of Daily responses for each exact question ID
 Run `node cloudflare/test.mjs` with Node 24 from the project root. The bundle includes the same starting tiers as the client. Regenerate it whenever those tiers or the question catalog change.
 
 For a dashboard deployment regenerate the single-module copy with `node cloudflare/bundle.mjs > cloudflare/dashboard.mjs` from the repository root. Deploy this module with the existing DB binding. The GitHub Pages site does not serve it.
+
+
+## Results comparison
+
+GET `/v1/shares` returns answer counts in catalog order for questions with at least 20 accepted Daily picks over 90 UTC dates including today. Cache for 60 seconds. Results in either mode compare against this same Daily sample. No Practice votes, skips, tickets or raw input are included. The sample counts picks rather than unique people.
+
+For a pick with count k, sum counts at or below k and divide by all accepted picks. Round up to the next whole percent so ties never overstate rarity. For example, two singletons out of 20 are both Top 10%. Unobserved answers have no measured percentile. Scoring still uses completed days only.
+
+## Daily finish chart
+
+Before deploying this version to an existing database, apply `finishes.sql` once. The fresh installation schema already includes the table. Deploy the Worker before the game. GET `/v1/finishes` returns the current UTC date and an empty list until 20 finishes, then a grouped depth distribution. POST the date, a separate random daily ticket, and the total depth to the same path. Scores must be attainable in five rounds. Individual tickets are never returned. The scheduled cleanup deletes earlier dates. A browser can submit once per day with the same ticket. The scores are self-reported and cannot establish unique players.
+
+The chart rounds down the percentage of shared Daily finishes strictly below your score. It smooths 500 m buckets for display only. Practice, insufficient data and unavailable network show only the score banner. Replaying or reopening a saved run never submits a finish.

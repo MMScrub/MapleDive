@@ -10,6 +10,7 @@
 </head>
 <body>
 <canvas id="world" aria-hidden="true"></canvas>
+<small id="release">v0.6.10</small>
 <header>
 <canvas id="logo" role="img" aria-label="MapleDive"></canvas>
 <nav aria-label="Game mode"><button id="daily">Daily</button><button id="practice">Practice</button></nav>
@@ -42,11 +43,12 @@
 <section class="panel" id="results" hidden>
 <div class="panelScroll" id="resultsScroll">
 <div class="finishScene">
-  <span class="finishMage" aria-hidden="true"></span>
+  <canvas id="depthChart" role="img" width="960" height="180"></canvas>
+  <div class="chartText">
   <strong id="summary"></strong>
   <h1 id="total" tabindex="-1"></h1>
   <span id="finishZone"></span>
-  <span class="glints" aria-hidden="true">✦</span>
+  </div>
 </div>
 <div id="finishRecords"></div>
 <div class="logTitle"><b>Your answers</b><span>Tap a round to explore</span></div>

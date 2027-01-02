@@ -1,5 +1,6 @@
+import {mountChart} from './chart.js'
 import {watchUpdates} from './updates.js?v=067'
-import {endpoint,enabled,toggleTracking,getTiers,hasStats,rate,record} from './tracking.js?v=064'
+import {endpoint,enabled,toggleTracking,getTiers,getShares,dailyDepths,matchShare,hasStats,rate,record} from './tracking.js?v=064'
 import {records,withFinish,countdown,deck,practiceDraw,roundTiers,judge,search,day,rounds,zoneAt,floors,zones,ranks,meters,shareText} from './engine.js?v=064'
 import {mountWorld,routeAt,atTime,victoryDuration} from './world.js?v=065'
 import {paintLogo} from './sprites.js?v=054'
@@ -8,6 +9,7 @@ const $=selector=>document.querySelector(selector)
 const input=$('#answer'), choices=$('#choices'), modal=$('dialog')
 const daily=$('#daily'), practice=$('#practice')
 const render=mountWorld($('#world'))
+const chart=mountChart($('#depthChart'))
 const hero=$('#hero'),toast=$('#toast')
 paintLogo($('#logo'))
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
@@ -151,6 +153,7 @@ function tick(t){
     sceneryTime+=Math.min(64,t-lastFrame)*(reduce.matches ? 0.5 : 1)
   }
   lastFrame=t
+  if(!document.hidden&&!$('#results').hidden)chart.tick()
   if(animation){
     const a=animation
     // Never consume the route behind a loading screen, a dialog or a hidden tab.
@@ -328,6 +331,7 @@ function submit(skip){
   input.disabled=true
   if(!skip)record(run.mode,run.mode==='daily'?run.seed:day(),run.questions[run.log.length],result.name)
   run.log.push(result)
+  if(run.mode==='daily'&&run.log.length===rounds)run.finishRequest=dailyDepths(run.seed,sum())
   save()
   if(!skip)input.value=result.name
   travel(result,()=>{
@@ -380,6 +384,27 @@ function answerList(list,items,chosen){
     list.append(label('li',a.name+(mine?' ✓':''),mine?'mine':''))
   }
 }
+function comparison(i){
+  const q=run.questions[i]
+  return q.archived?null:matchShare(run.shares,q,run.log[i].name)
+}
+function paintComparison(i){
+  const slot=$('#pickComparison'),match=comparison(i)
+  slot.hidden=!match
+  slot.replaceChildren()
+  if(!match)return
+  slot.append(label('strong',match.rank,'rankLabel'),
+    label('span',match.label+' chose this answer','matchLabel'),
+    label('small',match.count+' of '+match.total+' Daily picks · Last 90 days','sampleSize'))
+}
+function showRank(match){
+  const badge=label('span',match.rank,'dailyRank')
+  const track=label('span','','rankTrack')
+  track.setAttribute('aria-hidden','true')
+  track.style.setProperty('--filled',match.rarer+'%')
+  badge.append(track)
+  return badge
+}
 let reviewing=-1
 function reviewRound(i){
   if(busy||run.log.length!==rounds||i<0||i>=rounds)return
@@ -405,6 +430,7 @@ function reviewRound(i){
     <section class="pickBox" id="ownBox">
       <div class="pickTitle"><strong>Your answer</strong><span id="ownRank"></span></div>
       <div class="pickValue"><span id="reviewPick"></span><b id="ownGain"></b></div>
+      <span id="pickComparison" hidden></span>
     </section>
     <section class="pickBox" id="bestBox">
       <div class="pickTitle"><strong id="bestHeading"></strong><span id="bestRank"></span></div>
@@ -424,6 +450,7 @@ function reviewRound(i){
   $('#ownRank').textContent=pick.tier?ranks[pick.tier]:''
   $('#reviewPick').textContent=pick.name||'Skipped'
   $('#ownGain').textContent=distanceLabel(pick.gain)
+  paintComparison(i)
   $('#bestBox').dataset.tier=top
   $('#bestHeading').textContent=groups[top].length===1?'Best answer':'Best answers'
   $('#bestRank').textContent=ranks[top]
@@ -475,6 +502,16 @@ function results(){
   $('#scoring').textContent=scoringLabel()
   const log=$('#log')
   log.replaceChildren()
+  const finished=run,rows=[]
+  const model={zone,title:$('#summary').textContent,place:$('#finishZone').textContent,gains:run.log.map(r=>r.gain)}
+  chart.start(model)
+  if(run.mode==='daily'){
+    const request=run.finishRequest??dailyDepths(run.seed)
+    delete run.finishRequest
+    request.then(data=>{
+      if(data?.length&&run===finished&&log.children[0]===rows[0].row)chart.start({...model,rows:data})
+    })
+  }
   run.log.forEach((r,i)=>{
     const row=document.createElement('button')
     row.type='button'
@@ -483,13 +520,28 @@ function results(){
     const title=r.name||'Skipped'
     const rarity=r.tier?ranks[r.tier]:'See answers'
     const gain=(r.gain?'+':'')+distanceLabel(r.gain)
-    row.setAttribute('aria-label','Round '+(i+1)+', '+title+', '+rarity+', '+gain+'. Review answers')
+    const description='Round '+(i+1)+', '+title+', '+rarity+', '+gain
+    row.setAttribute('aria-label',description+'. Review answers')
+    const scoreBox=label('span','','scoreBox')
+    scoreBox.append(label('b',gain,'gain'))
+    rows.push({row,scoreBox,description})
     const copy=document.createElement('span')
     copy.className='pickText'
     copy.append(label('b',title,'answerName'),label('small',rarity,'rarity'))
-    row.append(label('span',String(i+1),'roundNumber'),copy,label('b',gain,'gain'),label('span','›','chevron'))
+    row.append(label('span',String(i+1),'roundNumber'),copy,scoreBox,label('span','›','chevron'))
     row.onclick=()=>reviewRound(i)
     log.append(row)
+  })
+  if(run.log.some(r=>r.name))getShares().then(shares=>{
+    if(run!==finished||log.children[0]!==rows[0].row)return
+    run.shares=shares
+    rows.forEach(({row,scoreBox,description},i)=>{
+      const match=comparison(i)
+      if(!match)return
+      scoreBox.append(showRank(match))
+      row.setAttribute('aria-label',description+', '+match.rank+' by Daily rarity. Review answers')
+    })
+    if(reviewing>=0&&modal.open)paintComparison(reviewing)
   })
   $('#copy').textContent='Copy results'
   $('textarea').hidden=true
@@ -505,23 +557,21 @@ function show(html){
   modal.showModal()
   $('#dialogScroll').scrollTop=0
 }
-const references=[
-  ['Monster traits and test variants','monsters'],['Town NPCs','npcs/all'],['Map regions','maps/all'],
-  ['Shop inventories','npc-shops'],...[648,650,651,652,653,654,655].map((id,i)=>[['Wooden','Hardwood','Metal','Ice','Mithril','Wizard','Fairy'][i]+' Wand','item-db/'+id]),
-  ['Ice/Lightning','classes/i-l-wizard'],['Fire/Poison','classes/f-p-wizard'],
-  ['Cleric','classes/cleric'],['Assassin','classes/assassin'],['Bandit','classes/bandit'],
-  ...[61,63,64,65,66,67,68].map((id,i)=>['Line '+(i<4?1:2)+' area '+(i%4+1),'maps/0100030'+id])
-]
-const sourceLinks='<details><summary>Classic World references</summary><p>'+references.map(([name,path])=>
-  '<a href="https://meowdb.com/msclassic/'+path+'" target="_blank" rel="noopener">NiaDB · '+name+'</a>'
-).join('<br>')+'</p></details>'
+const sourceLinks=`<details class="sources">
+  <summary>Classic World sources</summary>
+  <section><a href="https://ms-classic.com/">MS-Classic</a><span>Items, drops, crafting and quests</span></section>
+  <section><a href="https://meowdb.com/msclassic/monsters">NiaDB</a><span>Monster traits, <a href="https://meowdb.com/msclassic/npcs/all">NPCs</a>, <a href="https://meowdb.com/msclassic/maps/all">maps</a>, <a href="https://meowdb.com/msclassic/npc-shops">shops</a> and <a href="https://meowdb.com/msclassic/skills">skills</a></span></section>
+  <section><a href="https://msclassic.world/en/mobs/">MSClassic.world</a><span>Monster listings</span></section>
+  <section><a href="https://www.treyexgaming.com/maplestory-classic-kerning-city-party-quest-kpq-guide/">Treyex Gaming</a><span>Kerning party quest guide</span></section>
+  <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md">All references and question notes ↗</a>
+</details><small>Unofficial fan game · Data from <a href="https://ms-classic.com/">MS-Classic</a></small>`.replaceAll('<a ','<a target="_blank" rel="noopener noreferrer" ')
 $('#help').onclick=()=>{
-  show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. One in a Mesillion goes to a single answer, sometimes two for broad questions. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a clear match, a close spelling or the highlighted choice. Use the arrow keys to choose between matches. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Rarity tiers</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Finish all five rounds with at least one correct answer to earn a streak day. Missing a UTC day breaks the streak. Daily and Practice bests are separate and save in this browser. Practice as often as you like.</p><a href="https://ms-classic.com/" target="_blank" rel="noopener">Data · MS-Classic</a> · <a href="https://github.com/MMScrub/MapleDive/blob/main/SOURCES.md" target="_blank" rel="noopener">Sources</a> · Unofficial fan game'+sourceLinks)
+  show('<h1>How to dive</h1><button class="primary" id="scenery" type="button"></button><p>Answer five Classic questions. Find an obscure name to travel farther. Each answer works once per dive. One in a Mesillion goes to a single answer, sometimes two for broad questions. Misses are free. Skipping costs a round.</p><p>Type two letters to search. Tab fills the top match. Enter submits a clear match, a close spelling or the highlighted choice. Use the arrow keys to choose between matches. Suggestions can be wrong for the question. This starter set is incomplete.</p><b>Rarity tiers</b>'+ranks.slice(1).map((r,i)=>'<div>'+r+' · '+meters[i+1]+' m</div>').join('')+'<p>Daily resets at midnight UTC. Finish all five rounds with at least one correct answer to earn a streak day. Missing a UTC day breaks the streak. Daily and Practice bests are separate and save in this browser. Practice as often as you like.</p><p>After 20 shared Daily picks for a question, results show how rare your answer was over the last 90 days. Top 5% means at most 5% of picks were as rare or rarer. A longer bar means a rarer answer. Tap a round to see the exact count.</p>'+sourceLinks)
   if(endpoint){
     const info=document.createElement('p')
     info.textContent='Accepted picks help set rarity. A random daily code per question limits repeats. After 10 Daily picks on a question, previous days’ answers gradually influence its starting tiers. Small samples can only lower repeatedly popular picks by one tier. Practice never changes rarity.'
     const privacy=document.createElement('p')
-    privacy.textContent='Sharing sends the matched answer ID, question, mode, date and a random daily ticket for that question. We count Daily and Practice separately. Typed guesses stay in your browser. You can turn off future sharing below.'
+    privacy.textContent='Sharing sends the matched answer ID, question, mode, date and a random daily ticket for that question. We count Daily and Practice separately. A completed Daily also shares its total depth with a separate random ticket. After 20 finishes, the chart compares your depth with today’s shared dives. Typed guesses stay in your browser. You can turn off future sharing below.'
     const sharing=document.createElement('button')
     sharing.className='primary'
     function update(){sharing.textContent=enabled()?'Stop sharing answers':'Share accepted answers'}

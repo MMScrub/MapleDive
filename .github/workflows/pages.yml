@@ -25,7 +25,7 @@ jobs:
       - name: Check modules and stage public files
         run: |
           mkdir public
-          cp index.html style.css main.js updates.js tracking.js engine.js data.js world.js sprites.js map.webp reef.webp cursor.png cursor-down.png horizon.webp mage.webp village.webp font.woff OFL.txt public/
+          cp index.html style.css chart.js main.js updates.js tracking.js engine.js data.js world.js sprites.js map.webp reef.webp cursor.png cursor-down.png horizon.webp mage.webp village.webp font.woff OFL.txt public/
           node .github/version.mjs
           node .github/updates.mjs
           for file in public/*.js; do node --input-type=module --check < "$file"; done

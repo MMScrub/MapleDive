@@ -606,6 +606,15 @@ export function mountWorld(canvas){
     c.fillStyle='#061939';c.fillRect(cameraX-1,0,width+2,3000)
     c.imageSmoothingEnabled=false
     c.drawImage(map,0,0,724,2172)
+    // Reuse the left cap and neck to remove the doubled finial on the right.
+    if(cameraY<500&&cameraY+height>480){
+      c.save()
+      c.translate(514.5,0)
+      c.scale(-1,1)
+      c.drawImage(map,481,961,25,26,240.5,480.5,12.5,13)
+      c.drawImage(map,552,975,5,11,239,487.5,2.5,5.5)
+      c.restore()
+    }
     // Side plates include narrow transparent overlaps following the original
     // terrain. Keep the stairs on their native grid, independent of width.
     const wide=w/baseZoom>724.01||cameraX<-.01||cameraX+width>724.01

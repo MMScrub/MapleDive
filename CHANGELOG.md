@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.10 — Daily dive results
+
+- Mark your depth on a biome-colored Daily curve after 20 shared finishes. Show a compact score banner in Practice and while waiting for data.
+- Show Daily rarity ranks for questions with 20 or more shared Daily answers. Open a round to see the match count.
+- Group Classic World references in Help and repair the doubled ladder cap.
+
 ## 0.6.9 — Blended scoring
 
 - Blend completed Daily picks with editorial tiers. Limit early changes to one tier and exclude Practice from rarity.

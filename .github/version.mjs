@@ -15,3 +15,7 @@ for(const name of files.filter(n=>/\.(html|js|css)$/.test(n))){
   writeFileSync(path,content)
 }
 writeFileSync('public/version.json',JSON.stringify({build}))
+const release=readFileSync('CHANGELOG.md','utf8').match(/^## (\d+\.\d+\.\d+) /m)?.[1]
+if(!release)throw Error('Missing release in CHANGELOG.md')
+const index='public/index.html'
+writeFileSync(index,readFileSync(index,'utf8').replace(/(<small id="release">)v[\d.]+/,(_,tag)=>tag+'v'+release))
